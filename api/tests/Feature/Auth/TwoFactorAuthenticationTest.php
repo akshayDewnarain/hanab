@@ -99,6 +99,47 @@ class TwoFactorAuthenticationTest extends TestCase
         ])->assertStatus(422);
     }
 
+    public function test_local_bypass_signs_in_without_a_code_and_stays_off_elsewhere(): void
+    {
+        $user = User::factory()->create();
+        $this->app['env'] = 'local';
+        config(['auth.local_two_factor_bypass' => false]);
+
+        $this->postJson('/api/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertOk()->assertJsonPath('data.step', 'challenge');
+
+        config(['auth.local_two_factor_bypass' => true]);
+        $this->postJson('http://hanab.dev-environment.nl/api/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertOk()->assertJsonPath('data.step', 'challenge');
+
+        $this->app['env'] = 'production';
+        $this->postJson('http://localhost/api/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertOk()->assertJsonPath('data.step', 'challenge');
+
+        $this->app['env'] = 'local';
+        $signedIn = $this->postJson('http://localhost/api/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertOk();
+        $signedIn->assertJsonPath('data.step', 'authenticated');
+        $this->assertIsString($signedIn->json('data.token'));
+
+        $this->refreshAuth();
+        $this->getJson('/api/user', $this->bearer($signedIn->json('data.token')))->assertOk();
+
+        $unenrolled = User::factory()->withoutTwoFactor()->create();
+        $this->postJson('/api/login', [
+            'email' => $unenrolled->email,
+            'password' => 'password',
+        ])->assertOk()->assertJsonPath('data.step', 'enroll');
+    }
+
     public function test_super_admin_and_legacy_tokens_cannot_skip_mfa(): void
     {
         $admin = User::factory()->withoutTwoFactor()->create();

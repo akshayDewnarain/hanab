@@ -19,11 +19,24 @@ class UserInvitationsController
     {
         $this->authorize('viewAny', UserInvitation::class);
 
+        $status = request()->string('status')->toString();
         $invitations = UserInvitation::query()
             ->whereHas('invitedUser', fn ($query) => $query->clientVisible())
-            ->with(['invitedUser', 'role'])
+            ->with(['invitedUser', 'role', 'invitedBy', 'employee'])
+            ->when($status === 'pending', function ($query): void {
+                $query->whereIn('status', ['pending', 'resent'])->where('expires_at', '>', now())->whereNull('revoked_at');
+            })
+            ->when($status === 'expired', function ($query): void {
+                $query->where(function ($inner): void {
+                    $inner->where('status', 'expired')
+                        ->orWhere(function ($pending): void {
+                            $pending->whereIn('status', ['pending', 'resent'])->where('expires_at', '<=', now());
+                        });
+                });
+            })
+            ->when(in_array($status, ['accepted', 'revoked'], true), fn ($query) => $query->where('status', $status))
             ->latest('id')
-            ->limit(100)
+            ->limit(200)
             ->get();
 
         return UserInvitationResource::collection($invitations)->response();
@@ -56,7 +69,8 @@ class UserInvitationsController
         $this->authorize('update', $userInvitation);
 
         try {
-            $invitation = $invitations->revoke($userInvitation);
+            $actor = request()->user();
+            $invitation = $invitations->revoke($userInvitation, $actor instanceof \Domain\Auth\Models\User ? $actor : null);
         } catch (InvalidArgumentException $exception) {
             return ApiResponse::error($exception->getMessage());
         }

@@ -11,11 +11,15 @@ use Domain\Auth\Actions\CreateUserAction;
 use Domain\Auth\Actions\DeleteUserAction;
 use Domain\Auth\Actions\UpdateUserAction;
 use Domain\Auth\DataTransferObjects\UserData;
+use Domain\Auth\Enums\UserStatus;
+use Domain\Auth\Exceptions\AccountAlreadyExistsException;
+use Domain\Auth\Exceptions\InvitationAlreadyPendingException;
 use Domain\Auth\Exceptions\InvitationDeliveryException;
 use Domain\Auth\Exceptions\LastSuperAdminException;
 use Domain\Auth\Helpers\UserHelper;
 use Domain\Auth\Models\Role;
 use Domain\Auth\Models\User;
+use Domain\Auth\Models\UserInvitation;
 use Domain\Auth\Support\BootstrapRoleNames;
 use Domain\Auth\Support\SuperAdminGuard;
 use Domain\Auth\Support\UserInvitationService;
@@ -51,6 +55,10 @@ class UsersController extends BaseAPICrudController
                 employeeId: $request->validated('employee_id'),
                 allowSuperAdminRole: $allowSuperAdmin,
             );
+        } catch (InvitationAlreadyPendingException $exception) {
+            return $this->pendingConflict($exception);
+        } catch (AccountAlreadyExistsException $exception) {
+            return $this->accountConflict($exception);
         } catch (InvitationDeliveryException $exception) {
             return ApiResponse::error($exception->getMessage().' The account was created. Send the invitation again when mail is working.');
         } catch (InvalidArgumentException $exception) {
@@ -99,6 +107,24 @@ class UsersController extends BaseAPICrudController
         return $this->handleDestroy($user);
     }
 
+    public function summary(): JsonResponse
+    {
+        $this->authorize('viewAny', User::class);
+
+        $visible = User::query()->clientVisible();
+        $pending = UserInvitation::query()
+            ->whereHas('invitedUser', fn ($query) => $query->clientVisible())
+            ->whereNotNull('live_email')
+            ->where('expires_at', '>', now())
+            ->whereIn('status', ['pending', 'resent']);
+
+        return ApiResponse::success('OK', [
+            'active' => (clone $visible)->where('status', UserStatus::Active->value)->count(),
+            'disabled' => (clone $visible)->where('status', UserStatus::Disabled->value)->count(),
+            'pending_invitations' => $pending->count(),
+        ]);
+    }
+
     public function sendInvitation(User $user, UserInvitationService $invitations): JsonResponse
     {
         $this->authorize('update', $user);
@@ -106,6 +132,10 @@ class UsersController extends BaseAPICrudController
         try {
             $actor = request()->user();
             $invitations->resendForUser($user, $actor instanceof User ? $actor : null);
+        } catch (InvitationAlreadyPendingException $exception) {
+            return $this->pendingConflict($exception);
+        } catch (AccountAlreadyExistsException $exception) {
+            return $this->accountConflict($exception);
         } catch (InvitationDeliveryException|InvalidArgumentException $exception) {
             return ApiResponse::error($exception->getMessage());
         }
@@ -118,17 +148,55 @@ class UsersController extends BaseAPICrudController
         $this->authorize('update', $user);
 
         try {
-            $invitations->revokeForUser($user);
+            $actor = request()->user();
+            $invitation = $invitations->revokeForUser($user, $actor instanceof User ? $actor : null);
         } catch (InvalidArgumentException $exception) {
             return ApiResponse::error($exception->getMessage());
         }
 
-        return ApiResponse::success('Invitation revoked.');
+        return ApiResponse::success('Invitation revoked.', [
+            'id' => $invitation->id,
+            'status' => $invitation->publicStatus(),
+        ]);
+    }
+
+    private function pendingConflict(InvitationAlreadyPendingException $exception): JsonResponse
+    {
+        $invitation = $exception->invitation->loadMissing('role');
+
+        return response()->json([
+            'success' => false,
+            'code' => 'INVITATION_ALREADY_PENDING',
+            'message' => $exception->getMessage(),
+            'data' => [
+                'status' => $invitation->publicStatus(),
+                'expires_at' => $invitation->expires_at?->toIso8601String(),
+                'email' => $invitation->email,
+                'invitation_id' => $invitation->id,
+                'role_name' => $invitation->role?->name,
+            ],
+        ], 409);
+    }
+
+    private function accountConflict(AccountAlreadyExistsException $exception): JsonResponse
+    {
+        $status = $exception->user->status;
+
+        return response()->json([
+            'success' => false,
+            'code' => 'ACCOUNT_ALREADY_EXISTS',
+            'message' => $exception->getMessage(),
+            'data' => [
+                'user_id' => $exception->user->id,
+                'email' => $exception->user->email,
+                'status' => $status instanceof UserStatus ? $status->value : $status,
+            ],
+        ], 409);
     }
 
     protected function relationsToAlwaysLoad(): array
     {
-        return ['roles'];
+        return ['roles', 'employee'];
     }
 
     protected function modelName(): string

@@ -124,4 +124,18 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Local two-factor bypass
+    |--------------------------------------------------------------------------
+    |
+    | When this flag is true, a correct password signs the user in without
+    | an authenticator code. The request must come from localhost.
+    | APP_ENV does not enable it, so a demo server stays on the authenticator.
+    | Production ignores the flag.
+    |
+    */
+
+    'local_two_factor_bypass' => (bool) env('LOCAL_TWO_FACTOR_BYPASS', false),
+
 ];

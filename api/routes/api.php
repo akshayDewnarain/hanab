@@ -4,10 +4,10 @@ use Application\API\Auth\Controllers\AccountSecurityController;
 use Application\API\Auth\Controllers\PasswordPolicyController;
 use Application\API\Auth\Controllers\PasswordResetController;
 use Application\API\Auth\Controllers\PublicUserInvitationController;
-use Application\API\Auth\Controllers\TwoFactorChallengeController;
-use Application\API\Auth\Controllers\TwoFactorEnrollmentController;
 use Application\API\Auth\Controllers\RolesController;
 use Application\API\Auth\Controllers\SessionAuthController;
+use Application\API\Auth\Controllers\TwoFactorChallengeController;
+use Application\API\Auth\Controllers\TwoFactorEnrollmentController;
 use Application\API\Auth\Controllers\UserInvitationsController;
 use Application\API\Auth\Controllers\UsersController;
 use Application\API\Auth\Resources\UserResource;
@@ -21,13 +21,14 @@ use Application\API\Employees\Controllers\EmployeeLocationsController;
 use Application\API\Employees\Controllers\EmployeeRolesController;
 use Application\API\Employees\Controllers\EmployeesController;
 use Application\API\Employees\Controllers\EmployeeSkillsController;
-use Application\API\Employees\Controllers\SkillsController;
 use Application\API\Employees\Controllers\OrganizationLevelsController;
 use Application\API\Employees\Controllers\OrganogramController;
+use Application\API\Employees\Controllers\SkillsController;
 use Application\API\HelpCenter\Controllers\HelpArticleController;
 use Application\API\HelpCenter\Controllers\HelpCatalogController;
 use Application\API\HelpCenter\Controllers\HelpCategoryController;
 use Application\API\HelpCenter\Controllers\HelpMediaController;
+use Application\API\Insights\Controllers\InsightsController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeArticleController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeAttachmentController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeCatalogController;
@@ -35,6 +36,7 @@ use Application\API\KnowledgeBase\Controllers\KnowledgeCategoryController;
 use Application\API\Messages\Controllers\MessagesController;
 use Application\API\Support\Controllers\TransfersController;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
@@ -42,11 +44,11 @@ Route::get('/user', function (Request $request) {
 })->middleware(['auth:sanctum', 'security.complete']);
 
 Route::post('/login', [SessionAuthController::class, 'login'])
-    ->middleware(\Illuminate\Session\Middleware\StartSession::class)
+    ->middleware(StartSession::class)
     ->name('login');
 
 Route::post('/logout', [SessionAuthController::class, 'logout'])
-    ->middleware([\Illuminate\Session\Middleware\StartSession::class, 'auth:sanctum'])
+    ->middleware([StartSession::class, 'auth:sanctum'])
     ->name('logout');
 
 Route::prefix('v1/public')
@@ -67,12 +69,12 @@ Route::prefix('v1/public')
         Route::get('password-policy', [PasswordPolicyController::class, 'show'])
             ->name('password-policy');
         Route::post('two-factor/challenge', [TwoFactorChallengeController::class, 'store'])
-            ->middleware([\Illuminate\Session\Middleware\StartSession::class, 'throttle:mfa-challenge'])
+            ->middleware([StartSession::class, 'throttle:mfa-challenge'])
             ->name('two-factor.challenge');
     });
 
 Route::prefix('v1/security')
-    ->middleware(['auth:sanctum', \Illuminate\Session\Middleware\StartSession::class])
+    ->middleware(['auth:sanctum', StartSession::class])
     ->name('v1.security.')
     ->group(function () {
         Route::post('two-factor', [TwoFactorEnrollmentController::class, 'start'])->name('two-factor.start');
@@ -83,8 +85,15 @@ Route::prefix('v1/security')
 Route::prefix('v1')
     ->middleware(['auth:sanctum', 'security.complete'])
     ->name('v1.')
-    ->group(function() {
+    ->group(function () {
         Route::get('dashboard/people-overview', [PeopleOverviewController::class, 'show'])->name('dashboard.people-overview');
+        Route::middleware('super-admin')->group(function () {
+            Route::get('insights/state', [InsightsController::class, 'show'])->name('insights.state');
+            Route::delete('insights/state', [InsightsController::class, 'destroy'])->name('insights.state.destroy');
+            Route::post('insights/ask', [InsightsController::class, 'ask'])->middleware('throttle:insights-ask')->name('insights.ask');
+            Route::post('insights/query', [InsightsController::class, 'query'])->middleware('throttle:insights-ask')->name('insights.query');
+            Route::post('insights/follow-up', [InsightsController::class, 'followUp'])->middleware('throttle:insights-ask')->name('insights.follow-up');
+        });
         Route::get('dashboard/actions', [DashboardActionsController::class, 'index'])->name('dashboard.actions');
         Route::get('dashboard/activity', [DashboardActivityController::class, 'index'])->name('dashboard.activity');
 
@@ -206,14 +215,16 @@ Route::prefix('v1')
         Route::post('security/two-factor/replace/cancel', [AccountSecurityController::class, 'cancelReplacement'])->name('security.two-factor.replace-cancel');
         Route::post('security/two-factor/replace/confirm', [AccountSecurityController::class, 'confirmReplacement'])->name('security.two-factor.replace-confirm');
         Route::post('users/{user}/two-factor/reset', [AccountSecurityController::class, 'resetForUser'])->name('users.two-factor.reset');
-        Route::apiResource('users', UsersController::class);
-        Route::post('users/{user}/invitation', [UsersController::class, 'sendInvitation'])->name('users.invitation.send');
+        Route::get('users/summary', [UsersController::class, 'summary'])->name('users.summary');
+        Route::apiResource('users', UsersController::class)->except(['store']);
+        Route::post('users', [UsersController::class, 'store'])->middleware('throttle:invitation-send')->name('users.store');
+        Route::post('users/{user}/invitation', [UsersController::class, 'sendInvitation'])->middleware('throttle:invitation-send')->name('users.invitation.send');
         Route::delete('users/{user}/invitation', [UsersController::class, 'revokeInvitation'])->name('users.invitation.revoke');
         Route::apiResource('roles', RolesController::class);
         Route::get('permissions', [RolesController::class, 'permissions'])->name('permissions.index');
         Route::apiResource('user-invitations', UserInvitationsController::class)->only(['index', 'show']);
         Route::post('user-invitations/{user_invitation}/resend', [UserInvitationsController::class, 'resend'])
-            ->middleware('throttle:invitation-preview')
+            ->middleware('throttle:invitation-send')
             ->name('user-invitations.resend');
         Route::post('user-invitations/{user_invitation}/revoke', [UserInvitationsController::class, 'revoke'])
             ->name('user-invitations.revoke');

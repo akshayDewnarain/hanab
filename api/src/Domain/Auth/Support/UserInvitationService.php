@@ -4,6 +4,8 @@ namespace Domain\Auth\Support;
 
 use Domain\Auth\Enums\UserInvitationStatus;
 use Domain\Auth\Enums\UserStatus;
+use Domain\Auth\Exceptions\AccountAlreadyExistsException;
+use Domain\Auth\Exceptions\InvitationAlreadyPendingException;
 use Domain\Auth\Exceptions\InvitationDeliveryException;
 use Domain\Auth\Mail\UserInvitationMail;
 use Domain\Auth\Models\Role;
@@ -11,6 +13,8 @@ use Domain\Auth\Models\User;
 use Domain\Auth\Models\UserInvitation;
 use Domain\Employees\Models\Employee;
 use Domain\Support\Mail\Mailer;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -30,61 +34,72 @@ class UserInvitationService
         bool $allowSuperAdminRole = false,
     ): UserInvitation {
         $email = $this->normalizeEmail($email);
-        $existing = User::query()->where('email', $email)->first();
-        if ($existing?->isInternalAccount()) {
-            throw new InvalidArgumentException('This email cannot be invited.');
-        }
         $this->assertRoleAllowed($roleId, $allowSuperAdminRole);
-        $this->assertNoLiveInvitation($email);
 
         $rawToken = Str::random(64);
 
-        $invitation = DB::transaction(function () use ($inviter, $email, $name, $roleId, $employeeId, $rawToken): UserInvitation {
-            $user = User::query()->where('email', $email)->first();
+        try {
+            $invitation = DB::transaction(function () use ($inviter, $email, $name, $roleId, $employeeId, $rawToken): UserInvitation {
+                $user = User::query()->where('email', $email)->lockForUpdate()->first();
 
-            if ($user?->isInternalAccount()) {
-                throw new InvalidArgumentException('This email cannot be invited.');
+                if ($user?->isInternalAccount()) {
+                    throw new InvalidArgumentException('This email cannot be invited.');
+                }
+
+                if ($user?->hasPassword()) {
+                    throw new AccountAlreadyExistsException($user);
+                }
+
+                $live = UserInvitation::query()->where('live_email', $email)->lockForUpdate()->first();
+                if ($live !== null) {
+                    if ($live->isExpired()) {
+                        $this->releaseLiveKey($live, UserInvitationStatus::Expired);
+                    } else {
+                        throw new InvitationAlreadyPendingException($live);
+                    }
+                }
+
+                if ($user === null) {
+                    $user = User::query()->create([
+                        'name' => $name ?: Str::before($email, '@'),
+                        'email' => $email,
+                        'password' => null,
+                        'status' => UserStatus::Invited,
+                        'invited_at' => now(),
+                    ]);
+                } else {
+                    $user->update([
+                        'name' => $name ?: $user->name,
+                        'status' => UserStatus::Invited,
+                        'invited_at' => $user->invited_at ?? now(),
+                    ]);
+                }
+
+                if ($roleId !== null) {
+                    $user->syncRoles([Role::query()->findOrFail($roleId)]);
+                }
+
+                $this->linkEmployee($user, $employeeId);
+
+                return $this->storeInvitation(
+                    user: $user->fresh(),
+                    inviter: $inviter,
+                    roleId: $roleId,
+                    employeeId: $employeeId ?? $user->employee_id,
+                    rawToken: $rawToken,
+                    status: UserInvitationStatus::Pending,
+                );
+            });
+        } catch (UniqueConstraintViolationException) {
+            $this->raiseExisting($email);
+        } catch (QueryException $exception) {
+            if (! $this->isUniqueViolation($exception)) {
+                throw $exception;
             }
+            $this->raiseExisting($email);
+        }
 
-            if ($user?->hasPassword()) {
-                throw new InvalidArgumentException('This account already has a password.');
-            }
-
-            if ($user === null) {
-                $user = User::query()->create([
-                    'name' => $name ?: Str::before($email, '@'),
-                    'email' => $email,
-                    'password' => null,
-                    'status' => UserStatus::Invited,
-                    'invited_at' => now(),
-                ]);
-            } else {
-                $user->update([
-                    'name' => $name ?: $user->name,
-                    'status' => UserStatus::Invited,
-                    'invited_at' => $user->invited_at ?? now(),
-                ]);
-            }
-
-            if ($roleId !== null) {
-                $user->syncRoles([Role::query()->findOrFail($roleId)]);
-            }
-
-            $this->linkEmployee($user, $employeeId);
-
-            $invitation = $this->storeInvitation(
-                user: $user->fresh(),
-                inviter: $inviter,
-                roleId: $roleId,
-                employeeId: $employeeId ?? $user->employee_id,
-                rawToken: $rawToken,
-                status: UserInvitationStatus::Pending,
-            );
-
-            return $invitation;
-        });
-
-        $this->deliver($invitation, $rawToken);
+        $this->deliver($invitation, $rawToken, $inviter);
 
         return $invitation->fresh(['invitedUser', 'role', 'employee']);
     }
@@ -213,18 +228,42 @@ class UserInvitationService
         return $invitation->fresh(['invitedUser', 'role']);
     }
 
-    public function revoke(UserInvitation $invitation): UserInvitation
+    public function revoke(UserInvitation $invitation, ?User $actor = null): UserInvitation
     {
-        if ($invitation->status === UserInvitationStatus::Accepted) {
-            throw new InvalidArgumentException('An accepted invitation cannot be revoked.');
-        }
+        $revoked = DB::transaction(function () use ($invitation): UserInvitation {
+            $locked = UserInvitation::query()->whereKey($invitation->id)->lockForUpdate()->first();
 
-        $this->releaseLiveKey($invitation, UserInvitationStatus::Revoked);
+            if ($locked === null) {
+                throw new InvalidArgumentException('There is no pending invitation for this account.');
+            }
 
-        return $invitation->fresh();
+            if ($locked->status === UserInvitationStatus::Accepted || $locked->accepted_at !== null) {
+                throw new InvalidArgumentException('An accepted invitation cannot be revoked.');
+            }
+
+            if ($locked->status === UserInvitationStatus::Revoked) {
+                return $locked;
+            }
+
+            if (! $locked->isPending()) {
+                throw new InvalidArgumentException('Only a pending invitation can be revoked.');
+            }
+
+            $locked->update([
+                'status' => UserInvitationStatus::Revoked,
+                'revoked_at' => now(),
+                'live_email' => null,
+            ]);
+
+            return $locked->fresh();
+        });
+
+        $this->auditRevocation($revoked, $actor);
+
+        return $revoked->fresh(['invitedUser', 'role', 'employee', 'invitedBy']);
     }
 
-    public function revokeForUser(User $user): UserInvitation
+    public function revokeForUser(User $user, ?User $actor = null): UserInvitation
     {
         $invitation = $this->liveInvitationFor($user);
 
@@ -232,7 +271,7 @@ class UserInvitationService
             throw new InvalidArgumentException('There is no pending invitation for this account.');
         }
 
-        return $this->revoke($invitation);
+        return $this->revoke($invitation, $actor);
     }
 
     /**
@@ -416,14 +455,42 @@ class UserInvitationService
         ]);
     }
 
-    private function assertNoLiveInvitation(string $email): void
+    private function raiseExisting(string $email): never
     {
-        $exists = UserInvitation::query()
-            ->where('live_email', $email)
-            ->exists();
+        $live = UserInvitation::query()->where('live_email', $email)->first();
+        if ($live !== null && ! $live->isExpired()) {
+            throw new InvitationAlreadyPendingException($live);
+        }
 
-        if ($exists) {
-            throw new InvalidArgumentException('A pending invitation already exists for this email.');
+        $user = User::query()->where('email', $email)->first();
+        if ($user?->hasPassword()) {
+            throw new AccountAlreadyExistsException($user);
+        }
+
+        throw new InvalidArgumentException('This email cannot be invited.');
+    }
+
+    private function isUniqueViolation(QueryException $exception): bool
+    {
+        $sqlState = (string) ($exception->errorInfo[0] ?? '');
+
+        return in_array($sqlState, ['23000', '23505'], true);
+    }
+
+    private function auditRevocation(UserInvitation $invitation, ?User $actor): void
+    {
+        try {
+            activity('auth')
+                ->causedBy($actor)
+                ->performedOn($invitation->invitedUser)
+                ->event('user_invitation_revoked')
+                ->withProperties([
+                    'invitation_id' => $invitation->id,
+                    'email' => $invitation->email,
+                ])
+                ->log('Account invitation revoked');
+        } catch (\Throwable $exception) {
+            report($exception);
         }
     }
 

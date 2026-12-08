@@ -10,4 +10,10 @@ return [
 
     'reset_path' => '/reset-password',
 
+    'rate' => [
+        'per_minute' => (int) env('USER_INVITATION_PER_MINUTE', 20),
+        'per_hour' => (int) env('USER_INVITATION_PER_HOUR', 120),
+        'recipient_per_hour' => (int) env('USER_INVITATION_RECIPIENT_PER_HOUR', 8),
+    ],
+
 ];

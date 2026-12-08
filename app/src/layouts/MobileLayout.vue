@@ -55,7 +55,7 @@
         <nav
             class="shrink-0 border-t border-sidebar-border-highlight bg-gradient-to-r from-highlight-dark via-primary to-primary px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 text-on-brand backdrop-blur"
         >
-            <ul class="grid grid-cols-4 gap-1">
+            <ul class="grid gap-1" :class="isSuperAdmin ? 'grid-cols-5' : 'grid-cols-4'">
                 <li>
                     <RouterLink
                         to="/admin/dashboard"
@@ -74,6 +74,16 @@
                     >
                         <Icon class="size-5" icon="material-symbols:groups-rounded" />
                         <span class="text-[11px] font-semibold">{{ t('PAGE_TITLE_EMPLOYEES') }}</span>
+                    </RouterLink>
+                </li>
+                <li v-if="isSuperAdmin">
+                    <RouterLink
+                        to="/admin/insights"
+                        class="flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-on-brand/80"
+                        active-class="bg-primary/35 text-on-brand shadow-sm ring-1 ring-on-brand/20"
+                    >
+                        <Icon class="size-5" icon="material-symbols:query-stats-rounded" />
+                        <span class="text-[11px] font-semibold">{{ t('SIDEBAR_ITEM_INSIGHTS') }}</span>
                     </RouterLink>
                 </li>
                 <li>
@@ -111,12 +121,16 @@
     import EmployeeListView from '@/pages/admin/list-views/EmployeeListView.vue';
     import HelpDrawer from '@/components/help/HelpDrawer.vue';
     import { UiPageTransition } from '@freelance/vue-ui';
+    import { useAuthStore } from '@/stores/auth';
 
     const { t } = useI18n();
     const route = useRoute();
+    const authStore = useAuthStore();
+    const isSuperAdmin = computed(() => authStore.hasRole('super-admin'));
     const standaloneNames = [
         'admin-dashboard',
         'admin-data-transfer',
+        'admin-insights',
         'admin-organogram',
         'admin-messages',
         'admin-account',
@@ -129,6 +143,7 @@
     const pageTitle = computed(() => {
         if (route.name === 'admin-dashboard') return t('DASHBOARD_TITLE');
         if (route.name === 'admin-data-transfer') return t('DATA_TRANSFER_TITLE');
+        if (route.name === 'admin-insights') return t('PAGE_TITLE_INSIGHTS');
         if (route.name === 'admin-organogram') return t('ORGANOGRAM_TITLE');
         if (route.name === 'admin-messages') return t('MESSAGES_TITLE');
         if (route.name === 'admin-account') return t('ACCOUNT_PROFILE');

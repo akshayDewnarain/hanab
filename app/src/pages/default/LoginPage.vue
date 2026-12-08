@@ -98,6 +98,12 @@
                 await router.push({ name: 'two-factor' });
                 return;
             }
+            if (data.step === 'authenticated' && data.token) {
+                localStorage.setItem('token', data.token);
+                await authStore.fetchUser();
+                await router.push({ name: 'admin-employees-overview' });
+                return;
+            }
             error.value = t('LOGIN_FAILED');
         } catch {
             error.value = t('LOGIN_FAILED');

@@ -4,6 +4,8 @@ namespace Application\API\Auth\Controllers;
 
 use Domain\Auth\Http\Requests\LoginRequest;
 use Domain\Auth\Models\User;
+use Domain\Auth\Support\LocalTwoFactorBypass;
+use Domain\Auth\Support\PersistentLogin;
 use Domain\Auth\Support\TwoFactorService;
 use Domain\Support\Helpers\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\Hash;
  */
 class SessionAuthController
 {
-    public function login(LoginRequest $request, TwoFactorService $twoFactor): JsonResponse
+    public function login(LoginRequest $request, TwoFactorService $twoFactor, LocalTwoFactorBypass $bypass, PersistentLogin $login): JsonResponse
     {
         $credentials = $request->validated();
         $remember = $request->boolean('remember');
@@ -41,6 +43,17 @@ class SessionAuthController
             return ApiResponse::success('Authenticator setup is required.', [
                 'step' => 'enroll',
                 'onboarding_token' => $twoFactor->issueOnboardingToken($user, $remember),
+            ]);
+        }
+
+        if ($bypass->enabled($request)) {
+            $login->establish($user, $remember);
+            $request->session()->regenerate();
+            $this->audit($user, 'login_local_bypass');
+
+            return ApiResponse::success('Signed in.', [
+                'step' => 'authenticated',
+                'token' => $twoFactor->issueAccessToken($user),
             ]);
         }
 

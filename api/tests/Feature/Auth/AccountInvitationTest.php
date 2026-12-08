@@ -8,6 +8,7 @@ use Domain\Auth\Mail\UserInvitationMail;
 use Domain\Auth\Models\InstallationBootstrap;
 use Domain\Auth\Models\Role;
 use Domain\Auth\Models\User;
+use Domain\Auth\Models\UserInvitation;
 use Domain\Auth\Notifications\ResetPasswordNotification;
 use Domain\Auth\Support\BootstrapRoleNames;
 use Domain\Employees\Models\Employee;
@@ -172,7 +173,7 @@ class AccountInvitationTest extends TestCase
         $this->postJson('/api/v1/users', [
             'email' => $admin->email,
             'role_id' => $role->id,
-        ])->assertStatus(422);
+        ])->assertStatus(409)->assertJsonPath('code', 'ACCOUNT_ALREADY_EXISTS');
 
         $this->postJson('/api/v1/users', [
             'email' => 'new.person@hanab.test',
@@ -190,6 +191,91 @@ class AccountInvitationTest extends TestCase
             'role_id' => $role->id,
             'employee_id' => $colleague->id,
         ])->assertStatus(422);
+    }
+
+    public function test_a_pending_invitation_is_not_created_or_sent_again(): void
+    {
+        Mail::fake();
+        $this->actingAsSuperAdmin();
+        $role = Role::query()->where('name', BootstrapRoleNames::SUPER_ADMIN)->firstOrFail();
+
+        $this->postJson('/api/v1/users', [
+            'email' => 'Person@Hanab.test',
+            'name' => 'Person',
+            'role_id' => $role->id,
+        ])->assertCreated();
+
+        $original = UserInvitation::query()->firstOrFail();
+        Mail::fake();
+
+        $this->postJson('/api/v1/users', [
+            'email' => 'person@hanab.test',
+            'role_id' => $role->id,
+        ])->assertStatus(409)
+            ->assertJsonPath('code', 'INVITATION_ALREADY_PENDING')
+            ->assertJsonPath('data.email', 'person@hanab.test')
+            ->assertJsonPath('data.invitation_id', $original->id);
+
+        $this->assertSame(1, UserInvitation::query()->count());
+        $this->assertSame($original->token_hash, $original->fresh()->token_hash);
+        $this->assertSame($original->expires_at?->toIso8601String(), $original->fresh()->expires_at?->toIso8601String());
+        Mail::assertNothingSent();
+    }
+
+    public function test_an_expired_or_revoked_invitation_can_be_replaced_explicitly(): void
+    {
+        Mail::fake();
+        $this->actingAsSuperAdmin();
+        $role = Role::query()->where('name', BootstrapRoleNames::SUPER_ADMIN)->firstOrFail();
+        $this->postJson('/api/v1/users', [
+            'email' => 'later@hanab.test',
+            'role_id' => $role->id,
+        ])->assertCreated();
+
+        $user = User::query()->where('email', 'later@hanab.test')->firstOrFail();
+        $token = $this->invitationToken();
+        $this->deleteJson('/api/v1/users/'.$user->id.'/invitation')->assertOk();
+        $this->postJson('/api/v1/public/user-invitations/preview', ['token' => $token])
+            ->assertOk()
+            ->assertJsonPath('data.state', 'revoked');
+
+        Mail::fake();
+        $this->postJson('/api/v1/users', [
+            'email' => 'later@hanab.test',
+            'role_id' => $role->id,
+        ])->assertCreated();
+        Mail::assertSent(UserInvitationMail::class);
+
+        $live = UserInvitation::query()->whereNotNull('live_email')->firstOrFail();
+        $live->update(['expires_at' => now()->subMinute()]);
+        Mail::fake();
+        $this->postJson('/api/v1/users', [
+            'email' => 'later@hanab.test',
+            'role_id' => $role->id,
+        ])->assertCreated();
+        $this->assertSame('expired', $live->fresh()->status->value);
+        Mail::assertSent(UserInvitationMail::class);
+    }
+
+    public function test_an_accepted_invitation_cannot_be_revoked(): void
+    {
+        Mail::fake();
+        $this->artisan('hanab:bootstrap-admin', ['email' => 'owner@hanab.test'])->assertSuccessful();
+        $token = $this->invitationToken();
+        $this->postJson('/api/v1/public/user-invitations/accept', [
+            'token' => $token,
+            'password' => 'CorrectHorse1!',
+            'password_confirmation' => 'CorrectHorse1!',
+        ])->assertOk();
+
+        $owner = User::query()->where('email', 'owner@hanab.test')->firstOrFail();
+        $owner->forceFill([
+            'two_factor_confirmed_at' => now(),
+            'onboarding_completed_at' => now(),
+        ])->save();
+        $this->actingAs($owner);
+
+        $this->deleteJson('/api/v1/users/'.$owner->id.'/invitation')->assertStatus(422);
     }
 
     public function test_the_last_active_super_admin_cannot_be_removed_and_guests_cannot_manage_users(): void

@@ -157,6 +157,12 @@
             icon: 'material-symbols:badge-outline-rounded',
         },
         {
+            label: 'SIDEBAR_ITEM_INSIGHTS',
+            to: '/admin/insights',
+            icon: 'material-symbols:query-stats-rounded',
+            role: 'super-admin',
+        },
+        {
             label: 'SIDEBAR_ITEM_ORGANOGRAM',
             to: '/admin/organogram',
             icon: 'material-symbols:account-tree-outline-rounded',
@@ -306,7 +312,7 @@
     function getBottomSidebarItems(): SidebarItemInterface[] {
         const items: SidebarItemInterface[] = [];
 
-        if (import.meta.env.VITE_APP_ENVIRONMENT === 'dev') {
+        if (import.meta.env.VITE_APP_ENVIRONMENT === 'dev' && authStore.hasRole('super-admin')) {
             items.push({
                 label: 'SIDEBAR_ITEM_DEVELOPMENT',
                 to: '/admin/development',
@@ -323,6 +329,13 @@
         return [...baseSidebarItems, ...items]
             .filter((item) => item.to !== '/admin/knowledge' || knowledgeBaseVisible)
             .map((item) => {
+                if (item.role) {
+                    return {
+                        ...item,
+                        visible: authStore.hasRole(item.role),
+                    };
+                }
+
                 if (item.permission) {
                     return {
                         ...item,

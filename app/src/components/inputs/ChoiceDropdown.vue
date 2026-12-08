@@ -12,8 +12,13 @@
         :searchable="searchable"
         :search-placeholder="searchPlaceholder"
         :empty-label="emptyLabel"
+        :prefix="prefix"
         @update:model-value="emit('update:modelValue', $event)"
-    />
+    >
+        <template v-if="$slots.leading" #leading>
+            <slot name="leading" />
+        </template>
+    </UiSelect>
 </template>
 
 <script lang="ts" setup generic="T extends string | number | null">
@@ -39,6 +44,7 @@
             searchable?: boolean;
             searchPlaceholder?: string;
             emptyLabel?: string;
+            prefix?: string;
         }>(),
         {
             multiple: false,
@@ -51,6 +57,7 @@
             searchable: false,
             searchPlaceholder: '',
             emptyLabel: '',
+            prefix: '',
         },
     );
 

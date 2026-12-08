@@ -79,6 +79,7 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('../pages/admin/DevelopmentPage.vue'),
                 meta: {
                     requiresAuth: true,
+                    requiresSuperAdmin: true,
                     titleKey: 'PAGE_TITLE_DEVELOPMENT',
                 },
             },
@@ -105,6 +106,16 @@ const routes: RouteRecordRaw[] = [
                 meta: {
                     requiresAuth: true,
                     titleKey: 'PAGE_TITLE_EMPLOYEES',
+                },
+            },
+            {
+                path: 'insights',
+                name: 'admin-insights',
+                component: () => import('@/pages/admin/insights/InsightsPage.vue'),
+                meta: {
+                    requiresAuth: true,
+                    requiresSuperAdmin: true,
+                    titleKey: 'PAGE_TITLE_INSIGHTS',
                 },
             },
             {
@@ -430,6 +441,10 @@ router.beforeEach(async (to) => {
 
         if (!authStore.user) {
             return { name: 'login' };
+        }
+
+        if (to.matched.some((route) => route.meta.requiresSuperAdmin) && !authStore.hasRole('super-admin')) {
+            return { name: 'admin-employees-overview' };
         }
 
         return true;

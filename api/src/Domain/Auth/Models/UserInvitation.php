@@ -79,6 +79,23 @@ class UserInvitation extends Model
         return $this->expires_at->isPast() || $this->status === UserInvitationStatus::Expired;
     }
 
+    public function publicStatus(): string
+    {
+        if ($this->status === UserInvitationStatus::Accepted || $this->accepted_at !== null) {
+            return UserInvitationStatus::Accepted->value;
+        }
+
+        if ($this->status === UserInvitationStatus::Revoked || $this->revoked_at !== null) {
+            return UserInvitationStatus::Revoked->value;
+        }
+
+        if ($this->status === UserInvitationStatus::Expired || ($this->isPending() && $this->expires_at?->isPast())) {
+            return UserInvitationStatus::Expired->value;
+        }
+
+        return UserInvitationStatus::Pending->value;
+    }
+
     public function isAcceptable(): bool
     {
         return $this->isPending()

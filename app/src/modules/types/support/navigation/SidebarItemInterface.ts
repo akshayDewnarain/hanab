@@ -7,6 +7,7 @@
  * @property label - i18n key for the item label.
  * @property icon - Iconify icon id for the item.
  * @property to - Vue Router location string for the link target.
+ * @property role - Role name required to show the item. Used for experimental areas limited to super-admin.
  * @property permission - Exact permission name. A super-admin passes every check.
  * @property permissionEntity - Resource key for `view {entity}` (for example `skills`). Omitted items stay visible.
  * @property visible - Optional direct visibility toggle after permission resolution.
@@ -17,6 +18,7 @@ export interface SidebarItemInterface {
     label: string;
     icon: string;
     to: string;
+    role?: string;
     permission?: string;
     permissionEntity?: string;
     visible?: boolean;

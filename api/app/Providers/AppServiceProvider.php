@@ -9,6 +9,10 @@ use Domain\Auth\Policies\RolePolicy;
 use Domain\Auth\Policies\UserInvitationPolicy;
 use Domain\Auth\Policies\UserPolicy;
 use Domain\Auth\Support\BootstrapRoleNames;
+use Domain\Insights\Intelligence\DisabledLanguageModel;
+use Domain\Insights\Intelligence\HttpLanguageModel;
+use Domain\Insights\Intelligence\LanguageModel;
+use Domain\Insights\Semantic\SemanticRegistry;
 use Exception;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -24,9 +28,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
-    }
+        $this->app->singleton(SemanticRegistry::class, fn (): SemanticRegistry => SemanticRegistry::hanab());
+        $this->app->bind(LanguageModel::class, function (): LanguageModel {
+            $url = (string) config('insights.model.url', '');
+            if (config('insights.model.driver') === 'http' && $url !== '') {
+                return new HttpLanguageModel(
+                    $url,
+                    (string) config('insights.model.key', ''),
+                    (int) config('insights.model.timeout', 8),
+                );
+            }
 
+            return new DisabledLanguageModel;
+        });
+    }
 
     /**
      * Bootstrap any application services.
@@ -45,14 +60,31 @@ class AppServiceProvider extends ServiceProvider
             return null;
         });
 
+        RateLimiter::for('invitation-send', function (Request $request) {
+            $sender = (string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+            $recipient = mb_strtolower(trim((string) $request->input('email', '')));
+            $limits = [
+                Limit::perMinute(max(1, (int) config('invitation.rate.per_minute', 20)))->by('invitation-sender-minute:'.$sender),
+                Limit::perHour(max(1, (int) config('invitation.rate.per_hour', 120)))->by('invitation-sender-hour:'.$sender),
+            ];
+            if ($recipient !== '') {
+                $limits[] = Limit::perHour(max(1, (int) config('invitation.rate.recipient_per_hour', 8)))
+                    ->by('invitation-recipient:'.$sender.':'.$recipient);
+            }
+
+            return $limits;
+        });
         RateLimiter::for('invitation-preview', fn (Request $request) => Limit::perMinute(20)->by((string) $request->ip()));
         RateLimiter::for('invitation-accept', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
         RateLimiter::for('password-forgot', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
         RateLimiter::for('mfa-challenge', fn (Request $request) => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('insights-ask', fn (Request $request) => Limit::perMinute(20)->by(
+            (string) ($request->user()?->getAuthIdentifier() ?? $request->ip()),
+        ));
 
-        Factory::guessFactoryNamesUsing(function(string $modelName) {
-            $factoryClass = str_replace('Models', 'Database\\Factories', $modelName) . 'Factory';
+        Factory::guessFactoryNamesUsing(function (string $modelName) {
+            $factoryClass = str_replace('Models', 'Database\\Factories', $modelName).'Factory';
 
             if (class_exists($factoryClass)) {
                 return $factoryClass;

@@ -25,7 +25,6 @@ class CreateUserRequest extends BaseUserRequest
                 'email',
                 'string',
                 'max:255',
-                Rule::unique('users', 'email'),
             ],
             'role_id' => [
                 'required',
@@ -37,7 +36,9 @@ class CreateUserRequest extends BaseUserRequest
                 'nullable',
                 'integer',
                 Rule::exists('employees', 'id'),
-                Rule::unique('users', 'employee_id'),
+                Rule::unique('users', 'employee_id')->ignore(
+                    User::query()->where('email', mb_strtolower(trim((string) $this->input('email'))))->value('id'),
+                ),
             ],
             'name' => [
                 'nullable',

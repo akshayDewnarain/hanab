@@ -34,6 +34,9 @@ class UserResource extends DomainUserResource
                     'name' => $role->name,
                 ])->values()->all(),
             ),
+            'employee_name' => $this->resource->relationLoaded('employee') && $this->resource->employee !== null
+                ? trim($this->resource->employee->first_name.' '.$this->resource->employee->last_name)
+                : null,
             'has_password' => $this->resource->hasPassword(),
             'security_complete' => $this->resource->hasCompletedSecurity(),
             'two_factor_confirmed_at' => $this->resource->two_factor_confirmed_at?->toIso8601String(),
