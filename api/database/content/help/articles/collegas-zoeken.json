@@ -3,7 +3,7 @@
     "title": "Collega's zoeken op expertise",
     "summary": "Zoek een collega op naam, vaardigheid, certificaat of synoniem.",
     "category": "collegas",
-    "keywords": "zoeken expertise vaardigheid certificaat synoniem",
+    "keywords": "zoeken expertise vaardigheid certificaat synoniem suggestie",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "employees.directory",
@@ -21,7 +21,7 @@
                 "content": [
                     {
                         "type": "text",
-                        "text": "Open Collega's. Bovenaan de pagina staat Vind de juiste collega."
+                        "text": "Open Collega's in het menu. De kop toont hoeveel collega's er zijn en de tekst Vind snel de juiste collega op basis van expertise, rol of locatie."
                     }
                 ]
             },
@@ -38,75 +38,66 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Typ een naam, vaardigheid, certificaat of synoniem in Zoek op expertise."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Gebruik het vak Vind de juiste collega. De placeholder is Zoek op expertise, naam of certificaat. Onder het vak staan suggesties, zoals Fiber Networks of Laagspanning. Een suggestie vult de zoekterm."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Je kunt ook de zoekbalk bovenin gebruiken: Naam, vaardigheid, certificaat of synoniem."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Kies een suggestie onder de zoekbalk als die past."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Open een resultaat met Bekijk profiel."
-                                    }
-                                ]
-                            }
-                        ]
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-collegas-overzicht.png",
+                            "alt": "Overzicht van collega's met zoekveld en suggesties",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Zoekvak, suggesties en de lijst met Bekijk profiel."
+                        }
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-collegas.png",
-                    "alt": "Overzicht van collega's met zoeken en filters",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "Zoek op expertise of kies een suggestie onder de zoekbalk."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Typ een naam, vaardigheid, certificaat of synoniem en kies Zoeken. De teller boven de tabel wordt bijvoorbeeld 1 collega's gevonden. De zoekbalk bovenin de pagina, Naam, vaardigheid, certificaat of synoniem, doorzoekt dezelfde gegevens."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-collegas-zoeken.png",
+                            "alt": "Zoekresultaat voor VCA in de collega's",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Een zoekterm als VCA beperkt de lijst tot collega's met die kennis."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Elke rij toont de naam, de rol, de locatie, expertise, certificaten en de status Actief. Kies Bekijk profiel om het profiel te openen. Het e-mailknopje staat altijd op de rij. Zonder zakelijk e-mailadres is die knop uitgeschakeld."
+                            }
+                        ]
+                    }
+                ]
             },
             {
                 "type": "heading",
@@ -128,7 +119,7 @@
                         "content": [
                             {
                                 "type": "text",
-                                "text": "Een synoniem vindt de bijbehorende vaardigheid of het certificaat, ook als je de officiële naam niet intypt."
+                                "text": "Een synoniem vindt de bijbehorende vaardigheid of het certificaat, ook als je de officiële naam niet intypt. De gekleurde labels zijn de kleuren uit de catalogus. Sorteren doe je met Naam (A → Z) boven de tabel."
                             }
                         ]
                     }
@@ -141,11 +132,18 @@
     },
     "images": [
         {
-            "file": "help-collegas.png",
-            "alt_text": "Overzicht van collega's met zoeken en filters",
-            "caption": "Zoek op expertise of kies een suggestie onder de zoekbalk.",
+            "file": "help-collegas-overzicht.png",
+            "alt_text": "Overzicht van collega's met zoekveld en suggesties",
+            "caption": "Zoekvak, suggesties en de lijst met Bekijk profiel.",
             "mime": "image/png",
-            "sha256": "926c60abc1be1d78393f4e63841e452859548a0722ba3e98e19f5ab073dca3bc"
+            "sha256": "52bacdc76deb54085ed59d1ab801e8744a8369d50aaf9e0bfb9c3cd9db1f7a8d"
+        },
+        {
+            "file": "help-collegas-zoeken.png",
+            "alt_text": "Zoekresultaat voor VCA in de collega's",
+            "caption": "Een zoekterm als VCA beperkt de lijst tot collega's met die kennis.",
+            "mime": "image/png",
+            "sha256": "b36aa1bf91df8d562af6d68ca0f89570721c11708af3a0ec8234db0392ebbd2d"
         }
     ]
 }

@@ -18,54 +18,65 @@
                 :initials="initials"
                 :location="employee.employee_location?.name ?? null"
                 :name="name"
+                :organization-level="employee.organization_level?.name ?? null"
                 :photo="photo"
                 :role="employee.employee_role?.name ?? null"
                 @back="goBack"
             />
-            <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(18rem,1fr)]">
                 <div class="flex min-w-0 flex-col gap-4">
-                    <section
-                        v-if="employee.introduction || canEdit"
-                        class="rounded-xl border border-list-border bg-list-surface px-5 py-4 shadow-sm"
-                    >
+                    <section v-if="employee.introduction" class="rounded-xl border border-list-border bg-list-surface px-5 py-4 shadow-sm">
                         <h2 class="m-0 flex items-center gap-2 text-base font-semibold text-list-text">
-                            <Icon class="size-5 text-list-text-muted" icon="material-symbols:person-outline-rounded" />
+                            <Icon class="size-5 text-primary" icon="material-symbols:person-outline-rounded" />
                             {{ t('EMPLOYEE_PROFILE_ABOUT', { name: employee.first_name }) }}
                         </h2>
-                        <p v-if="employee.introduction" class="m-0 mt-3 max-w-prose whitespace-pre-wrap text-sm leading-relaxed text-list-text">
-                            {{ employee.introduction }}
-                        </p>
-                        <p v-else class="m-0 mt-3 max-w-prose text-sm leading-relaxed text-list-text-muted">
-                            {{ t('EMPLOYEE_INTRODUCTION_EMPTY') }}
-                        </p>
-                        <router-link
-                            v-if="canEdit && !employee.introduction"
-                            class="mt-3 inline-flex text-sm font-medium text-emphasis"
-                            :to="{ name: 'admin-employees-edit', params: { id: String(employee.id) } }"
-                        >
-                            {{ t('EMPLOYEE_ADD_INTRODUCTION') }}
-                        </router-link>
+                        <p class="m-0 mt-3 whitespace-pre-wrap text-sm leading-6 text-list-text">{{ employee.introduction }}</p>
                     </section>
+                    <EmployeeExpertiseSection :can-edit="canEdit" :employee-id="employee.id" :skills="employee.skills ?? []" />
+                    <EmployeeCertificatesSection :can-edit="canEdit" :certificates="employee.certificates ?? []" :employee-id="employee.id" />
+                </div>
+                <div class="flex min-w-0 flex-col gap-4">
                     <EmployeeBusinessInformation
-                        v-if="hasBusinessFacts"
                         :location="employee.employee_location?.name ?? null"
                         :manager="manager"
                         :organization-level="employee.organization_level?.name ?? null"
                         :role="employee.employee_role?.name ?? null"
                     />
+                    <EmployeeHierarchyPreview
+                        :initials="initials"
+                        :manager="hierarchyManager"
+                        :name="name"
+                        :photo="photo"
+                        :role="employee.employee_role?.name ?? null"
+                    />
                     <EmployeeDirectReports v-if="reports.length" :reports="reports" />
-                </div>
-                <div class="flex min-w-0 flex-col gap-4">
-                    <EmployeeExpertiseSection
-                        :can-edit="canEdit"
-                        :employee-id="employee.id"
-                        :skills="employee.skills ?? []"
-                    />
-                    <EmployeeCertificatesSection
-                        :can-edit="canEdit"
-                        :certificates="employee.certificates ?? []"
-                        :employee-id="employee.id"
-                    />
+                    <section v-if="employee.business_email || employee.business_phone || employee.employee_location?.name" class="rounded-xl border border-list-border bg-list-surface px-5 py-4 shadow-sm">
+                        <h2 class="m-0 flex items-center gap-2 text-base font-semibold text-list-text">
+                            <Icon class="size-5 text-primary" icon="material-symbols:call-outline-rounded" />
+                            {{ t('EMPLOYEE_PROFILE_CONTACT') }}
+                        </h2>
+                        <dl class="m-0 mt-3 divide-y divide-list-border">
+                            <div v-if="employee.business_email" class="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-2 py-2.5">
+                                <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_EMAIL_ACTION') }}</dt>
+                                <dd class="m-0 truncate text-sm font-semibold">
+                                    <a class="text-list-text hover:text-emphasis" :href="`mailto:${employee.business_email}`">{{ employee.business_email }}</a>
+                                </dd>
+                                <button type="button" class="cursor-pointer text-list-text-muted hover:text-list-text" :aria-label="t('EMPLOYEE_PROFILE_COPY')" @click="copy(employee.business_email)">
+                                    <Icon class="size-4" icon="material-symbols:content-copy-outline-rounded" />
+                                </button>
+                            </div>
+                            <div v-if="employee.business_phone" class="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 py-2.5">
+                                <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_CALL') }}</dt>
+                                <dd class="m-0 text-sm font-semibold">
+                                    <a class="text-list-text hover:text-emphasis" :href="`tel:${employee.business_phone}`">{{ employee.business_phone }}</a>
+                                </dd>
+                            </div>
+                            <div v-if="employee.employee_location?.name" class="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 py-2.5">
+                                <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_PROFILE_LOCATION') }}</dt>
+                                <dd class="m-0 text-sm font-semibold text-list-text">{{ employee.employee_location.name }}</dd>
+                            </div>
+                        </dl>
+                    </section>
                 </div>
             </div>
         </div>
@@ -85,6 +96,7 @@
     import EmployeeDirectReports from '@/components/employees/EmployeeDirectReports.vue';
     import EmployeeExpertiseSection from '@/components/employees/EmployeeExpertiseSection.vue';
     import EmployeeCertificatesSection from '@/components/employees/EmployeeCertificatesSection.vue';
+    import EmployeeHierarchyPreview from '@/components/employees/EmployeeHierarchyPreview.vue';
 
     defineOptions({ name: 'EmployeeProfileView' });
 
@@ -113,12 +125,26 @@
             role: person.role,
         };
     });
-    const reports = computed<EmployeeDirectReport[]>(() => employee.value?.direct_reports ?? []);
-    const hasBusinessFacts = computed(() => {
-        const person = employee.value;
-        if (!person) return false;
-        return Boolean(person.employee_role?.name || person.employee_location?.name || manager.value || person.organization_level?.name);
+    const hierarchyManager = computed(() => {
+        const person = employee.value?.manager;
+        if (!person) return null;
+        const stored = person.initials?.trim() ?? '';
+        return {
+            id: person.id,
+            name: `${person.first_name} ${person.last_name}`.trim(),
+            role: person.role,
+            initials: stored || `${person.first_name.charAt(0)}${person.last_name.charAt(0)}`.toUpperCase(),
+            photo: person.photo_url ?? null,
+        };
     });
+    const reports = computed<EmployeeDirectReport[]>(() => employee.value?.direct_reports ?? []);
+    async function copy(value: string): Promise<void> {
+        try {
+            await navigator.clipboard.writeText(value);
+        } catch {
+            return;
+        }
+    }
 
     async function load(id: number): Promise<void> {
         loading.value = true;

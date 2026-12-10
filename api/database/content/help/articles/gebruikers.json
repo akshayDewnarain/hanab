@@ -1,9 +1,9 @@
 {
     "slug": "gebruikers",
     "title": "Gebruikers en rechten",
-    "summary": "Nodig iemand uit en ken een rol toe.",
+    "summary": "Nodig iemand uit, ken een rol toe en schakel een account uit.",
     "category": "gebruikersbeheer",
-    "keywords": "gebruiker uitnodigen rol",
+    "keywords": "gebruiker uitnodigen rol uitschakelen",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "settings.users",
@@ -17,6 +17,15 @@
         "type": "doc",
         "content": [
             {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Open Instellingen en daarna Gebruikers. De pagina beheert accounts, uitnodigingen en rollen. De rol bepaalt wat die persoon in Hanab mag wijzigen."
+                    }
+                ]
+            },
+            {
                 "type": "heading",
                 "content": [
                     {
@@ -29,89 +38,66 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Open Instellingen en daarna Gebruikers."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Bovenaan staan Actieve gebruikers, Open uitnodigingen en Uitgeschakelde gebruikers. De tab Gebruikers toont naam, e-mail, rol, status en een gekoppeld collegaprofiel. De tab Uitnodigingen toont verstuurde uitnodigingen. Filter op status of rol, of zoek op naam."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Vul e-mail, naam en rol in en verstuur de uitnodiging."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Een uitgenodigd account heeft nog geen wachtwoord. Je kunt de uitnodiging opnieuw sturen of intrekken."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Een actief account kun je uitschakelen."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "De rol bepaalt wat die persoon mag wijzigen. Super-admin blijft beschermd."
-                                    }
-                                ]
-                            }
-                        ]
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-gebruikers.png",
+                            "alt": "Overzicht van gebruikers en rollen",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Aantallen, de tabs Gebruikers en Uitnodigingen, en Gebruiker uitnodigen."
+                        }
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-gebruikers.png",
-                    "alt": "Scherm om gebruikers uit te nodigen",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "Vul e-mail, naam en rol in en verstuur de uitnodiging."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Gebruiker uitnodigen vraagt om een e-mailadres, een optionele naam, een rol en een optioneel collegaprofiel. De naam kan die persoon later nog aanpassen. Uitnodiging versturen mailt de uitnodiging. Het account heeft dan nog geen wachtwoord: de ontvanger kiest er zelf een en stelt tweestapsverificatie in."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-gebruiker-uitnodigen.png",
+                            "alt": "Venster Gebruiker uitnodigen",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "E-mail, naam, rol en een optioneel collegaprofiel."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Op de tab Uitnodigingen kun je een open uitnodiging intrekken of opnieuw uitnodigen. Op de tab Gebruikers opent het menu van een rij Rol wijzigen, Account uitschakelen of, bij een uitgeschakeld account, Account opnieuw activeren."
+                            }
+                        ]
+                    }
+                ]
             },
             {
                 "type": "heading",
@@ -133,7 +119,7 @@
                         "content": [
                             {
                                 "type": "text",
-                                "text": "Rechten op een hulptekst veranderen niets aan wat de applicatie zelf afdwingt."
+                                "text": "Een collegaprofiel koppelen maakt van die persoon geen andere rol. De rol op het account bepaalt de rechten. Je eigen rol wijzig je niet via Mijn profiel."
                             }
                         ]
                     }
@@ -147,10 +133,17 @@
     "images": [
         {
             "file": "help-gebruikers.png",
-            "alt_text": "Scherm om gebruikers uit te nodigen",
-            "caption": "Vul e-mail, naam en rol in en verstuur de uitnodiging.",
+            "alt_text": "Overzicht van gebruikers en rollen",
+            "caption": "Aantallen, de tabs Gebruikers en Uitnodigingen, en Gebruiker uitnodigen.",
             "mime": "image/png",
-            "sha256": "11e211c44334afc623311eb15bc290a1dc13ab53d5282e992eb8fe0e3760a7b8"
+            "sha256": "5230c2f7007a6d0208c4fbf5aff14e4fb83c4387d85da6a7a3aaeb2249126d56"
+        },
+        {
+            "file": "help-gebruiker-uitnodigen.png",
+            "alt_text": "Venster Gebruiker uitnodigen",
+            "caption": "E-mail, naam, rol en een optioneel collegaprofiel.",
+            "mime": "image/png",
+            "sha256": "c8de7f69376ffc2297149903cd547e2bdb83c4f56dbe83fb1fa598616e43a3bf"
         }
     ]
 }

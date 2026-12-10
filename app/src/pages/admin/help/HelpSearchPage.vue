@@ -1,8 +1,6 @@
 <template>
-    <PageLayout :label="t('HELP_SEARCH_RESULTS')">
-        <div class="relative flex min-h-0 flex-1 flex-col">
-            <div class="min-h-0 flex-1 overflow-y-auto">
-                <div class="px-1 pt-1">
+    <HelpShell :label="t('HELP_SEARCH_RESULTS')">
+                <div>
                     <router-link class="inline-flex items-center gap-1 text-sm font-medium text-emphasis" :to="{ name: 'admin-help' }">
                         <Icon class="size-4" icon="material-symbols:arrow-back-rounded" />
                         {{ t('HELP_BACK') }}
@@ -64,12 +62,10 @@
                         {{ t('HELP_NO_RESULTS') }}
                     </p>
                     <UiStaggerGrid v-if="articles.length" columns="1fr" gap="0.5rem">
-                        <HelpArticleCard v-for="article in articles" :key="article.id" :article="article" />
+                        <HelpArticleCard v-for="article in articles" :key="article.id" :article="article" :query="activeQuery" />
                     </UiStaggerGrid>
                 </div>
-            </div>
-        </div>
-    </PageLayout>
+    </HelpShell>
 </template>
 
 <script lang="ts" setup>
@@ -77,8 +73,9 @@
     import { useRoute, useRouter } from 'vue-router';
     import { useI18n } from 'vue-i18n';
     import { Icon } from '@iconify/vue';
-    import { PageLayout, UiStaggerGrid, UiStickySurface } from '@freelance/vue-ui';
+    import { UiStaggerGrid, UiStickySurface } from '@freelance/vue-ui';
     import http from '@/utils/http';
+    import HelpShell from '@/components/help/HelpShell.vue';
     import ChoiceDropdown from '@/components/inputs/ChoiceDropdown.vue';
     import HelpArticleCard from '@/components/help/HelpArticleCard.vue';
     import type { HelpCard, HelpCategory } from '@/modules/types/help/Help.ts';
@@ -94,6 +91,8 @@
     const categories = ref<HelpCategory[]>([]);
     const loaded = ref(false);
     const failed = ref(false);
+    const activeQuery = ref('');
+    let requestId = 0;
     const frostStyle = {
         backgroundColor: 'color-mix(in srgb, var(--color-list-surface) 94%, transparent)',
         backdropFilter: 'blur(12px)',
@@ -104,6 +103,7 @@
     ]);
 
     async function load(): Promise<void> {
+        const current = ++requestId;
         failed.value = false;
         const params: Record<string, string> = {};
         const typed = typeof route.query.q === 'string' ? route.query.q.trim() : '';
@@ -112,12 +112,15 @@
         if (category) params.category_id = category;
         try {
             const response = await http.get<{ data: HelpCard[] }>('help/search', { params });
+            if (current !== requestId) return;
+            activeQuery.value = typed;
             articles.value = response.data.data ?? [];
         } catch {
+            if (current !== requestId) return;
             articles.value = [];
             failed.value = true;
         } finally {
-            loaded.value = true;
+            if (current === requestId) loaded.value = true;
         }
     }
 

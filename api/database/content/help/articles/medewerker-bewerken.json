@@ -1,9 +1,9 @@
 {
     "slug": "medewerker-bewerken",
     "title": "Een medewerker bewerken",
-    "summary": "Wijzig een medewerker en keer terug naar het profiel.",
+    "summary": "Pas dienstverband en persoonsgegevens aan en sla ze op vanaf het profiel.",
     "category": "medewerkersbeheer",
-    "keywords": "bewerken opslaan introductie",
+    "keywords": "bewerken toepassen ongedaan maken introductie",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "employees.edit",
@@ -17,6 +17,15 @@
         "type": "doc",
         "content": [
             {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Bewerken staat op het profiel als je medewerkers mag wijzigen. Zonder dat recht blijf je op het alleen-lezen profiel."
+                    }
+                ]
+            },
+            {
                 "type": "heading",
                 "content": [
                     {
@@ -29,75 +38,66 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Open het profiel en kies Bewerken."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Pas de velden aan. De introductie is gewone tekst."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Sla de wijzigingen op. Je komt terug op het profiel."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Annuleren laat je op het bewerkingsscherm."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Open het profiel en kies Bewerken. Terug naar profiel laat de wijzigingen ongemoeid als je nog niets hebt toegepast."
                             }
                         ]
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-bewerken.png",
-                    "alt": "Scherm om een medewerker te bewerken",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "Pas de velden aan en sla de wijzigingen op."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Dienstverbandgegevens bevat rol, locatie, rapporteert aan, organisatieniveau, type dienstverband en startdatum. Persoonlijke gegevens bevat het personeelsnummer, de naam, de contactvelden en de introductie. De introductie is gewone tekst en verschijnt op het profiel als Over en de voornaam. Onder Status zet je Actief aan of uit. Inactieve medewerkers blijven bewaard maar worden verborgen bij planning en snelfilters."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-bewerken.png",
+                            "alt": "Formulier Medewerker bewerken",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Dienstverband, persoonlijke gegevens en de status Actief."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Na een wijziging verschijnt onderaan Niet-opgeslagen wijzigingen. Ongedaan maken zet de velden terug naar de laatst opgeslagen waarden. Toepassen slaat op en brengt je terug naar het profiel. Lager op de pagina koppel je vaardigheden per categorie."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-bewerken-balk.png",
+                            "alt": "Balk met niet-opgeslagen wijzigingen",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Ongedaan maken herstelt de tekst. Toepassen slaat op."
+                        }
+                    }
+                ]
             },
             {
                 "type": "heading",
@@ -119,7 +119,7 @@
                         "content": [
                             {
                                 "type": "text",
-                                "text": "Verlaat je het scherm met onopgeslagen wijzigingen, dan vraagt Hanab om bevestiging."
+                                "text": "Rapporteert aan is de leidinggevende in het organogram. Een hogere rol of een ander organisatieniveau verandert die lijn niet vanzelf."
                             }
                         ]
                     }
@@ -133,10 +133,17 @@
     "images": [
         {
             "file": "help-bewerken.png",
-            "alt_text": "Scherm om een medewerker te bewerken",
-            "caption": "Pas de velden aan en sla de wijzigingen op.",
+            "alt_text": "Formulier Medewerker bewerken",
+            "caption": "Dienstverband, persoonlijke gegevens en de status Actief.",
             "mime": "image/png",
-            "sha256": "196fcf2726c8fce7947783c34328c40799d97ac3ead3f5067be3fc42d445dea5"
+            "sha256": "511880cc5fe59213fd3d640da636fc72f144b13cd1f62972a5e5ed2ad987730b"
+        },
+        {
+            "file": "help-bewerken-balk.png",
+            "alt_text": "Balk met niet-opgeslagen wijzigingen",
+            "caption": "Ongedaan maken herstelt de tekst. Toepassen slaat op.",
+            "mime": "image/png",
+            "sha256": "e9f18874f3d8dfe54d8bcad9d1f8c2bafe461a8726b0c2aa53f8ccd3104e4655"
         }
     ]
 }

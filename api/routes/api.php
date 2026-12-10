@@ -209,6 +209,7 @@ Route::prefix('v1')
             ]);
 
         Route::get('security/account', [AccountSecurityController::class, 'show'])->name('security.account');
+        Route::get('security/session', [AccountSecurityController::class, 'currentSession'])->name('security.session');
         Route::put('security/password', [AccountSecurityController::class, 'updatePassword'])->name('security.password');
         Route::post('security/recovery-codes', [AccountSecurityController::class, 'regenerate'])->name('security.recovery-codes');
         Route::post('security/two-factor/replace', [AccountSecurityController::class, 'replace'])->name('security.two-factor.replace');

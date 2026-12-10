@@ -84,11 +84,18 @@ export default class EmployeeRole extends Model<EmployeeRoleRecord> {
                 filterable: true,
                 visible: true,
                 quickFilter: false,
-                component: { type: TableColumnComponentEnum.BOOLEAN },
+                component: { type: TableColumnComponentEnum.BOOLEAN, options: { tone: 'status' } },
                 width: 'fit',
             }),
             ...super.columns(),
         ];
+    }
+
+    override createDrawer(): { icon?: string; subtitle?: string } {
+        return {
+            icon: 'material-symbols:badge-outline',
+            subtitle: 'EMPLOYEE_ROLE_MODAL_CREATE_INTRO',
+        };
     }
 
     override inputFields(): BaseInputField[] {
@@ -99,6 +106,11 @@ export default class EmployeeRole extends Model<EmployeeRoleRecord> {
                 required: true,
                 placeholder: 'EMPLOYEE_ROLE_PLACEHOLDER',
                 validators: { required: true, maxLength: 255 },
+                section: {
+                    id: 'basics',
+                    title: 'FORM_SECTION_BASICS',
+                    icon: 'material-symbols:badge-outline',
+                },
             }),
             new InputField({
                 name: 'description',
@@ -109,6 +121,11 @@ export default class EmployeeRole extends Model<EmployeeRoleRecord> {
             new SelectField({
                 name: 'parent_id',
                 label: 'EMPLOYEE_ROLE_PARENT',
+                section: {
+                    id: 'placement',
+                    title: 'FORM_SECTION_PLACEMENT',
+                    icon: 'material-symbols:account-tree-outline-rounded',
+                },
                 required: false,
                 placeholder: 'EMPLOYEE_ROLE_PARENT_PLACEHOLDER',
                 position: 'bottom',
@@ -152,6 +169,11 @@ export default class EmployeeRole extends Model<EmployeeRoleRecord> {
                 name: 'is_active',
                 label: 'GENERAL_ACTIVE',
                 hintKey: 'ROLE_ACTIVE_HINT',
+                section: {
+                    id: 'settings',
+                    title: 'FORM_SECTION_SETTINGS',
+                    icon: 'material-symbols:tune-rounded',
+                },
                 required: true,
                 defaultValue: true,
                 width: FieldWidth.HALF,
@@ -168,6 +190,7 @@ export default class EmployeeRole extends Model<EmployeeRoleRecord> {
                 {
                     name: 'ROLE_DETAIL_PANEL_HELP',
                     col: 12,
+                    surface: 'plain',
                     tabs: [
                         {
                             label: 'EMPLOYEE_ROLE',

@@ -1,7 +1,7 @@
 <template>
     <section class="rounded-xl border border-list-border bg-list-surface px-5 py-4 shadow-sm">
         <h2 class="m-0 flex items-center gap-2 text-base font-semibold text-list-text">
-            <Icon class="size-5 text-list-text-muted" icon="material-symbols:workspace-premium-outline" />
+            <Icon class="size-5 text-primary" icon="material-symbols:workspace-premium-outline" />
             {{ t('EMPLOYEE_PROFILE_CERTIFICATES') }}
         </h2>
         <div v-if="certificates.length" class="mt-3 flex flex-wrap gap-2">

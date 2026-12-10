@@ -5,8 +5,12 @@
             <span class="sr-only">{{ t('ACCOUNT_LOADING') }}</span>
         </div>
         <div v-else class="relative flex min-h-0 flex-1 flex-col">
-            <div class="min-h-0 flex-1 overflow-y-auto">
+            <div class="min-h-0 flex-1 overflow-y-auto pt-4">
                 <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-1 pt-1 pb-10">
+                    <router-link class="inline-flex h-8 w-fit items-center gap-1 text-sm font-medium text-list-text hover:text-emphasis" :to="{ name: 'admin-account' }">
+                        <Icon class="size-4" icon="material-symbols:arrow-back-rounded" />
+                        {{ t('ACCOUNT_PROFILE') }}
+                    </router-link>
                     <header class="flex items-start gap-3">
                         <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-light text-emphasis">
                             <Icon class="size-5" icon="material-symbols:shield-outline-rounded" />

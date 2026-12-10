@@ -11,6 +11,14 @@ export type HelpCategory = {
     is_active?: boolean;
     article_count: number;
     previews?: HelpCard[];
+    guides?: HelpGuideLink[];
+};
+
+export type HelpGuideLink = {
+    id: number;
+    title: string;
+    slug: string;
+    sort_order?: number;
 };
 
 export type HelpCard = {
@@ -50,6 +58,8 @@ export type HelpArticle = HelpCard & {
     can_publish: boolean;
     attachments: HelpScreenshot[];
     related: HelpCard[];
+    previous: HelpGuideLink | null;
+    next: HelpGuideLink | null;
     feedback: { helpful: number; not_helpful: number; mine: boolean | null };
 };
 

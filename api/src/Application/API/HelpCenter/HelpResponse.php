@@ -10,13 +10,11 @@ use Domain\HelpCenter\Support\HelpAccess;
 final class HelpResponse
 {
     /**
-     * @return array<string, mixed>
-     */
-    /**
      * @param  array<int, array<string, mixed>>  $previews
+     * @param  array<int, array<string, mixed>>  $guides
      * @return array<string, mixed>
      */
-    public static function category(HelpCategory $category, int $count, array $previews = []): array
+    public static function category(HelpCategory $category, int $count, array $previews = [], array $guides = []): array
     {
         return [
             'id' => $category->id,
@@ -29,6 +27,7 @@ final class HelpResponse
             'is_active' => $category->is_active,
             'article_count' => $count,
             'previews' => $previews,
+            'guides' => $guides,
         ];
     }
 
@@ -104,11 +103,52 @@ final class HelpResponse
                 'alt_text' => $file->alt_text,
             ])->values(),
             'related' => $related->map(fn (HelpArticle $item) => self::card($item))->values(),
+            ...self::neighbors($article, $user),
             'feedback' => [
                 'helpful' => $helpful->where('helpful', true)->count(),
                 'not_helpful' => $helpful->where('helpful', false)->count(),
                 'mine' => optional($helpful->firstWhere('user_id', $user->id))->helpful,
             ],
+        ];
+    }
+
+    /**
+     * Previous and next published guides in the same category, using the stored order.
+     *
+     * @return array{previous: array<string, mixed>|null, next: array<string, mixed>|null}
+     */
+    private static function neighbors(HelpArticle $article, User $user): array
+    {
+        $empty = ['previous' => null, 'next' => null];
+        if ($article->category_id === null) {
+            return $empty;
+        }
+
+        $siblings = HelpAccess::catalog(HelpArticle::query(), $user)
+            ->where('category_id', $article->category_id)
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get(['id', 'title', 'slug']);
+        $index = $siblings->search(fn (HelpArticle $item): bool => (int) $item->id === (int) $article->id);
+        if ($index === false) {
+            return $empty;
+        }
+
+        return [
+            'previous' => $index > 0 ? self::neighbor($siblings[$index - 1]) : null,
+            'next' => $index < $siblings->count() - 1 ? self::neighbor($siblings[$index + 1]) : null,
+        ];
+    }
+
+    /**
+     * @return array{id: int, title: string, slug: string}
+     */
+    private static function neighbor(HelpArticle $article): array
+    {
+        return [
+            'id' => $article->id,
+            'title' => $article->title,
+            'slug' => $article->slug,
         ];
     }
 

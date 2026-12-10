@@ -1,5 +1,5 @@
 <template>
-    <PageLayout :label="category?.name || t('KNOWLEDGE_CATEGORY')" class="overflow-y-auto">
+    <PageLayout :label="category?.name || t('KNOWLEDGE_CATEGORY')" class="overflow-y-auto pt-4">
         <div class="mx-auto flex w-full max-w-[84rem] flex-col gap-4">
             <router-link class="text-sm font-medium text-primary" :to="{ name: 'admin-knowledge' }">{{ t('KNOWLEDGE_BACK') }}</router-link>
             <p v-if="missing" class="m-0 text-sm text-list-text">{{ t('KNOWLEDGE_UNAVAILABLE') }}</p>

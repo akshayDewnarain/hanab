@@ -1,5 +1,11 @@
 <template>
-    <BaseDetail :model="OrganizationLevel" icon="info" :title="t('ORGANIZATION_LEVEL')" />
+    <BaseDetail
+        :description="t('ORGANIZATION_LEVEL_EDIT_DESCRIPTION')"
+        :model="OrganizationLevel"
+        icon="material-symbols:account-tree-outline-rounded"
+        background-effect="soft-wave"
+        :title="t('ORGANIZATION_LEVEL_EDIT_TITLE')"
+    />
 </template>
 
 <script setup lang="ts">

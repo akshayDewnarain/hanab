@@ -1,33 +1,35 @@
 <template>
     <section class="rounded-xl border border-list-border bg-list-surface px-5 py-4 shadow-sm">
         <h2 class="m-0 flex items-center gap-2 text-base font-semibold text-list-text">
-            <Icon class="size-5 text-list-text-muted" icon="material-symbols:work-outline" />
+            <Icon class="size-5 text-primary" icon="material-symbols:work-outline" />
             {{ t('EMPLOYEE_BUSINESS_INFORMATION') }}
         </h2>
-        <dl class="m-0 mt-4 divide-y divide-list-border">
-            <div v-if="role" class="py-3 first:pt-0 last:pb-0">
+        <dl class="m-0 mt-3 divide-y divide-list-border">
+            <div v-if="role" class="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-3 py-2.5">
                 <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_PROFILE_ROLE') }}</dt>
-                <dd class="m-0 mt-1 text-base font-semibold text-list-text">{{ role }}</dd>
+                <dd class="m-0 text-sm font-semibold text-list-text">{{ role }}</dd>
             </div>
-            <div v-if="location" class="py-3 first:pt-0 last:pb-0">
+            <div v-if="location" class="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-3 py-2.5">
                 <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_PROFILE_LOCATION') }}</dt>
-                <dd class="m-0 mt-1 text-base font-semibold text-list-text">{{ location }}</dd>
+                <dd class="m-0 text-sm font-semibold text-list-text">{{ location }}</dd>
             </div>
-            <div v-if="manager" class="py-3 first:pt-0 last:pb-0">
+            <div v-if="organizationLevel" class="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-3 py-2.5">
+                <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_ORGANIZATION_LEVEL') }}</dt>
+                <dd class="m-0 text-sm font-semibold text-list-text">{{ organizationLevel }}</dd>
+            </div>
+            <div class="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-3 py-2.5">
                 <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_MANAGER') }}</dt>
-                <dd class="m-0 mt-1 text-base font-semibold">
+                <dd class="m-0 text-sm font-semibold">
                     <router-link
-                        class="text-list-text transition-colors duration-200 hover:text-emphasis motion-reduce:transition-none"
+                        v-if="manager"
+                        class="text-list-text hover:text-emphasis"
                         :to="{ name: 'admin-employees-detail', params: { id: String(manager.id) } }"
                     >
                         {{ manager.name }}
+                        <span v-if="manager.role" class="block text-xs font-medium text-list-text-muted">{{ manager.role }}</span>
                     </router-link>
-                    <span v-if="manager.role" class="mt-0.5 block text-sm font-medium text-list-text-muted">{{ manager.role }}</span>
+                    <span v-else class="font-medium text-list-text-muted">{{ t('EMPLOYEE_MANAGER_PLACEHOLDER') }}</span>
                 </dd>
-            </div>
-            <div v-if="organizationLevel" class="py-3 first:pt-0 last:pb-0">
-                <dt class="text-sm text-list-text-muted">{{ t('EMPLOYEE_ORGANIZATION_LEVEL') }}</dt>
-                <dd class="m-0 mt-1 text-base font-semibold text-list-text">{{ organizationLevel }}</dd>
             </div>
         </dl>
     </section>

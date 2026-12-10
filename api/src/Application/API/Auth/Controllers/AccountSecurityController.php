@@ -4,6 +4,7 @@ namespace Application\API\Auth\Controllers;
 
 use Domain\Auth\Models\User;
 use Domain\Auth\Support\PasswordPolicy;
+use Domain\Auth\Support\SessionClientLabel;
 use Domain\Auth\Support\TwoFactorException;
 use Domain\Auth\Support\TwoFactorService;
 use Domain\Support\Helpers\ApiResponse;
@@ -24,6 +25,30 @@ class AccountSecurityController
             'onboarding_completed_at' => $user->onboarding_completed_at?->toIso8601String(),
             'recovery_codes_remaining' => $remaining,
             'two_factor_enabled' => $user->hasCompletedSecurity(),
+        ]);
+    }
+
+    public function currentSession(Request $request): JsonResponse
+    {
+        $this->user($request);
+        if (! $request->hasSession()) {
+            return ApiResponse::success('Current session.', ['session' => null]);
+        }
+
+        $agent = (string) $request->userAgent();
+        $platform = SessionClientLabel::platform($agent);
+        $browser = SessionClientLabel::browser($agent);
+        if ($platform === null && $browser === null) {
+            return ApiResponse::success('Current session.', ['session' => null]);
+        }
+
+        return ApiResponse::success('Current session.', [
+            'session' => [
+                'platform' => $platform,
+                'browser' => $browser,
+                'last_activity' => null,
+                'current' => true,
+            ],
         ]);
     }
 

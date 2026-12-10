@@ -1,74 +1,51 @@
 <template>
     <article
         v-if="profile"
-        class="group flex h-full flex-col rounded-xl border border-list-border bg-list-surface shadow-sm transition-[border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none hover:border-[color-mix(in_srgb,var(--color-primary)_28%,var(--color-list-border))] hover:shadow-md"
+        class="colleague-card group @container flex h-full flex-col rounded-xl border border-list-border bg-list-surface shadow-sm transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none hover:border-[color-mix(in_srgb,var(--color-primary)_28%,var(--color-list-border))] hover:shadow-md"
         :class="{ 'cursor-pointer': !disableNavigation }"
-        role="button"
-        tabindex="0"
         @click="onCardClick"
-        @keydown.enter.prevent="onCardClick"
     >
-        <div class="group/identity flex items-center gap-3.5 px-4 pt-4 pb-1">
-            <div
-                class="flex size-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-light text-xl font-bold tracking-tight text-emphasis shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-emphasis)_18%,transparent)] transition duration-200 ease-out group-hover/identity:scale-[1.04] group-hover/identity:shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-emphasis)_45%,transparent)] motion-reduce:transition-none motion-reduce:group-hover/identity:scale-100"
-            >
-                <img v-if="imageUrl" :alt="title" :src="imageUrl" class="size-full object-cover" loading="lazy" />
-                <span v-else>{{ avatarInitials }}</span>
+        <div class="flex items-center gap-3 px-4 pt-4">
+            <div class="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-list-border bg-primary-light text-sm font-semibold text-primary">
+                <Icon v-if="!avatarInitials" class="size-6" icon="material-symbols:person-outline-rounded" aria-hidden="true" />
+                <span v-else-if="!showPhoto || !photoReady">{{ avatarInitials }}</span>
+                <img
+                    v-if="showPhoto"
+                    :alt="title"
+                    :src="imageUrl ?? undefined"
+                    class="absolute inset-0 size-full object-cover transition-opacity duration-200 motion-reduce:transition-none"
+                    :class="photoReady ? 'opacity-100' : 'opacity-0'"
+                    loading="lazy"
+                    @load="photoReady = true"
+                    @error="photoFailed = true"
+                />
             </div>
             <div class="min-w-0">
-                <h3 class="relative m-0 text-lg font-bold leading-tight tracking-tight break-words text-list-text">
-                    <span class="peer transition-colors duration-200 group-hover/identity:text-emphasis motion-reduce:transition-none">{{ title || '—' }}</span>
-                    <span
-                        v-if="avatarInitials"
-                        role="tooltip"
-                        class="pointer-events-none absolute bottom-[calc(100%+0.35rem)] left-0 z-20 hidden w-max max-w-56 rounded-lg border border-list-border bg-list-surface px-2.5 py-1.5 text-xs font-medium text-list-text shadow-md peer-hover:block peer-focus-visible:block"
-                    >
-                        {{ t('EMPLOYEE_INITIALS') }}: {{ avatarInitials }}
-                    </span>
-                </h3>
-                <p v-if="profileRole" class="m-0 mt-0.5 text-sm text-list-text-muted">{{ profileRole }}</p>
-                <p v-if="profileLocation" class="m-0 mt-1 inline-flex max-w-full items-center gap-1 text-sm text-list-text-muted">
-                    <Icon class="size-4 shrink-0 text-emphasis" icon="material-symbols:location-on-outline-rounded" />
-                    <span class="break-words">{{ profileLocation }}</span>
+                <h3 class="m-0 text-base font-semibold leading-tight break-words text-list-text">{{ title || '—' }}</h3>
+                <p v-if="profileRole" class="m-0 mt-0.5 truncate text-sm text-list-text-muted">{{ profileRole }}</p>
+                <p v-if="profileLocation" class="m-0 mt-0.5 inline-flex max-w-full items-center gap-1 text-sm text-list-text-muted">
+                    <Icon class="size-3.5 shrink-0" icon="material-symbols:location-on-outline-rounded" aria-hidden="true" />
+                    <span class="truncate">{{ profileLocation }}</span>
                 </p>
             </div>
         </div>
 
-        <dl v-if="infoRows.length" class="mt-3 border-t border-list-border px-4 py-2.5">
-            <div
-                v-for="row in infoRows"
+        <div v-if="badgeRows.length" class="mt-3 grid grid-cols-1 gap-3 border-t border-list-border px-4 py-3 @min-[22rem]:grid-cols-2">
+            <section
+                v-for="(row, index) in badgeRows"
                 :key="row.key"
-                class="grid grid-cols-[1.75rem_max-content_minmax(0,1fr)] items-center gap-x-2.5 py-1.5"
+                class="min-w-0"
+                :class="index > 0 ? '@min-[22rem]:border-l @min-[22rem]:border-list-border @min-[22rem]:pl-3' : ''"
             >
-                <span class="flex size-7 items-center justify-center rounded-lg bg-primary-light text-emphasis">
-                    <Icon class="size-4" :icon="row.icon ?? 'material-symbols:info-outline-rounded'" />
-                </span>
-                <dt class="text-sm text-list-text-muted">{{ row.label }}</dt>
-                <dd class="m-0 min-w-0 text-right text-sm font-semibold leading-5 break-words text-list-text">
-                    <a
-                        v-if="row.href"
-                        class="hover:text-emphasis"
-                        :href="row.href"
-                        @click.stop
-                    >{{ row.text }}</a>
-                    <span v-else>{{ row.text }}</span>
-                </dd>
-            </div>
-        </dl>
-
-        <div v-if="badgeRows.length" class="space-y-3.5 border-t border-list-border px-4 py-3.5">
-            <section v-for="row in badgeRows" :key="row.key">
-                <h4 class="m-0 flex items-center gap-2 text-sm font-medium text-list-text-muted">
-                    <span class="flex size-7 items-center justify-center rounded-lg bg-primary-light text-emphasis">
-                        <Icon class="size-4" :icon="row.icon ?? 'material-symbols:label-outline-rounded'" />
-                    </span>
+                <h4 class="m-0 flex items-center gap-1.5 text-xs font-medium text-list-text-muted">
+                    <Icon class="size-3.5" :icon="row.icon ?? 'material-symbols:label-outline-rounded'" aria-hidden="true" />
                     {{ row.label }}
                 </h4>
-                <p v-if="row.warning" class="m-0 mt-1.5 text-sm text-list-text-muted">{{ row.warning }}</p>
-                <div v-else class="mt-1.5 flex flex-wrap gap-1.5">
+                <p v-if="row.warning" class="m-0 mt-1.5 text-xs text-list-text-muted">{{ row.warning }}</p>
+                <div v-else class="mt-1.5 flex flex-wrap gap-1">
                     <ColorLabel
-                        v-for="(badge, index) in visibleBadges(row)"
-                        :key="`${row.key}-${index}`"
+                        v-for="(badge, badgeIndex) in visibleBadges(row)"
+                        :key="`${row.key}-${badgeIndex}`"
                         :label="badge.label"
                         :description="badge.description"
                         :background-color="badge.chipStyle?.backgroundColor"
@@ -87,11 +64,36 @@
             </section>
         </div>
 
-        <div v-if="showFooter" class="mt-auto px-4 pt-1 pb-4">
-            <span class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--color-emphasis)_16%,var(--color-list-surface))] text-sm font-semibold text-emphasis shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-emphasis)_16%,transparent)] transition duration-200 ease-out group-hover:bg-[color-mix(in_srgb,var(--color-emphasis)_24%,var(--color-list-surface))] motion-reduce:transition-none">
+        <div v-if="showFooter" class="mt-auto flex items-center justify-between gap-2 border-t border-list-border px-4 py-2.5">
+            <div class="flex min-w-0 flex-wrap items-center gap-1">
+                <a
+                    v-if="businessEmail"
+                    class="inline-flex h-8 items-center gap-1 rounded-md px-1.5 text-sm text-list-text-muted hover:bg-list-canvas hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                    :href="`mailto:${businessEmail}`"
+                    :aria-label="t('EMPLOYEE_CARD_EMAIL')"
+                    @click.stop
+                >
+                    <Icon class="size-4" icon="material-symbols:mail-outline-rounded" aria-hidden="true" />
+                    {{ t('EMPLOYEE_CARD_EMAIL') }}
+                </a>
+                <a
+                    v-if="businessPhone"
+                    class="inline-flex h-8 items-center gap-1 rounded-md px-1.5 text-sm text-list-text-muted hover:bg-list-canvas hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                    :href="`tel:${businessPhone}`"
+                    :aria-label="t('EMPLOYEE_CALL')"
+                    @click.stop
+                >
+                    <Icon class="size-4" icon="material-symbols:call-outline-rounded" aria-hidden="true" />
+                    {{ t('EMPLOYEE_CALL') }}
+                </a>
+            </div>
+            <button
+                type="button"
+                class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+            >
                 {{ t('CARD_LIST_VIEW_DETAIL') }}
-                <Icon class="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" icon="material-symbols:arrow-forward-rounded" />
-            </span>
+                <Icon class="size-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" icon="material-symbols:arrow-forward-rounded" aria-hidden="true" />
+            </button>
         </div>
     </article>
     <article
@@ -189,7 +191,7 @@
 </template>
 
 <script lang="ts" setup>
-    import { computed, reactive } from 'vue';
+    import { computed, reactive, ref, watch } from 'vue';
     import { Icon } from '@iconify/vue';
     import { useI18n } from 'vue-i18n';
     import { ColorLabel } from '@freelance/vue-ui';
@@ -234,6 +236,13 @@
     const title = computed(() => resolveCardTitle(props.item, props.cardConfig));
     const subtitle = computed(() => resolveCardSubtitle(props.item, props.cardConfig));
     const imageUrl = computed(() => resolveCardImageUrl(props.item, props.cardConfig));
+    const photoFailed = ref(false);
+    const photoReady = ref(false);
+    const showPhoto = computed(() => Boolean(imageUrl.value) && !photoFailed.value);
+    watch(imageUrl, () => {
+        photoFailed.value = false;
+        photoReady.value = false;
+    });
     const headerColor = computed(() => resolveCardHeaderColor(props.item, props.cardConfig));
 
     const headerGradientStyle = computed(() => ({
@@ -259,16 +268,27 @@
         if (!prefix) return badges;
         const records = raw.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object');
         return badges.map((badge) => {
-            if (badge.description?.trim()) return badge;
             const record = records.find((item) => {
                 const code = typeof item.code === 'string' ? item.code.trim() : '';
                 const name = typeof item.name === 'string' ? item.name.trim() : '';
                 return badge.label === code || badge.label === name;
             });
+            if (badge.description?.trim() && !(fieldKey === 'certificates' && isExpired(record))) return badge;
+            const expired = fieldKey === 'certificates' && isExpired(record);
+            const next = expired
+                ? {
+                      ...badge,
+                      chipStyle: {
+                          backgroundColor: 'var(--color-list-canvas)',
+                          color: 'var(--color-list-text-muted)',
+                          borderColor: 'var(--color-list-border)',
+                      },
+                  }
+                : badge;
             const category = typeof record?.category === 'string' ? record.category.trim() : '';
-            if (!category) return badge;
+            if (!category) return next;
             const key = `${prefix}_${category.toUpperCase()}`;
-            return te(key) ? { ...badge, description: t(key) } : badge;
+            return te(key) ? { ...next, description: t(key) } : next;
         });
     }
     const expandedBadges = reactive<Record<string, boolean>>({});
@@ -347,23 +367,39 @@
         return rows;
     });
 
-    const identityKeys = computed(() => new Set([props.cardConfig.profileRoleField, props.cardConfig.profileLocationField].filter(Boolean)));
-    const infoRows = computed(() => visibleRows.value.filter((row) => row.type !== 'badges' && !row.warning && !identityKeys.value.has(row.key)));
     const badgeRows = computed(() => visibleRows.value.filter((row) => row.type === 'badges' || row.warning));
     const profileRole = computed(() => textFor(props.cardConfig.profileRoleField));
     const profileLocation = computed(() => textFor(props.cardConfig.profileLocationField));
     const avatarInitials = computed(() => {
-        const stored = props.item.initials;
-        if (typeof stored === 'string' && stored.trim()) {
-            return stored.trim();
-        }
-        return title.value
+        const fromName = title.value
             .split(/\s+/)
             .filter(Boolean)
             .slice(0, 2)
-            .map((part) => part.charAt(0).toUpperCase())
+            .map((part) => Array.from(part)[0]?.toLocaleUpperCase('nl') ?? '')
             .join('');
+        if (fromName) return fromName;
+        const stored = typeof props.item.initials === 'string' ? props.item.initials : '';
+        return Array.from(stored)
+            .filter((character) => /\p{L}/u.test(character))
+            .slice(0, 2)
+            .join('')
+            .toLocaleUpperCase('nl');
     });
+
+    const businessEmail = computed(() => contactValue('business_email'));
+    const businessPhone = computed(() => contactValue('business_phone'));
+
+    function contactValue(key: 'business_email' | 'business_phone'): string {
+        const value = props.item[key];
+        return typeof value === 'string' ? value.trim() : '';
+    }
+
+    function isExpired(record: Record<string, unknown> | undefined): boolean {
+        const raw = record?.expires_at;
+        if (typeof raw !== 'string' || raw.trim() === '') return false;
+        const time = Date.parse(raw);
+        return Number.isFinite(time) && time < Date.now();
+    }
 
     function textFor(key: string | undefined): string {
         if (!key) return '';
@@ -396,3 +432,26 @@
         emit('click');
     }
 </script>
+
+<style scoped>
+    .colleague-card {
+        animation: colleague-card-in 220ms ease both;
+    }
+
+    @keyframes colleague-card-in {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .colleague-card {
+            animation: none;
+        }
+    }
+</style>

@@ -10,13 +10,18 @@
         :clickable="!disableRowNavigation"
         :columns="listColumns"
         :filters="filterChips"
+        :icon="listIcon"
         :labels="labels"
         :loading="isLoading"
         :page-size-options="pageSizeOptions"
+        :row-actions="rowActions"
         :rows="rows"
         :selectable="selectable"
         :show-header="showListHeader"
         :show-settings="displayTableConfiguration"
+        :sort="sortQuery"
+        :stats="stats"
+        :subtitle="listSubtitle"
         :title="listTitle"
         :total="meta.total"
         @action="onAction"
@@ -24,8 +29,11 @@
         @refresh="fetchData"
         @remove-filter="onRemoveFilter"
         @reset-filters="resetFilters"
+        @row-action="onRowAction"
         @row-click="onRowClick"
         @settings="openTableConfiguration"
+        @sort="onSort"
+        @stat="onStat"
     >
         <template #filters>
             <QuickFilters
@@ -43,9 +51,15 @@
         </template>
 
         <template #cell="{ row, column: listColumn }">
+            <div v-if="listColumn.id === 'name'" class="flex items-center gap-2.5">
+                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary-light text-primary">
+                    <Icon :icon="listIcon" class="size-4" aria-hidden="true" />
+                </span>
+                <span class="min-w-0">{{ cellText(row, listColumn.id) }}</span>
+            </div>
             <component
                 :is="cellComponent(listColumn.id)"
-                v-if="cellComponent(listColumn.id)"
+                v-else-if="cellComponent(listColumn.id)"
                 :badges="columnFor(listColumn.id)?.component?.badges"
                 :custom-classes="columnFor(listColumn.id)?.component?.customClasses"
                 :item="
@@ -63,11 +77,12 @@
 </template>
 
 <script lang="ts" setup>
-    import { computed, type Component } from 'vue';
+    import { computed, onMounted, ref, watch, type Component } from 'vue';
     import { snakeCase } from 'lodash-es';
+    import { Icon } from '@iconify/vue';
     import { useI18n } from 'vue-i18n';
     import { useRouter } from 'vue-router';
-    import { ListView as UiListView, type ListAction, type ListFilterChip } from '@freelance/vue-ui';
+    import { ListView as UiListView, type ListAction, type ListFilterChip, type ListStat } from '@freelance/vue-ui';
     import dayjs from 'dayjs';
     import { useModalService } from '@/composables/useModalService';
     import { useListViewHelper } from '@/composables/useListViewHelper';
@@ -94,7 +109,7 @@
         useURLQueries: true,
     });
 
-    const { t } = useI18n();
+    const { t, te } = useI18n();
     const router = useRouter();
     const modalService = useModalService();
     const auth = useAuthStore();
@@ -108,6 +123,7 @@
         quickFilterKey,
         filters,
         searchQuery,
+        sortQuery,
         items,
         meta,
         visibleColumns,
@@ -117,6 +133,7 @@
         handleInputChange,
         applyFilters,
         resetFilters,
+        setListSort,
         removeFilter,
         removeArrayFilter,
         openTableConfiguration,
@@ -149,7 +166,32 @@
         visibleColumns.value.map((column) => ({
             id: column.name,
             label: t(column.label),
+            sortable: column.sortable,
+            primary: column.name === 'name',
         })),
+    );
+
+    const entityKey = computed(() => snakeCase(modelInstance.getEntity()).toUpperCase());
+    const entityLabel = computed(() => t(entityKey.value));
+    const listIcon = computed(() => {
+        const icons: Record<string, string> = {
+            'employee-roles': 'material-symbols:badge-outline',
+            'organization-levels': 'material-symbols:account-tree-outline-rounded',
+            'employee-locations': 'material-symbols:location-on-outline-rounded',
+            skills: 'material-symbols:psychology-alt-outline-rounded',
+            certificates: 'material-symbols:workspace-premium-outline-rounded',
+        };
+        return icons[modelInstance.getEntity()] ?? 'material-symbols:dataset-outline-rounded';
+    });
+    const listSubtitle = computed(() => {
+        const key = `LIST_INTRO_${entityKey.value}`;
+        return te(key) ? t(key) : t('LIST_INTRO_GENERIC', { entity: entityLabel.value });
+    });
+    const stats = ref<ListStat[]>([]);
+    const rowActions = computed<ListAction[]>(() =>
+        props.disableRowNavigation
+            ? []
+            : [{ id: 'view', label: t('GENERAL_VIEW'), icon: 'material-symbols:visibility-outline-rounded' }],
     );
 
     const listTitle = computed(() =>
@@ -179,7 +221,7 @@
         }
 
         if (props.enableDefaultActions) {
-            actions.push({ id: 'create', label: t('MODAL_CREATE'), icon: 'add' });
+            actions.push({ id: 'create', label: t('MODAL_CREATE'), icon: 'add', primary: true });
         }
 
         return actions;
@@ -199,12 +241,14 @@
         refresh: t('TABLE_REFRESH'),
         settings: t('TABLE_SETTINGS'),
         search: t('GENERAL_SEARCH_PLACEHOLDER'),
-        searchPlaceholder: t('GENERAL_SEARCH_PLACEHOLDER'),
+        searchPlaceholder: t('LIST_SEARCH_IN', { entity: entityLabel.value.toLowerCase() }),
+        selectPage: t('LIST_SELECT_PAGE'),
         emptyTitle: t('NO_RESULTS'),
         emptyDescription: '',
         clearFilters: t('FILTER_RESET'),
         selected: `{count} ${selectedCount.value === 1 ? t('ITEM_SELECTED') : t('ITEMS_SELECTED')}`,
         clearSelection: t('CLEAR_SELECTION'),
+        moreActions: t('GENERAL_ACTIONS'),
         perPage: t('PAGINATION_PER_PAGE'),
         showing: t('PAGINATION_SHOWING'),
         to: t('PAGINATION_TO'),
@@ -339,6 +383,70 @@
         navigateToDetail(getItemId(row));
     }
 
+    function onRowAction(id: string, row: Record<string, unknown>): void {
+        if (id === 'view') navigateToDetail(getItemId(row));
+    }
+
+    function onSort(id: string): void {
+        if (sortQuery.value === id) setListSort(`-${id}`);
+        else if (sortQuery.value === `-${id}`) setListSort(id);
+        else setListSort(id);
+    }
+
+    function onStat(id: string): void {
+        if (id === 'total') {
+            resetFilters();
+            return;
+        }
+        applyFilters({ ...filters.value, is_active: id === 'active' ? 1 : 0 });
+    }
+
+    async function loadStats(): Promise<void> {
+        if (!modelInstance.columns().some((column) => column.name === 'is_active')) {
+            stats.value = [];
+            return;
+        }
+        try {
+            const baseFilter = { ...(props.staticFilters ?? {}) };
+            const [all, active] = await Promise.all([
+                modelInstance.index({ page: 1, per_page: 1, filter: baseFilter }),
+                modelInstance.index({ page: 1, per_page: 1, filter: { ...baseFilter, is_active: 1 } }),
+            ]);
+            const total = Number((all.data as { meta?: { total?: number } }).meta?.total ?? 0);
+            const activeCount = Number((active.data as { meta?: { total?: number } }).meta?.total ?? 0);
+            const inactive = Math.max(0, total - activeCount);
+            const share = (count: number) => (total ? Math.round((count / total) * 100) : 0);
+            stats.value = [
+                {
+                    id: 'total',
+                    label: entityLabel.value,
+                    value: t('LIST_STAT_COUNT', { count: total, entity: entityLabel.value.toLowerCase() }),
+                    hint: t('LIST_STAT_TOTAL_HINT'),
+                    icon: 'material-symbols:groups-outline-rounded',
+                    tone: 'neutral',
+                },
+                {
+                    id: 'active',
+                    label: t('GENERAL_ACTIVE'),
+                    value: t('LIST_STAT_ACTIVE', { count: activeCount }),
+                    hint: t('LIST_STAT_SHARE', { percent: share(activeCount) }),
+                    icon: 'material-symbols:check-circle-outline-rounded',
+                    tone: 'positive',
+                },
+                {
+                    id: 'inactive',
+                    label: t('GENERAL_INACTIVE'),
+                    value: t('LIST_STAT_INACTIVE', { count: inactive }),
+                    hint: t('LIST_STAT_SHARE', { percent: share(inactive) }),
+                    icon: 'material-symbols:cancel-outline-rounded',
+                    tone: 'negative',
+                },
+            ];
+        } catch {
+            stats.value = [];
+        }
+    }
+
     function onRemoveFilter(id: string): void {
         const separator = id.indexOf(':');
         if (separator === -1) return;
@@ -391,6 +499,17 @@
 
         return t(`GENERAL_${convertToString(key).toUpperCase()}`);
     }
+
+    onMounted(() => {
+        void loadStats();
+    });
+
+    watch(
+        () => meta.value.total,
+        () => {
+            void loadStats();
+        },
+    );
 
     function formatArrayFilterValue(item: unknown): string {
         if (typeof item === 'string' && /^\d{4}-\d{2}-\d{2}/.test(item)) {

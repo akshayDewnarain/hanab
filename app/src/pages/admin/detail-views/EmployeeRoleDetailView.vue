@@ -1,5 +1,11 @@
 <template>
-    <BaseDetail :model="EmployeeRole" icon="badge" :title="t('EMPLOYEE_ROLE_DETAIL_OVERVIEW')" />
+    <BaseDetail
+        :description="t('EMPLOYEE_ROLE_EDIT_DESCRIPTION')"
+        :model="EmployeeRole"
+        icon="material-symbols:badge-outline"
+        background-effect="soft-wave"
+        :title="t('EMPLOYEE_ROLE_EDIT_TITLE')"
+    />
 </template>
 
 <script setup lang="ts">

@@ -1,9 +1,9 @@
 {
     "slug": "organogram-leiding",
     "title": "Het organogram: leiding",
-    "summary": "De leidingweergave toont wie aan wie rapporteert.",
+    "summary": "De weergave Leiding toont wie aan wie rapporteert.",
     "category": "organogram",
-    "keywords": "organogram leiding rapportage",
+    "keywords": "organogram leiding rapportage zoom legenda",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "organogram.management",
@@ -21,7 +21,7 @@
                 "content": [
                     {
                         "type": "text",
-                        "text": "Open Organogram. Kies in de werkbalk de weergave Leiding."
+                        "text": "Open Organogram. Rechtsboven kies je de weergave. Leiding is de rapportagelijn: de persoon bij Rapporteert aan op het profiel."
                     }
                 ]
             },
@@ -38,89 +38,56 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Een lijn betekent een rapportagelijn."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Zet de werkbalk op Leiding. Een lijn tussen twee kaarten is een rapportage. Mensen met dezelfde rol kunnen verschillende leidinggevenden hebben. Ontbreekt een leidinggevende, dan blijft die plek leeg. Het organisatieniveau is het gekleurde bolletje en de legenda rechts. Het niveau bepaalt niet de plek in de boom."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Mensen met dezelfde rol kunnen verschillende leidinggevenden hebben."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-organogram-leiding.png",
+                            "alt": "Organogram in de weergave Leiding",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Leiding toont de rapportagelijnen en de legenda met niveaus."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Ontbreekt een leidinggevende, dan blijft die plek leeg."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Gebruik Zoek collega's om iemand op de kaart te vinden."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Passend maken, Inzoomen en Uitzoomen veranderen alleen de weergave."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Het vergrootglas is Zoek collega's. Een treffer zet die kaart in beeld. Het filter ernaast beperkt de kaart op locatie of organisatieniveau."
                             }
                         ]
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-organogram-leiding.png",
-                    "alt": "Organogram in de weergave Leiding",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "De weergave Leiding toont de rapportagelijnen."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Onderaan rechts zitten inzoomen, uitzoomen, Passend maken, de minikaart en het beeld centreren. Die knoppen veranderen alleen de weergave."
+                            }
+                        ]
+                    }
+                ]
             },
             {
                 "type": "heading",
@@ -142,7 +109,7 @@
                         "content": [
                             {
                                 "type": "text",
-                                "text": "De weergave Rollen groepeert functies. Dat is geen rapportagelijn."
+                                "text": "De weergave Rollen groepeert functies onder hun bovenliggende rol. Dat is geen rapportagelijn. Een hogere rol zet iemand niet vanzelf boven een collega."
                             }
                         ]
                     }
@@ -157,9 +124,9 @@
         {
             "file": "help-organogram-leiding.png",
             "alt_text": "Organogram in de weergave Leiding",
-            "caption": "De weergave Leiding toont de rapportagelijnen.",
+            "caption": "Leiding toont de rapportagelijnen en de legenda met niveaus.",
             "mime": "image/png",
-            "sha256": "c61cf27c591e45479442686f45fefccf7c48757ded737289c896fd3dd8e32284"
+            "sha256": "b3ec792ce39e29d03d70ccb87ebd923220d1234d2a81816bd20dd9b014bc78a0"
         }
     ]
 }

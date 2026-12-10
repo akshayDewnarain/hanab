@@ -1,20 +1,26 @@
 <template>
-    <div class="rounded border border-gray-200 bg-white p-4 shadow-sm">
+    <div>
         <div class="flex items-start gap-3">
-            <Icon class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]" icon="material-symbols:palette-outline" />
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-light text-primary" aria-hidden="true">
+                <Icon class="size-[18px]" icon="material-symbols:preview-outline" />
+            </span>
             <div class="min-w-0 flex-1">
-                <span class="text-sm font-semibold text-gray-800">{{ t('LEVEL_DETAIL_PREVIEW_TITLE') }}</span>
-                <p class="mt-1 text-xs leading-relaxed text-gray-500">{{ t('LEVEL_DETAIL_PREVIEW_DESCRIPTION') }}</p>
+                <h2 class="text-[15px] font-semibold text-list-text">{{ t('LEVEL_DETAIL_PREVIEW_TITLE') }}</h2>
+                <p class="mt-0.5 text-sm leading-5 text-list-text-muted">{{ t('LEVEL_DETAIL_PREVIEW_DESCRIPTION') }}</p>
             </div>
         </div>
-        <div class="mt-4 flex justify-center rounded-md border border-dashed border-slate-200 bg-gradient-to-br from-slate-50 to-white px-4 py-8">
-            <div class="w-full max-w-xs overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm" :style="{ borderTop: `4px solid ${color}` }">
-                <div class="px-3 py-3">
-                    <p class="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{{ t('ORGANIZATION_LEVEL') }}</p>
-                    <p class="mt-1 text-sm font-semibold text-slate-800">{{ name }}</p>
+        <div class="mt-4 rounded-xl border border-list-border bg-[color-mix(in_srgb,var(--color-primary)_5%,var(--color-list-canvas))] px-4 py-8">
+            <div
+                class="mx-auto w-full max-w-xs overflow-hidden rounded-xl border border-list-border bg-list-surface shadow-[0_12px_28px_-18px_rgba(15,23,42,0.45)] transition-[border-color] duration-200 motion-reduce:transition-none"
+                :style="{ borderTopColor: color, borderTopWidth: '4px' }"
+            >
+                <div class="px-4 py-4">
+                    <p class="text-[11px] font-semibold tracking-wide text-list-text-muted uppercase">{{ t('ORGANIZATION_LEVEL') }}</p>
+                    <p class="mt-1 text-base font-semibold text-list-text">{{ name }}</p>
                 </div>
             </div>
         </div>
+        <p class="mt-3 text-xs leading-5 text-list-text-muted">{{ t('LEVEL_DETAIL_PREVIEW_NOTE') }}</p>
     </div>
 </template>
 

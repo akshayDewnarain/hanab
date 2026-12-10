@@ -69,6 +69,7 @@
             :presentation="presentation"
             :query="searchQuery"
             :suggestions="suggestions"
+            :total="meta.total"
             @clear="clearDirectorySearch"
             @search="runDirectorySearch"
             @suggest="useSuggestion"
@@ -175,9 +176,9 @@
                             <div
                                 v-if="isLoading && presentation === 'directory'"
                                 key="loading-directory"
-                                class="flex flex-col gap-2 p-3"
+                                class="flex flex-col"
                             >
-                                <Skeleton v-for="index in 6" :key="`directory-skeleton-${index}`" class="h-16 w-full rounded-xl" />
+                                <Skeleton v-for="index in 6" :key="`directory-skeleton-${index}`" class="h-[5.25rem] w-full rounded-none border-b border-list-border" />
                             </div>
                             <div
                                 v-else-if="isLoading"
@@ -204,17 +205,15 @@
                                 key="content"
                                 :class="
                                     presentation === 'directory'
-                                        ? 'flex flex-col gap-3 p-3'
+                                        ? 'flex flex-col'
                                         : 'grid grid-cols-1 gap-3 p-2 sm:grid-cols-2 sm:gap-5 sm:p-5 lg:grid-cols-3 xl:grid-cols-4'
                                 "
                             >
                                 <template v-if="presentation === 'directory'">
-                                    <EmployeeDirectoryCard
-                                        v-for="item in items"
-                                        :key="getItemId(item)"
-                                        :employee="itemAsRecord(item)"
+                                    <EmployeeDirectoryTable
+                                        :items="items.map((item) => itemAsRecord(item))"
                                         :query="searchQuery"
-                                        @view="navigateToDetail(getItemId(item))"
+                                        @view="navigateToDetail"
                                     />
                                 </template>
                                 <template v-else>
@@ -248,6 +247,14 @@
                                 <p class="text-sm font-medium text-slate-600">
                                     {{ t(cardConfig.emptyStateKey ?? 'NO_RESULTS') }}
                                 </p>
+                                <button
+                                    v-if="props.directorySwitcher && (searchQuery || filterCount > 0)"
+                                    type="button"
+                                    class="mt-3 cursor-pointer text-sm font-semibold text-emphasis hover:underline"
+                                    @click="clearDirectorySearch(); resetFilters()"
+                                >
+                                    {{ t('DIRECTORY_CLEAR_FILTERS') }}
+                                </button>
                             </div>
                         </Transition>
                     </div>
@@ -268,7 +275,7 @@
             <!-- Filter column (inside list view) -->
             <div
                 class="hidden h-full min-h-0 shrink-0 flex-col lg:flex"
-                :class="props.directorySwitcher ? 'w-64 gap-0 bg-transparent p-0 xl:w-72' : 'w-72 gap-3 bg-slate-50/90 p-3 lg:w-80'"
+                :class="props.directorySwitcher ? 'w-64 gap-0 bg-transparent p-0' : 'w-72 gap-3 bg-slate-50/90 p-3 lg:w-80'"
             >
                 <!-- Actions card -->
                 <section
@@ -343,13 +350,12 @@
                         </h2>
                         <button
                             type="button"
-                            class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-list-text-muted hover:bg-list-row-hover hover:text-list-text disabled:cursor-not-allowed disabled:opacity-40"
-                            :aria-label="t('FILTER_RESET')"
-                            :title="t('FILTER_RESET')"
+                            class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-semibold text-emphasis hover:bg-list-row-hover disabled:cursor-not-allowed disabled:opacity-40"
                             :disabled="filterCount === 0"
                             @click="resetFilters"
                         >
-                            <Icon class="size-[18px]" icon="material-symbols:refresh-rounded" />
+                            <Icon class="size-3.5" icon="material-symbols:filter-alt-off-outline-rounded" />
+                            {{ t('DIRECTORY_CLEAR_FILTERS') }}
                         </button>
                     </div>
                     <div v-else-if="presentation !== 'directory'" class="shrink-0 space-y-3 border-b border-slate-100 px-4 pb-4 pt-4">
@@ -525,7 +531,7 @@
     import type { TableColumnInterface } from '@/modules/types/support/list-views/TableColumnInterface.ts';
     import { resolveCardFields } from '@/modules/utils/cardListView.ts';
     import CardListItem from '@/components/list-views/CardListItem.vue';
-    import EmployeeDirectoryCard from '@/components/employees/EmployeeDirectoryCard.vue';
+    import EmployeeDirectoryTable from '@/components/employees/EmployeeDirectoryTable.vue';
     import EmployeeDirectoryHeader from '@/components/employees/EmployeeDirectoryHeader.vue';
     import EmployeeCardsWorkspace from '@/components/employees/EmployeeCardsWorkspace.vue';
     import EmployeeListActions from '@/components/employees/EmployeeListActions.vue';

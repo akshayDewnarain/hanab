@@ -1,6 +1,12 @@
 import { parseMessageBody } from '@freelance/vue-ui';
 import type { FeedMessage } from '@/composables/useMessages';
 
+export function messageCategoryAppearance(category: string): { icon: string; tone: 'info' | 'success' | 'warning' } {
+    if (category === 'people') return { icon: 'material-symbols:person-add-outline-rounded', tone: 'success' };
+    if (category === 'milestones') return { icon: 'material-symbols:flag-outline-rounded', tone: 'warning' };
+    return { icon: 'material-symbols:campaign-outline-rounded', tone: 'info' };
+}
+
 export function messageIcon(type: string): string {
     if (type === 'introduction') return 'material-symbols:person-add-outline';
     if (type === 'birthday') return 'material-symbols:cake-outline';

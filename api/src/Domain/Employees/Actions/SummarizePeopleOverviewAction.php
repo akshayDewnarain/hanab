@@ -6,6 +6,8 @@ use Domain\Employees\Models\Employee;
 use Domain\Employees\Models\EmployeeLocation;
 use Domain\Support\Actions\BaseAction;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class SummarizePeopleOverviewAction extends BaseAction
 {
@@ -32,11 +34,24 @@ class SummarizePeopleOverviewAction extends BaseAction
      *     phone_percent: int,
      *     locations: int,
      *     locations_without_coordinates: int,
-     *     work_locations: list<array{id: int, name: string, latitude: float, longitude: float, employee_count: int}>
+     *     work_locations: list<array{id: int, name: string, cluster_name: string|null, latitude: float, longitude: float, employee_count: int}>,
+     *     period: string,
+     *     started: array{current: int, previous: int},
+     *     locations_added: array{current: int, previous: int},
+     *     expiring_certificates: array{current: int, previous: int}
      * }
      */
-    public function execute(): array
+    public function execute(string $period = 'month'): array
     {
+        $days = match ($period) {
+            'week' => 7,
+            'year' => 365,
+            default => 30,
+        };
+        $period = $days === 7 ? 'week' : ($days === 365 ? 'year' : 'month');
+        $end = now();
+        $start = now()->subDays($days);
+        $previousStart = now()->subDays($days * 2);
         $active = Employee::query()->where('is_active', true);
         $total = (clone $active)->count();
         $withoutSkills = (clone $active)->whereDoesntHave('skills')->count();
@@ -78,10 +93,24 @@ class SummarizePeopleOverviewAction extends BaseAction
             'phone_percent' => $this->percent($total - $withoutPhone, $total),
             'locations' => $locationTotal,
             'locations_without_coordinates' => $unmapped,
+            'period' => $period,
+            'started' => [
+                'current' => $this->startedBetween($start, $end, true),
+                'previous' => $this->startedBetween($previousStart, $start, false),
+            ],
+            'locations_added' => [
+                'current' => $this->locationsAddedBetween($start, $end, true),
+                'previous' => $this->locationsAddedBetween($previousStart, $start, false),
+            ],
+            'expiring_certificates' => [
+                'current' => $this->expiringBetween($end, $end->copy()->addDays($days)),
+                'previous' => $this->expiringBetween($start, $end),
+            ],
             'work_locations' => $workLocations
                 ->map(fn (EmployeeLocation $location): array => [
                     'id' => $location->id,
                     'name' => $location->name,
+                    'cluster_name' => $location->cluster_name,
                     'latitude' => (float) $location->latitude,
                     'longitude' => (float) $location->longitude,
                     'employee_count' => (int) $location->employee_count,
@@ -89,6 +118,41 @@ class SummarizePeopleOverviewAction extends BaseAction
                 ->values()
                 ->all(),
         ];
+    }
+
+    private function startedBetween(Carbon $from, Carbon $until, bool $includeUntil): int
+    {
+        $end = $includeUntil ? $until->copy()->addDay() : $until;
+
+        return Employee::query()
+            ->where('is_active', true)
+            ->whereNotNull('start_date')
+            ->whereDate('start_date', '>=', $from->toDateString())
+            ->whereDate('start_date', '<', $end->toDateString())
+            ->count();
+    }
+
+    private function locationsAddedBetween(Carbon $from, Carbon $until, bool $includeUntil): int
+    {
+        $query = EmployeeLocation::query()
+            ->where('is_active', true)
+            ->where('created_at', '>=', $from);
+
+        return $includeUntil
+            ? $query->where('created_at', '<=', $until)->count()
+            : $query->where('created_at', '<', $until)->count();
+    }
+
+    /** Certificate rows for active colleagues whose expiry falls in the window. */
+    private function expiringBetween(Carbon $from, Carbon $until): int
+    {
+        return DB::table('employee_certificates')
+            ->join('employees', 'employees.id', '=', 'employee_certificates.employee_id')
+            ->where('employees.is_active', true)
+            ->whereNotNull('employee_certificates.expires_at')
+            ->whereDate('employee_certificates.expires_at', '>=', $from->toDateString())
+            ->whereDate('employee_certificates.expires_at', '<', $until->toDateString())
+            ->count();
     }
 
     private function percent(int $filled, int $total): int

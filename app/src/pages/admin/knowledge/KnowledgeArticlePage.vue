@@ -1,5 +1,5 @@
 <template>
-    <PageLayout :label="article?.title || t('KNOWLEDGE_TITLE')" class="overflow-y-auto">
+    <PageLayout :label="article?.title || t('KNOWLEDGE_TITLE')" class="overflow-y-auto pt-4">
         <div class="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-[minmax(0,42rem)_16rem]">
             <article>
                 <router-link class="text-sm font-medium text-primary" :to="{ name: 'admin-knowledge' }">{{ t('KNOWLEDGE_BACK') }}</router-link>

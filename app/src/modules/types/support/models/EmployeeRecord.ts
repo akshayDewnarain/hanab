@@ -49,7 +49,7 @@ export type EmployeeRecord = {
     image?: MediaURL | null;
     employee_role?: { id: number; name: string } | null;
     employee_location?: { id: number; name: string } | null;
-    manager?: { id: number; first_name: string; last_name: string; initials: string | null; role: string | null } | null;
+    manager?: { id: number; first_name: string; last_name: string; initials: string | null; role: string | null; photo_url?: string | null } | null;
     organization_level?: { id: number; name: string } | null;
     skills?: SkillRecord[];
     certificates?: Array<CertificateRecord & { expires_at?: string | null; certificate_number?: string | null }>;

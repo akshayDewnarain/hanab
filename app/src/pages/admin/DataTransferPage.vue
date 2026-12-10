@@ -1,6 +1,6 @@
 <template>
     <PageLayout class="h-full" :label="t('DATA_TRANSFER_TITLE')">
-        <div class="flex h-full min-h-0 flex-col gap-4 overflow-auto p-1">
+        <div class="flex h-full min-h-0 flex-col gap-4 overflow-auto px-1 pt-4 pb-1">
             <header class="shrink-0">
                 <h1 class="text-lg font-semibold text-list-text">{{ t('DATA_TRANSFER_TITLE') }}</h1>
                 <p class="mt-1 max-w-3xl text-sm text-list-text-muted">{{ t('DATA_TRANSFER_INTRO') }}</p>

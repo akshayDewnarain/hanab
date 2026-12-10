@@ -7,63 +7,73 @@
         @keydown.esc.prevent="requestClose"
     >
         <div ref="measure" class="flex h-full min-h-0 min-w-0 w-full flex-col">
-        <header class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-            <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <h2 class="m-0 text-lg font-semibold">{{ t('IMPORT_DATA_HEADING', { model: modelLabel(modelKey) }) }}</h2>
-                    <HelpTrigger context="employees.import" />
+        <header class="relative isolate shrink-0 overflow-hidden border-b border-list-border bg-[linear-gradient(110deg,var(--color-list-surface)_55%,var(--color-header-fade,#f6f9fe)_100%)] px-5 py-4">
+            <svg class="pointer-events-none absolute inset-y-0 right-0 h-full w-[46%] max-md:opacity-70" viewBox="0 0 800 150" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M345 150 C470 92 565 17 800 -14 L800 150 Z" class="fill-[var(--color-header-wave,#dceaf9)] opacity-50" />
+                <path d="M575 150 C642 85 725 49 800 38 L800 150 Z" class="fill-[var(--color-header-wave-deep,#c6ddf5)] opacity-[0.38]" />
+            </svg>
+            <div class="relative z-[1] flex items-start justify-between gap-4">
+                <div class="flex min-w-0 items-start gap-3">
+                    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-emphasis">
+                        <Icon class="size-6" :icon="resourceIcon" aria-hidden="true" />
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 class="m-0 text-lg font-semibold">{{ t('IMPORT_DATA_HEADING', { model: modelLabel(modelKey) }) }}</h2>
+                            <HelpTrigger context="employees.import" />
+                        </div>
+                        <p class="mt-1 mb-0 text-sm text-list-text-muted">{{ t('IMPORT_WORKSPACE_INTRO') }}</p>
+                    </div>
                 </div>
-                <p class="mt-1 mb-0 text-sm text-list-text-muted">{{ t('IMPORT_WORKSPACE_INTRO') }}</p>
-            </div>
-            <button
-                type="button"
-                class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-                :aria-label="t('IMPORT_CLOSE')"
-                @click="requestClose"
-            >
-                <Icon icon="material-symbols:close-rounded" class="size-5" />
-            </button>
-        </header>
-
-        <ol class="m-0 flex shrink-0 list-none gap-2 border-b border-slate-100 px-5 py-3" :aria-label="t('IMPORT_PROGRESS')">
-            <li v-for="item in steps" :key="item.id" class="flex min-w-0 items-center gap-2">
                 <button
                     type="button"
-                    class="inline-flex min-w-0 items-center gap-2 rounded-full px-1 text-left text-xs font-semibold"
-                    :class="stepClass(item.id)"
-                    :disabled="!canOpenStep(item.id)"
-                    @click="goTo(item.id)"
+                    class="relative z-[1] inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-list-text-muted hover:bg-list-canvas"
+                    :aria-label="t('IMPORT_CLOSE')"
+                    :disabled="running"
+                    @click="requestClose"
                 >
-                    <span
-                        class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px]"
-                        :class="badgeClass(item.id)"
-                    >
-                        <Icon v-if="item.id < step && !stepHasError(item.id)" icon="material-symbols:check-rounded" class="size-3.5" />
-                        <span v-else>{{ item.id }}</span>
-                    </span>
-                    <span class="truncate">{{ t(item.label) }}</span>
+                    <Icon icon="material-symbols:close-rounded" class="size-5" />
                 </button>
-            </li>
-        </ol>
+            </div>
+        </header>
 
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col bg-list-surface">
+            <ol class="m-0 flex shrink-0 list-none items-center justify-center gap-2 overflow-x-auto px-5 pt-4" :aria-label="t('IMPORT_PROGRESS')">
+                <li v-for="(item, index) in steps" :key="item.id" class="flex min-w-0 items-center gap-2">
+                    <button
+                        type="button"
+                        class="inline-flex min-w-0 items-center gap-2 rounded-full px-1.5 py-1 text-left text-xs font-semibold"
+                        :class="stepClass(item.id)"
+                        :disabled="!canOpenStep(item.id)"
+                        @click="goTo(item.id)"
+                    >
+                        <span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[11px]" :class="badgeClass(item.id)">
+                            <Icon v-if="item.id < step && !stepHasError(item.id)" icon="material-symbols:check-rounded" class="size-3.5" />
+                            <span v-else>{{ item.id }}</span>
+                        </span>
+                        <span class="truncate">{{ t(item.label) }}</span>
+                    </button>
+                    <span v-if="index < steps.length - 1" class="h-px w-6 shrink-0 bg-list-border sm:w-10" aria-hidden="true" />
+                </li>
+            </ol>
         <div class="min-h-0 min-w-0 flex-1 overflow-auto px-5 py-4">
             <section v-if="step === 1" class="mx-auto flex max-w-xl flex-col gap-3">
                 <p v-if="modelKey === 'employees'" class="m-0 text-sm text-list-text-muted">{{ t('DATA_TRANSFER_EMPLOYEE_INTRO') }}</p>
 
-                <div v-if="fileName" class="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
-                    <Icon icon="material-symbols:description-outline-rounded" class="mt-0.5 size-5 shrink-0 text-primary" />
+                <div v-if="fileName" class="flex items-start gap-3 rounded-2xl border border-list-border bg-primary-light/40 px-4 py-3">
+                    <Icon icon="material-symbols:description-outline-rounded" class="mt-0.5 size-6 shrink-0 text-emphasis" />
                     <div class="min-w-0 flex-1">
                         <p class="m-0 truncate text-sm font-semibold">{{ fileName }}</p>
                         <p class="mt-0.5 mb-0 text-xs text-list-text-muted">
                             {{ t('IMPORT_FILE_META', { rows: rowCount, columns: columns.length, size: fileSizeLabel }) }}
                         </p>
-                        <p class="mt-1 mb-0 text-xs font-medium text-emerald-700">{{ t('IMPORT_FILE_READY') }}</p>
+                        <p class="mt-1 mb-0 text-xs font-medium text-success">{{ t('IMPORT_FILE_READY') }}</p>
                     </div>
-                    <div class="flex shrink-0 gap-2">
-                        <button type="button" class="cursor-pointer text-xs font-semibold text-primary" @click="fileInput?.click()">
+                    <div class="flex shrink-0 gap-3">
+                        <button type="button" class="cursor-pointer text-xs font-semibold text-emphasis" @click="fileInput?.click()">
                             {{ t('IMPORT_REPLACE_FILE') }}
                         </button>
-                        <button type="button" class="cursor-pointer text-xs font-semibold text-slate-500" @click="removeFile">
+                        <button type="button" class="cursor-pointer text-xs font-semibold text-list-text-muted" @click="removeFile">
                             {{ t('IMPORT_REMOVE_FILE') }}
                         </button>
                     </div>
@@ -72,18 +82,24 @@
                 <button
                     v-else
                     type="button"
-                    class="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center disabled:cursor-not-allowed disabled:opacity-50"
-                    :class="dragging ? 'border-primary bg-primary/5' : ''"
+                    class="flex min-h-52 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/40 bg-primary-light/30 px-4 py-10 text-center disabled:cursor-not-allowed disabled:opacity-50"
+                    :class="dragging ? 'border-primary bg-primary-light' : ''"
                     :disabled="!hasFields"
                     @click="fileInput?.click()"
                     @dragover.prevent="dragging = true"
                     @dragleave.prevent="dragging = false"
                     @drop.prevent="onDrop"
                 >
-                    <Icon icon="material-symbols:upload-file-outline-rounded" class="size-6 text-primary" />
-                    <span class="text-sm font-semibold">{{ t('IMPORT_BROWSE') }}</span>
+                    <span class="flex size-12 items-center justify-center rounded-xl bg-list-surface text-emphasis shadow-sm">
+                        <Icon icon="material-symbols:upload-rounded" class="size-6" />
+                    </span>
+                    <span class="text-base font-semibold">{{ t('IMPORT_BROWSE') }}</span>
                     <span class="text-xs text-list-text-muted">{{ t('IMPORT_FILE_LIMITS') }}</span>
                 </button>
+                <p v-if="mismatchModel" class="m-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-list-text" role="status">
+                    <span class="font-semibold">{{ t('IMPORT_MISMATCH_TITLE', { model: modelLabel(mismatchModel) }) }}</span>
+                    <span class="mt-1 block text-list-text-muted">{{ t('IMPORT_MISMATCH_BODY', { model: modelLabel(mismatchModel) }) }}</span>
+                </p>
                 <input
                     ref="fileInput"
                     class="hidden"
@@ -115,12 +131,9 @@
             </section>
 
             <section v-else-if="step === 2" class="flex min-w-0 flex-col gap-3">
-                <div class="flex flex-wrap items-center gap-3 text-sm">
-                    <span class="font-semibold">{{ t('IMPORT_MAPPED_COUNT', { mapped: mappedCount, total: columns.length }) }}</span>
-                    <span v-if="attentionCount" class="font-medium text-amber-700">
-                        {{ t('IMPORT_MAP_ATTENTION', { count: attentionCount }) }}
-                    </span>
-                    <span v-else class="font-medium text-emerald-700">{{ t('IMPORT_MAP_READY') }}</span>
+                <div class="rounded-xl px-3 py-2 text-sm font-medium" :class="attentionCount ? 'bg-amber-50 text-amber-900' : 'bg-success-light text-success'" role="status">
+                    <span>{{ t('IMPORT_MAPPED_COUNT', { mapped: mappedCount, total: columns.length }) }}</span>
+                    <span class="mt-0.5 block font-semibold">{{ attentionCount ? t('IMPORT_MAP_ATTENTION', { count: attentionCount }) : t('IMPORT_MAP_READY') }}</span>
                 </div>
                 <p v-if="missingRequired.length" class="m-0 text-sm font-medium text-error">
                     {{ t('IMPORT_REQUIRED_MISSING', { fields: missingRequired.join(', ') }) }}
@@ -195,25 +208,9 @@
                 </div>
                 <p v-if="busy && !report" class="m-0 text-sm text-list-text-muted">{{ t('IMPORT_CHECKING') }}</p>
                 <div v-if="report" class="grid grid-cols-2 gap-2 sm:grid-cols-5" :class="busy ? 'opacity-60' : ''">
-                    <p class="m-0 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                        <span class="block text-xs text-list-text-muted">{{ t('IMPORT_FILTER_NEW') }}</span>
-                        <span class="font-semibold tabular-nums">{{ counts.created }}</span>
-                    </p>
-                    <p class="m-0 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                        <span class="block text-xs text-list-text-muted">{{ t('IMPORT_FILTER_UPDATES') }}</span>
-                        <span class="font-semibold tabular-nums">{{ counts.updated }}</span>
-                    </p>
-                    <p class="m-0 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                        <span class="block text-xs text-list-text-muted">{{ t('IMPORT_FILTER_UNCHANGED') }}</span>
-                        <span class="font-semibold tabular-nums">{{ counts.unchanged }}</span>
-                    </p>
-                    <p class="m-0 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                        <span class="block text-xs text-list-text-muted">{{ t('IMPORT_FILTER_SKIPPED') }}</span>
-                        <span class="font-semibold tabular-nums">{{ counts.skipped }}</span>
-                    </p>
-                    <p class="m-0 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                        <span class="block text-xs text-list-text-muted">{{ t('IMPORT_FILTER_ERRORS') }}</span>
-                        <span class="font-semibold tabular-nums">{{ counts.invalid }}</span>
+                    <p v-for="card in metricCards" :key="card.key" class="m-0 rounded-xl border px-3 py-2" :class="card.className">
+                        <span class="block text-xs font-medium">{{ t(card.label) }}</span>
+                        <span class="text-lg font-semibold tabular-nums">{{ counts[card.key] }}</span>
                     </p>
                 </div>
                 <label
@@ -313,20 +310,44 @@
                 </p>
             </section>
 
-            <section v-else class="mx-auto flex max-w-md flex-col items-center gap-2 py-8 text-center">
-                <Icon icon="material-symbols:check-circle-rounded" class="size-10 text-emerald-600" />
-                <h3 class="m-0 text-lg font-semibold">{{ t('IMPORT_COMPLETED') }}</h3>
-                <p class="m-0 text-sm text-list-text-muted">{{ completionMessage }}</p>
-                <p class="m-0 text-sm font-medium">{{ completionCounts }}</p>
+            <section v-else class="mx-auto flex w-full max-w-2xl flex-col gap-3">
+                <div v-if="running" class="flex items-start gap-3 rounded-2xl border border-list-border bg-primary-light/40 px-4 py-4" role="status">
+                    <span class="mt-0.5 size-5 animate-spin rounded-full border-2 border-list-border border-t-primary motion-reduce:animate-none" />
+                    <div class="min-w-0">
+                        <h3 class="m-0 text-base font-semibold">{{ t('IMPORT_PROCESSING_TITLE') }}</h3>
+                        <p class="m-0 mt-1 text-sm text-list-text-muted">{{ t('IMPORT_PROCESSING_BODY') }}</p>
+                        <p v-if="committedName" class="m-0 mt-1 truncate text-xs text-list-text-muted">{{ committedName }}</p>
+                    </div>
+                </div>
+                <div v-else class="flex items-center gap-3 rounded-2xl px-4 py-3" :class="resultTone" role="status">
+                    <Icon class="size-6 shrink-0" :icon="resultFailed ? 'material-symbols:error-outline-rounded' : 'material-symbols:check-circle-rounded'" />
+                    <div class="min-w-0">
+                        <h3 class="m-0 text-base font-semibold">{{ resultTitle }}</h3>
+                        <p class="m-0 mt-1 text-sm">{{ completionMessage }}</p>
+                        <p class="m-0 mt-1 text-sm font-medium">{{ completionCounts }}</p>
+                    </div>
+                </div>
+                <ul class="m-0 list-none divide-y divide-list-border rounded-2xl border border-list-border p-0">
+                    <li v-for="stage in processStages" :key="stage.label" class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                        <span class="inline-flex items-center gap-2 font-medium">
+                            <Icon v-if="stage.state === 'done'" class="size-5 text-success" icon="material-symbols:check-circle-rounded" />
+                            <span v-else-if="stage.state === 'active'" class="size-4 animate-spin rounded-full border-2 border-list-border border-t-primary motion-reduce:animate-none" />
+                            <span v-else class="size-4 rounded-full border border-list-border" />
+                            {{ t(stage.label) }}
+                        </span>
+                        <span class="text-xs font-semibold text-list-text-muted">{{ stage.state === 'done' ? t('IMPORT_STAGE_DONE') : '' }}</span>
+                    </li>
+                </ul>
                 <button
-                    v-if="(report?.errors.length ?? 0) > 0"
+                    v-if="!running && (report?.errors.length ?? 0) > 0"
                     type="button"
-                    class="mt-2 cursor-pointer text-sm font-semibold text-primary"
+                    class="w-fit cursor-pointer text-sm font-semibold text-emphasis"
                     @click="downloadErrors"
                 >
                     {{ t('IMPORT_DOWNLOAD_ERRORS') }}
                 </button>
             </section>
+        </div>
         </div>
 
         <p v-if="message && step < 4" class="m-0 shrink-0 border-t border-slate-100 px-5 py-2 text-sm font-medium">{{ message }}</p>
@@ -372,10 +393,12 @@
                 <button
                     v-else
                     type="button"
-                    class="inline-flex min-h-9 cursor-pointer items-center rounded-lg bg-primary px-3 text-sm font-semibold text-white"
+                    class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg bg-primary px-3 text-sm font-semibold text-white hover:bg-highlight-dark disabled:opacity-50"
+                    :disabled="running"
                     @click="finish"
                 >
-                    {{ t('IMPORT_DONE') }}
+                    {{ t('IMPORT_OPEN_LIST', { model: modelLabel(modelKey) }) }}
+                    <Icon class="size-4" icon="material-symbols:arrow-forward-rounded" />
                 </button>
             </div>
         </footer>
@@ -388,8 +411,10 @@
     import HelpTrigger from '@/components/help/HelpTrigger.vue';
     import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import { useI18n } from 'vue-i18n';
+    import { normalizeMatchText } from '@freelance/vue-ui';
     import { useDataTransfer, type TransferFieldChange } from '@/composables/useDataTransfer';
     import ChoiceDropdown from '@/components/inputs/ChoiceDropdown.vue';
+    import { TRANSFER_MODEL_LABELS, transferFieldLabelKeys } from '@/modules/support/transfer/transferModels';
 
     defineOptions({ name: 'ImportDataModal' });
 
@@ -410,6 +435,8 @@
     const dragging = ref(false);
     const step = ref(1);
     const saved = ref(false);
+    const running = ref(false);
+    const committedName = ref('');
     const rowFilter = ref<'all' | 'new' | 'update' | 'unchanged' | 'error' | 'skip'>('all');
     const rowQuery = ref('');
     const page = ref(0);
@@ -540,6 +567,65 @@
         const size = fileSize.value;
         if (size < 1024) return `${size} B`;
         return `${Math.max(1, Math.round(size / 1024))} KB`;
+    });
+
+    const resourceIcon = computed(() => {
+        const key = modelKey.value;
+        if (key === 'employees') return 'material-symbols:groups-outline-rounded';
+        if (key === 'skills' || key === 'employee-skills') return 'material-symbols:psychology-outline-rounded';
+        if (key === 'certificates' || key === 'employee-certificates') return 'material-symbols:workspace-premium-outline';
+        if (key === 'employee-locations') return 'material-symbols:location-on-outline-rounded';
+        if (key === 'employee-roles') return 'material-symbols:badge-outline';
+        return 'material-symbols:upload-file-outline-rounded';
+    });
+
+    const mismatchModel = computed(() => {
+        const headers = new Set(columns.value.map((column) => normalizeMatchText(column.label)));
+        if (headers.size === 0) return '';
+        const score = (key: string): number => [...transferFieldLabelKeys(key).keys()].filter((id) => headers.has(normalizeMatchText(id))).length;
+        const own = score(modelKey.value);
+        let best = '';
+        let hits = 0;
+        for (const key of Object.keys(TRANSFER_MODEL_LABELS)) {
+            if (key === modelKey.value) continue;
+            const count = score(key);
+            if (count >= 3 && count > hits) {
+                best = key;
+                hits = count;
+            }
+        }
+        return hits > own ? best : '';
+    });
+
+    const metricCards = [
+        { key: 'created' as const, label: 'IMPORT_FILTER_NEW', className: 'border-primary/20 bg-primary-light text-emphasis' },
+        { key: 'updated' as const, label: 'IMPORT_FILTER_UPDATES', className: 'border-amber-200 bg-amber-50 text-amber-900' },
+        { key: 'unchanged' as const, label: 'IMPORT_FILTER_UNCHANGED', className: 'border-list-border bg-list-canvas text-list-text' },
+        { key: 'skipped' as const, label: 'IMPORT_FILTER_SKIPPED', className: 'border-list-border bg-list-surface text-list-text-muted' },
+        { key: 'invalid' as const, label: 'IMPORT_FILTER_ERRORS', className: 'border-error/20 bg-[color-mix(in_srgb,var(--color-error)_10%,white)] text-error' },
+    ];
+
+    const failedCount = computed(() => report.value?.failed ?? report.value?.invalid ?? 0);
+    const resultFailed = computed(() => !running.value && saved.value && (report.value?.created ?? 0) + (report.value?.updated ?? 0) === 0 && failedCount.value > 0);
+    const resultPartial = computed(() => !running.value && saved.value && failedCount.value > 0 && !resultFailed.value);
+    const resultTitle = computed(() => {
+        if (resultFailed.value) return t('IMPORT_RESULT_FAILED');
+        if (resultPartial.value) return t('IMPORT_RESULT_PARTIAL');
+        return t('IMPORT_COMPLETED');
+    });
+    const resultTone = computed(() => {
+        if (resultFailed.value) return 'bg-[color-mix(in_srgb,var(--color-error)_10%,white)] text-error';
+        if (resultPartial.value) return 'bg-amber-50 text-amber-900';
+        return 'bg-success-light text-success';
+    });
+    const processStages = computed(() => {
+        const writing = running.value;
+        return [
+            { label: 'IMPORT_STAGE_FILE', state: 'done' as const },
+            { label: 'IMPORT_STAGE_MAP', state: 'done' as const },
+            { label: 'IMPORT_STAGE_REVIEW', state: writing ? 'done' as const : 'done' as const },
+            { label: 'IMPORT_STAGE_WRITE', state: writing ? 'active' as const : 'done' as const },
+        ];
     });
 
     const mappedCount = computed(
@@ -795,8 +881,8 @@
 
     function badgeClass(id: number): string {
         if (stepHasError(id)) return 'bg-red-100 text-error';
-        if (id === step.value) return 'bg-primary text-white';
-        if (id < step.value) return 'bg-emerald-100 text-emerald-700';
+        if (id === step.value) return 'bg-primary text-white ring-4 ring-primary-light';
+        if (id < step.value) return 'bg-success-light text-success';
         return 'bg-slate-100 text-slate-500';
     }
 
@@ -840,15 +926,22 @@
             return;
         }
         if (step.value === 3) {
-            const ok = await commit();
-            if (!ok) return;
-            saved.value = true;
+            committedName.value = fileName.value;
+            running.value = true;
             step.value = 4;
+            const ok = await commit();
+            running.value = false;
+            if (!ok) {
+                step.value = 3;
+                return;
+            }
+            saved.value = true;
             props.props?.refresh?.();
         }
     }
 
     function requestClose(): void {
+        if (running.value) return;
         if (!saved.value && rowCount.value > 0 && !window.confirm(t('IMPORT_DISCARD_CONFIRM'))) return;
         dismissModal();
     }
@@ -859,6 +952,8 @@
 
     async function importAnother(): Promise<void> {
         saved.value = false;
+        running.value = false;
+        committedName.value = '';
         step.value = 1;
         report.value = null;
         message.value = '';
@@ -885,7 +980,8 @@
 
 <style>
     .import-modal-panel {
-        width: min(76rem, calc(100vw - 2rem)) !important;
+        width: min(52rem, calc(100vw - 2rem)) !important;
         max-width: calc(100vw - 2rem) !important;
+        border-radius: 1.25rem !important;
     }
 </style>

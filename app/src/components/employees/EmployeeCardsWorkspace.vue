@@ -115,7 +115,7 @@
             </section>
         </UiStickySurface>
 
-        <div class="flex flex-col gap-3 px-3 sm:px-4" :style="{ paddingBottom: `${pagerSpace}px` }">
+        <div class="flex flex-col gap-3 px-3 pb-3 sm:px-4">
             <div v-if="chips.length" class="flex flex-wrap items-center gap-1.5">
                 <button
                     v-for="chip in chips"
@@ -150,7 +150,7 @@
             <div
                 v-if="isLoading"
                 class="grid justify-start gap-4"
-                style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr))"
+                style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr))"
             >
                 <div
                     v-for="index in 8"
@@ -175,7 +175,7 @@
             <div
                 v-else-if="items.length"
                 class="grid justify-start gap-4"
-                style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr))"
+                style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr))"
             >
                 <CardListItem
                     v-for="item in items"
@@ -198,13 +198,10 @@
         </div>
         </div>
 
-        <div ref="pager" class="pointer-events-none absolute inset-x-0 bottom-0 z-20">
-            <div aria-hidden="true" class="pointer-events-none h-3"></div>
-            <div class="px-3 sm:px-4">
-                <section
-                    class="pointer-events-auto rounded-xl border border-list-border px-4 py-3 shadow-sm [&>footer]:border-0 [&>footer]:bg-transparent [&>footer]:p-0"
-                    :style="frostStyle"
-                >
+        <div class="shrink-0 px-3 pb-3 sm:px-4">
+            <section
+                class="rounded-xl border border-list-border bg-list-surface px-4 py-3 shadow-sm [&>footer]:border-0 [&>footer]:bg-transparent [&>footer]:p-0"
+            >
                     <ListViewPagination
                         :current="currentPage"
                         :labels="paginationLabels"
@@ -214,9 +211,7 @@
                         @update:current="emit('page', $event)"
                         @update:per-page="emit('per-page', $event)"
                     />
-                </section>
-            </div>
-            <div aria-hidden="true" class="pointer-events-none h-3"></div>
+            </section>
         </div>
 
         <div
@@ -286,7 +281,7 @@
 </template>
 
 <script lang="ts" setup>
-    import { onBeforeUnmount, onMounted, ref } from 'vue';
+    import { ref } from 'vue';
     import { Icon } from '@iconify/vue';
     import ChoiceDropdown from '@/components/inputs/ChoiceDropdown.vue';
     import { Collapsible, Drawer, ListViewPagination, UiStickySurface } from '@freelance/vue-ui';
@@ -361,26 +356,6 @@
         backgroundColor: 'color-mix(in srgb, var(--color-list-surface) 94%, transparent)',
         backdropFilter: 'blur(12px)',
     };
-    const pager = ref<HTMLElement | null>(null);
-    const pagerSpace = ref(0);
-    let pagerObserver: ResizeObserver | null = null;
-
-    function syncPagerSpace(): void {
-        pagerSpace.value = Math.ceil(pager.value?.getBoundingClientRect().height ?? 0);
-    }
-
-    onMounted(() => {
-        if (typeof ResizeObserver === 'undefined' || !pager.value) return;
-        pagerObserver = new ResizeObserver(() => syncPagerSpace());
-        pagerObserver.observe(pager.value);
-        syncPagerSpace();
-    });
-
-    onBeforeUnmount(() => {
-        pagerObserver?.disconnect();
-        pagerObserver = null;
-    });
-
     function submitSearch(): void {
         emit('search');
     }

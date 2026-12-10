@@ -6,7 +6,7 @@
             :key="`panel-${panelIndex}`"
             :class="[
                 colClass(panel.col),
-                panelFillsRow(panel) ? 'flex min-h-0 flex-col self-stretch' : 'self-start',
+                panelFillsRow(panel) ? 'flex h-full min-h-0 flex-col self-stretch' : 'self-start',
             ]"
             :style="{ zIndex: zForPanel(panelIndex) }"
         >
@@ -18,29 +18,24 @@
                 >
                     <!-- Tab strip: any panel with ≥1 tab (labels always on tab buttons) -->
                     <div
-                        v-if="tabCount(slot.leaf) > 0"
-                        class="rounded-t py-2 px-2 border-b border-gray-200 bg-[var(--color-background)] shadow-md z-10 relative"
+                        v-if="showsTabStrip(slot.leaf)"
+                        class="relative z-10 border-b border-list-border bg-list-surface px-3 py-2"
                     >
-                        <nav class="flex gap-2">
-                            <div
+                        <nav class="flex flex-wrap gap-1" :aria-label="t(slot.leaf.name)">
+                            <button
                                 v-for="(tab, tabIndex) in slot.leaf.tabs"
                                 :key="`tab-${panelIndex}-${slot.keySuffix}-${tabIndex}`"
+                                :class="[
+                                    'cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none',
+                                    isActive(slot.tabKey, tabIndex)
+                                        ? 'bg-primary-light text-primary'
+                                        : 'text-list-text-muted hover:bg-list-canvas',
+                                ]"
+                                type="button"
+                                @click="setActiveTab(slot.tabKey, tabIndex)"
                             >
-                                <div class="relative">
-                                    <button
-                                        :class="[
-                                            'px-3 py-1 text-sm font-bold rounded transition-colors duration-200 ease-in hover:bg-[var(--color-highlight-dark)] text-white cursor-pointer',
-                                            isActive(slot.tabKey, tabIndex)
-                                                ? 'bg-[var(--color-highlight-dark)] text-[var(--color-primary)]'
-                                                : '',
-                                        ]"
-                                        type="button"
-                                        @click="setActiveTab(slot.tabKey, tabIndex)"
-                                    >
-                                        {{ t(tab.label) }}
-                                    </button>
-                                </div>
-                            </div>
+                                {{ t(tab.label) }}
+                            </button>
                         </nav>
                     </div>
 
@@ -49,7 +44,6 @@
                         v-if="activeTabRows(slot.leaf, slot.tabKey).length > 0"
                         class="relative z-0"
                         :class="[
-                            tabCount(slot.leaf) > 0 ? 'border-t border-gray-200' : 'rounded bg-white',
                             panelTabBodyClass(
                                 panel,
                                 slotIndex,
@@ -269,16 +263,25 @@
     }
 
     function panelStackWrapperClass(panel: FormBuilderPanel): string {
-        if (!panel.stackedPanels?.length) {
-            return '';
+        const stacked = Boolean(panel.stackedPanels?.length);
+        if (!panelFillsRow(panel)) {
+            return stacked ? 'flex w-full flex-col gap-4' : '';
         }
-        return panelFillsRow(panel) ? 'flex h-full flex-col gap-4 w-full' : 'flex flex-col gap-4 w-full';
+        return stacked ? 'flex h-full min-h-0 w-full flex-1 flex-col gap-4' : 'flex h-full min-h-0 w-full flex-1 flex-col';
+    }
+
+    function showsTabStrip(panel: FormBuilderPanel): boolean {
+        const count = tabCount(panel);
+        return count > 1 || (count === 1 && panel.alwaysShowTabs === true);
     }
 
     function panelCardClass(panel: FormBuilderPanel, stackIndex: number, stackCount: number): string {
-        const base = 'w-full rounded border border-gray-200 shadow-md isolate';
-        if (panelFillsRow(panel) && panel.takeFullHeight === true && !panel.stackedPanels?.length) {
-            return `${base} flex h-full min-h-0 flex-col`;
+        if (panel.surface === 'plain') {
+            return panelFillsRow(panel) ? 'ui-list-in flex h-full min-h-0 w-full flex-1 flex-col' : 'ui-list-in w-full';
+        }
+        const base = 'ui-list-in w-full rounded-2xl border border-list-border bg-list-surface shadow-[0_10px_28px_-22px_rgba(15,23,42,0.5)] isolate';
+        if (panelFillsRow(panel) && !panel.stackedPanels?.length) {
+            return `${base} flex h-full min-h-0 flex-1 flex-col`;
         }
         if (panelFillsRow(panel) && panel.stackedPanels?.length && stackIndex === stackCount - 1) {
             return `${base} flex min-h-0 flex-1 flex-col`;
@@ -293,15 +296,10 @@
         return 'flex min-h-0 flex-1 flex-col';
     }
 
-    function rowContentRowClass(panel: FormBuilderPanel, tabKey: string, rowIndex: number): string {
-        const hasStrip = tabCount(panel) > 0;
-        const rows = activeTabRows(panel, tabKey);
-        const last = rows.length - 1;
-        if (hasStrip) {
-            return rowIndex === last ? 'bg-white rounded-b px-2 py-4' : 'bg-white px-2 py-4';
-        }
-        const sep = rowIndex > 0 ? ' border-t border-gray-100' : '';
-        return `px-2 py-4${sep}`;
+    function rowContentRowClass(panel: FormBuilderPanel, _tabKey: string, rowIndex: number): string {
+        if (panel.surface === 'plain') return '';
+        const sep = rowIndex > 0 ? ' border-t border-list-border' : '';
+        return `px-4 py-4 sm:px-5 sm:py-5${sep}`;
     }
 
     defineExpose({ validate, onSubmit });

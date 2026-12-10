@@ -1,11 +1,15 @@
 <template>
     <DetailView
         :busy="isSaving"
+        :description="description"
         :dirty="isDirty"
         :icon="icon"
         :labels="labels"
         :loading="isLoading"
+        :status="headerStatus"
+        :background-effect="backgroundEffect"
         :title="title"
+        :wash="wash"
         @apply="onApply"
         @revert="onRevert"
     >
@@ -21,7 +25,7 @@
 
 <script lang="ts" setup>
     import { computed, defineComponent, isRef, ref, watch, type ComputedRef, type PropType } from 'vue';
-    import { DetailView } from '@freelance/vue-ui';
+    import { DetailView, type DetailHeaderBackground, type DetailStatus } from '@freelance/vue-ui';
     import { useToastService } from '@/composables/useToastService';
     import { useComponentState } from '@/composables/components/useComponentState';
     import { useRoute } from 'vue-router';
@@ -72,8 +76,14 @@
             model: ModelConstructor<unknown>;
             /** Already translated title for the library header. */
             title?: string;
-            /** Built-in header icon: info, person, note, badge, or warning. */
+            /** Already translated line under the title. */
+            description?: string;
+            /** Header icon. A short name or a full Iconify id. */
             icon?: string;
+            /** Decorative header background. Defaults to a plain surface. */
+            backgroundEffect?: DetailHeaderBackground;
+            /** @deprecated Use backgroundEffect="soft-wave". */
+            wash?: boolean;
             /** When provided (e.g. in a modal), use this instead of route params */
             id?: number | null;
         }>(),
@@ -87,12 +97,29 @@
     const { t } = useI18n();
 
     const isDirty = ref(false);
+    const savedActive = ref<boolean | null>(null);
     const isSaving = ref(false);
     const formActions: FormScope = {
         submit: async () => ({}),
         revertAll: () => {},
         applyChanges: () => {},
     };
+
+    function readActive(source: unknown): boolean | null {
+        if (!source || typeof source !== 'object') return null;
+        const value = (source as { is_active?: unknown }).is_active;
+        if (value === true || value === 1 || value === '1') return true;
+        if (value === false || value === 0 || value === '0') return false;
+        return null;
+    }
+
+    const headerStatus = computed((): DetailStatus | undefined => {
+        if (savedActive.value == null) return undefined;
+        return {
+            label: t(savedActive.value ? 'GENERAL_ACTIVE' : 'GENERAL_INACTIVE'),
+            tone: savedActive.value ? 'positive' : 'negative',
+        };
+    });
 
     const labels = computed(() => ({
         loading: t('GENERAL_LOADING'),
@@ -127,6 +154,7 @@
             const res = await _instance.show(n);
             const payload = (res.data as Record<string, unknown>)?.data ?? res.data;
             Object.assign(_instance, payload);
+            savedActive.value = readActive(payload);
         } catch {
             _toastService.error('ERROR_FAILED_TO_FETCH');
         } finally {
@@ -144,8 +172,12 @@
         isSaving.value = true;
         try {
             const res = await formActions.submit();
+            const saved = await _instance.update(_instance.id, res as Record<string, unknown>);
+            const payload = (saved.data as { data?: unknown })?.data ?? saved.data;
+            if (payload && typeof payload === 'object') Object.assign(_instance, payload);
             formActions.applyChanges?.();
-            _instance.update(_instance.id, res as Record<string, unknown>);
+            const nextActive = readActive(payload);
+            if (nextActive != null) savedActive.value = nextActive;
             _toastService.success('Changes saved');
             emit('saved');
         } catch {

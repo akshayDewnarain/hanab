@@ -1,24 +1,27 @@
 <template>
     <div class="flex flex-col gap-1">
-        <label :for="options.name" class="text-sm font-medium">
+        <label :for="options.name" class="text-sm font-medium text-list-text">
             {{ t(options.label) }}
-            <span v-if="options.required" class="text-red-500 font-bold">*</span>
+            <span v-if="options.required" class="font-bold text-error">*</span>
         </label>
 
         <input
             :id="options.name"
             v-model="value"
+            :aria-describedby="error ? `${options.name}-error` : undefined"
+            :aria-invalid="error ? true : undefined"
             :autocomplete="options.autocomplete"
             :disabled="options.disabled"
             :name="options.name"
             :placeholder="t(options.placeholder ?? 'GENERAL_PLACEHOLDER')"
             :readonly="options.readonly"
             :type="'text'"
-            class="input-base rounded px-3 py-2 text-sm"
+            class="input-base h-10"
+            :class="error ? '!border-error' : ''"
             @blur="$emit('blur')"
         />
         <Collapse :duration="500" :max-height="'50px'" :show="!!error">
-            <div v-if="error" class="text-red-500 text-xs ml-1">
+            <div v-if="error" :id="`${options.name}-error`" class="ml-0.5 text-xs text-error">
                 {{ t(error) }}
             </div>
         </Collapse>

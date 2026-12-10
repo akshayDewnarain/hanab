@@ -27,9 +27,12 @@
                 <NotificationBell
                     :items="notificationItems"
                     :unread-count="unreadCount"
+                    :loading="isLoading"
+                    :error="failed && notificationItems.length === 0 ? t('NOTIFICATIONS_LOAD_FAILED') : ''"
                     :labels="notificationLabels"
                     view-all-href="/admin/messages"
                     @open="refreshMessages"
+                    @refresh="refreshMessages"
                     @select="onNotificationSelect"
                     @mark-read="markNotificationRead"
                     @mark-all-read="markAllNotificationsRead"
@@ -71,7 +74,6 @@
     import { ModalVariant } from '@/modules/enums/support/modals/ModalVariant.ts';
     import { useAuthStore } from '@/stores/auth';
     import { useMessages } from '@/composables/useMessages';
-    import { messageIcon } from '@/modules/messages/messagePresentation';
     import {
         readDismissedMessageIds,
         readSeenMessageIds,
@@ -147,8 +149,7 @@
             unread: seenReady.value && !seenMessageIds.value.has(message.id),
             meta: t(`MESSAGE_CATEGORY_${message.category.toUpperCase()}`),
             timeLabel: formatNotificationTime(message.publishedAt ?? message.updatedAt),
-            icon: messageIcon(message.type),
-            tone: message.type === 'contract' ? 'info' : 'success',
+            ...notificationAppearance(message.category),
             href: '/admin/messages',
             actionLabel: t('NOTIFICATIONS_OPEN'),
         })),
@@ -161,6 +162,12 @@
         })),
         ...messageItems.value,
     ]);
+
+    function notificationAppearance(category: string): Pick<NotificationItem, 'icon' | 'tone'> {
+        if (category === 'people') return { icon: 'material-symbols:person-add-outline-rounded', tone: 'success' };
+        if (category === 'milestones') return { icon: 'material-symbols:emoji-events-outline-rounded', tone: 'warning' };
+        return { icon: 'material-symbols:campaign-outline-rounded', tone: 'info' };
+    }
 
     function formatNotificationTime(value: string | null): string {
         if (!value) return '';
@@ -236,8 +243,10 @@
         subtitle:
             unreadCount.value > 0
                 ? t('NOTIFICATIONS_UNREAD_COUNT', { count: unreadCount.value })
-                : t('NOTIFICATIONS_ALL_CAUGHT_UP'),
-        empty: t('NOTIFICATIONS_EMPTY'),
+                : t('NOTIFICATIONS_UP_TO_DATE'),
+        emptyTitle: t('NOTIFICATIONS_NONE'),
+        emptyBody: t('NOTIFICATIONS_NONE_HINT'),
+        empty: t('NOTIFICATIONS_NONE_HINT'),
         loading: t('NOTIFICATIONS_LOADING'),
         retry: t('NOTIFICATIONS_RETRY'),
         markRead: t('MOBILE_NOTIFICATION_MARK_READ'),

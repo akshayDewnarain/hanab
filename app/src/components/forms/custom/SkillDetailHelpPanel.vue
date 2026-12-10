@@ -1,11 +1,11 @@
 <template>
     <InformationPanel
         v-model:expanded="expanded"
+        :summary="t('SKILL_DETAIL_HELP_INTRO')"
         :title="t('SKILL_DETAIL_HELP_TITLE')"
         icon="material-symbols:lightbulb-outline-rounded"
     >
-        <p class="mb-3">{{ t('SKILL_DETAIL_HELP_INTRO') }}</p>
-        <ul class="list-inside list-disc space-y-1.5 text-slate-600">
+        <ul class="list-inside list-disc space-y-1.5">
             <li>{{ t('SKILL_DETAIL_HELP_TIP_CODE') }}</li>
             <li>{{ t('SKILL_DETAIL_HELP_TIP_COLORS') }}</li>
             <li>{{ t('SKILL_DETAIL_HELP_TIP_CATEGORY') }}</li>
@@ -25,5 +25,5 @@
     }>();
 
     const { t } = useI18n();
-    const expanded = ref(true);
+    const expanded = ref(false);
 </script>

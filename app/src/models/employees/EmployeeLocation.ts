@@ -80,11 +80,18 @@ export default class EmployeeLocation extends Model<EmployeeLocationRecord> {
                 filterable: true,
                 visible: true,
                 quickFilter: false,
-                component: { type: TableColumnComponentEnum.BOOLEAN },
+                component: { type: TableColumnComponentEnum.BOOLEAN, options: { tone: 'status' } },
                 width: 'fit',
             }),
             ...super.columns(),
         ];
+    }
+
+    override createDrawer(): { icon?: string; subtitle?: string } {
+        return {
+            icon: 'material-symbols:location-on-outline-rounded',
+            subtitle: 'EMPLOYEE_LOCATION_MODAL_CREATE_INTRO',
+        };
     }
 
     override inputFields(): BaseInputField[] {
@@ -95,6 +102,11 @@ export default class EmployeeLocation extends Model<EmployeeLocationRecord> {
                 required: true,
                 placeholder: 'EMPLOYEE_LOCATION_PLACEHOLDER',
                 validators: { required: true, maxLength: 255 },
+                section: {
+                    id: 'basics',
+                    title: 'FORM_SECTION_BASICS',
+                    icon: 'material-symbols:location-on-outline-rounded',
+                },
             }),
             new InputField({
                 name: 'cluster_name',
@@ -106,6 +118,11 @@ export default class EmployeeLocation extends Model<EmployeeLocationRecord> {
             new InputField({
                 name: 'latitude',
                 label: 'EMPLOYEE_LOCATION_LATITUDE',
+                section: {
+                    id: 'coordinates',
+                    title: 'FORM_SECTION_COORDINATES',
+                    icon: 'material-symbols:map-outline-rounded',
+                },
                 required: false,
                 placeholder: 'EMPLOYEE_LOCATION_LATITUDE_PLACEHOLDER',
                 hintKey: 'EMPLOYEE_LOCATION_COORDINATE_HINT',
@@ -123,6 +140,11 @@ export default class EmployeeLocation extends Model<EmployeeLocationRecord> {
                 name: 'is_active',
                 label: 'GENERAL_ACTIVE',
                 hintKey: 'LOCATION_ACTIVE_HINT',
+                section: {
+                    id: 'settings',
+                    title: 'FORM_SECTION_SETTINGS',
+                    icon: 'material-symbols:tune-rounded',
+                },
                 required: true,
                 defaultValue: true,
                 width: FieldWidth.HALF,
@@ -139,6 +161,7 @@ export default class EmployeeLocation extends Model<EmployeeLocationRecord> {
                 {
                     name: 'LOCATION_DETAIL_PANEL_HELP',
                     col: 12,
+                    surface: 'plain',
                     tabs: [
                         {
                             label: 'EMPLOYEE_LOCATION',
@@ -164,6 +187,7 @@ export default class EmployeeLocation extends Model<EmployeeLocationRecord> {
                 {
                     name: 'LOCATION_DETAIL_PANEL_IDENTITY',
                     col: 6,
+                    fillRowHeight: true,
                     tabs: [
                         {
                             label: 'LOCATION_DETAIL_TAB_IDENTITY',
@@ -188,6 +212,7 @@ export default class EmployeeLocation extends Model<EmployeeLocationRecord> {
                 {
                     name: 'LOCATION_DETAIL_PANEL_COORDINATES',
                     col: 6,
+                    fillRowHeight: true,
                     tabs: [
                         {
                             label: 'LOCATION_DETAIL_TAB_COORDINATES',

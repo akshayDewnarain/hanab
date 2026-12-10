@@ -1,5 +1,11 @@
 <template>
-    <BaseDetail :model="Skill" icon="badge" :title="t('SKILL_DETAIL_OVERVIEW')" />
+    <BaseDetail
+        :description="t('SKILL_EDIT_DESCRIPTION')"
+        :model="Skill"
+        icon="material-symbols:psychology-alt-outline-rounded"
+        background-effect="soft-wave"
+        :title="t('SKILL_EDIT_TITLE')"
+    />
 </template>
 
 <script setup lang="ts">

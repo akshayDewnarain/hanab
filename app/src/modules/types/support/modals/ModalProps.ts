@@ -27,6 +27,10 @@ import type { ModalSize } from '@/modules/types/support/modals/ModalSize.ts';
  */
 export interface ModalProps {
     title: string;
+    /** Optional i18n key shown under the title. */
+    subtitle?: string;
+    /** Optional iconify icon for the header. */
+    headerIcon?: string;
     type: ModalType | Component;
     component?: Component;
     props?: Record<string, unknown>;

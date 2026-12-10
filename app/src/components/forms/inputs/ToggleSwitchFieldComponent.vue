@@ -1,20 +1,24 @@
 <template>
-    <div class="flex flex-col gap-1">
-        <label :for="options.name" class="flex items-center gap-1.5 text-sm font-medium">
-            <span>{{ t(options.label) }}</span>
-            <span v-if="options.required" class="font-bold text-red-500">*</span>
-            <FieldHintTooltip v-if="options.hintKey" :text="t(options.hintKey)" />
-        </label>
-
-        <div class="h-full flex items-center">
-            <ToggleSwitch v-model="value" :disabled="options.disabled" :tone="options.toggleTone ?? 'neutral'" />
+    <div class="flex items-start gap-3">
+        <ToggleSwitch
+            :id="options.name"
+            v-model="value"
+            class="mt-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            :disabled="options.disabled || options.readonly"
+            :tone="options.toggleTone ?? 'neutral'"
+        />
+        <div class="min-w-0">
+            <label :for="options.name" class="flex items-center gap-1.5 text-sm font-semibold text-list-text">
+                <span>{{ t(options.label) }}</span>
+                <span v-if="options.required" class="font-bold text-error">*</span>
+            </label>
+            <p v-if="options.hintKey" class="mt-0.5 text-sm leading-5 text-list-text-muted">{{ t(options.hintKey) }}</p>
+            <Collapse :duration="500" :max-height="'50px'" :show="!!error">
+                <div v-if="error" class="mt-1 text-xs text-error">
+                    {{ t(error) }}
+                </div>
+            </Collapse>
         </div>
-
-        <Collapse :duration="500" :max-height="'50px'" :show="!!error">
-            <div v-if="error" class="text-red-500 text-xs ml-1">
-                {{ t(error) }}
-            </div>
-        </Collapse>
     </div>
 </template>
 
@@ -23,7 +27,6 @@
     import type { ToggleFieldOptions } from '@/modules/types/support/inputs/ToggleFieldOptions.ts';
     import Collapse from '@/components/transitions/Collapse.vue';
     import ToggleSwitch from '@/components/inputs/ToggleSwitch.vue';
-    import FieldHintTooltip from '@/components/forms/inputs/FieldHintTooltip.vue';
     import { useI18n } from 'vue-i18n';
 
     defineComponent({

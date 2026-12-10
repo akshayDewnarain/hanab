@@ -49,12 +49,15 @@ class EmployeeResource extends DomainEmployeeResource
                     return null;
                 }
 
+                $media = $manager->getFirstMedia('image');
+
                 return [
                     'id' => $manager->id,
                     'first_name' => $manager->first_name,
                     'last_name' => $manager->last_name,
                     'initials' => $manager->initials,
                     'role' => $manager->relationLoaded('employeeRole') ? $manager->employeeRole?->name : null,
+                    'photo_url' => $media?->getUrl('thumb') ?: $media?->getUrl(),
                 ];
             }),
             'organization_level' => $this->whenLoaded('organizationLevel', function () {

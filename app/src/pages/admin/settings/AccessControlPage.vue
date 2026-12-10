@@ -6,7 +6,7 @@
         </div>
 
         <div v-else class="relative flex min-h-0 flex-1 flex-col">
-            <div class="min-h-0 flex-1 overflow-y-auto">
+            <div class="min-h-0 flex-1 overflow-y-auto pt-4">
                 <div class="px-1 pt-1">
                     <h1 class="text-lg font-semibold text-list-text">{{ t('ACCESS_CONTROL') }}</h1>
                     <p class="mt-1 max-w-2xl text-sm text-list-text-muted">{{ t('ACCESS_CONTROL_INTRO') }}</p>

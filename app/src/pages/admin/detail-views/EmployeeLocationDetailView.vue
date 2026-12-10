@@ -1,5 +1,11 @@
 <template>
-    <BaseDetail :model="EmployeeLocation" icon="info" :title="t('EMPLOYEE_LOCATION_DETAIL_OVERVIEW')" />
+    <BaseDetail
+        :description="t('EMPLOYEE_LOCATION_EDIT_DESCRIPTION')"
+        :model="EmployeeLocation"
+        icon="material-symbols:location-on-outline-rounded"
+        background-effect="soft-wave"
+        :title="t('EMPLOYEE_LOCATION_EDIT_TITLE')"
+    />
 </template>
 
 <script setup lang="ts">

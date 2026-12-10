@@ -55,9 +55,10 @@ export type FormBuilderTab = {
  * @property name - Panel title (usually i18n key or short label).
  * @property col - Optional grid width (1-12) for this panel.
  * @property tabs - Tabs rendered inside the panel.
- * @property fillRowHeight - When true, this panel stretches to match the tallest sibling in the same grid row (opt-in; default is content height). Prefer placing side-by-side panels in separate schematic entries (same row) instead of stacking when you need aligned pairs.
+ * @property fillRowHeight - When true, this panel's card grows to the full height of its grid row, matching the tallest sibling. Default is content height.
  * @property takeFullHeight - When true on a single (non-stacked) panel, the card body expands to fill the row. Ignored for stacked panels (use the last stack slot to absorb slack).
  * @property alwaysShowTabs - When true, show the tab strip even for a single tab.
+ * @property surface - `plain` skips the white card so the panel can supply its own surface. Defaults to a card.
  */
 export type FormBuilderPanel = {
     name: string;
@@ -65,6 +66,7 @@ export type FormBuilderPanel = {
     fillRowHeight?: boolean;
     takeFullHeight?: boolean;
     alwaysShowTabs?: boolean;
+    surface?: 'card' | 'plain';
     tabs: FormBuilderTab[];
     stackedPanels?: FormBuilderPanel[];
 };

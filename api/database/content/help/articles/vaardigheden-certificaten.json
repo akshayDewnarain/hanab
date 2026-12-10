@@ -1,9 +1,9 @@
 {
     "slug": "vaardigheden-certificaten",
     "title": "Vaardigheden en certificaten",
-    "summary": "Labels op een profiel komen uit de catalogus.",
+    "summary": "Beheer de catalogus. De labelkleur daar is de kleur op een profiel.",
     "category": "vaardigheden-en-certificaten",
-    "keywords": "vaardigheid certificaat label",
+    "keywords": "vaardigheid certificaat label aanmaken kleur",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "skills.certificates",
@@ -21,7 +21,7 @@
                 "content": [
                     {
                         "type": "text",
-                        "text": "Op een profiel zie je vaardigheden en certificaten als gekleurde labels. De kleuren horen bij die vaardigheid of dat certificaat."
+                        "text": "Een label op een profiel komt uit deze catalogus. De kleur in de kolom Labelvoorbeeld is dezelfde kleur op de collega."
                     }
                 ]
             },
@@ -38,71 +38,145 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "De catalogus voor vaardigheden staat onder Vaardigheid."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Vaardigheid opent Vaardigheden-overzicht. Je ziet de naam, de afkorting, het labelvoorbeeld, de categorie en of het item actief is. Snelle filters en Zoeken in vaardigheden beperken de tabel. Gegevens importeren, Gegevens exporteren en Sjabloon downloaden staan in de kop."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "De catalogus voor certificaten staat onder Certificaat."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Een label op een profiel betekent niet dat iemand die vaardigheid zojuist heeft behaald door een pagina te lezen."
-                                    }
-                                ]
-                            }
-                        ]
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-vaardigheden.png",
+                            "alt": "Overzicht van vaardigheden met labelkleuren",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Het labelvoorbeeld is de kleur op een profiel."
+                        }
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-vaardigheden.png",
-                    "alt": "Catalogus van vaardigheden met labelkleuren",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "De labelkleur in de catalogus is dezelfde kleur op het profiel."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Certificaat opent Certificaten-overzicht. Naast de labelkleur staat of een vervaldatum bij het certificaat hoort."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-certificaten.png",
+                            "alt": "Overzicht van certificaten",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Certificaten-overzicht met labelvoorbeeld en vervaldatum."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Aanmaken opent een paneel vanaf de rechterkant. Bij een certificaat heet dat Certificaat aanmaken. Basisgegevens bevat de naam, de afkorting, synoniemen, de categorie en een korte beschrijving. De categorie kies je uit Veiligheid, Technisch of Compliance. Selectie wissen haalt alleen die keuze leeg."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-certificaat-aanmaken.png",
+                            "alt": "Paneel Certificaat aanmaken",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Basisgegevens, labelkleuren en één live voorbeeld."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Labelweergave stelt de achtergrond, de tekst en de rand in. Het voorbeeld eronder werkt mee terwijl je typt. Bij Instellingen betekent Vervaldatum verplicht dat bij dit certificaat een vervaldatum hoort. Het dwingt een medewerker niet om een datum in te vullen. Actief uit verbergt het certificaat in kiezers en planningsfilters. Bestaande koppelingen blijven staan. Annuleren sluit het paneel. Bij ingevulde velden vraagt Hanab of je die wilt weggooien. Opslaan bewaart het item."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-certificaat-instellingen.png",
+                            "alt": "Labelvoorbeeld en instellingen van een nieuw certificaat",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Vervaldatum verplicht en Actief staan onder Instellingen."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Een vaardigheid aanmaken gebruikt hetzelfde paneel, zonder Vervaldatum verplicht. Een bestaand item open je vanuit de rij. Die pagina bewaart met de balk Ongedaan maken en Toepassen, niet met dit paneel."
+                            }
+                        ]
+                    }
+                ]
             }
         ]
     },
     "images": [
         {
             "file": "help-vaardigheden.png",
-            "alt_text": "Catalogus van vaardigheden met labelkleuren",
-            "caption": "De labelkleur in de catalogus is dezelfde kleur op het profiel.",
+            "alt_text": "Overzicht van vaardigheden met labelkleuren",
+            "caption": "Het labelvoorbeeld is de kleur op een profiel.",
             "mime": "image/png",
-            "sha256": "c3324c0856f763fc1817790c497cefa9833f010d52fc84d9c587b90bdca5d4b1"
+            "sha256": "bfbcafc1530f6b23d0585522f15d74be3117fbd71ab70422c8b17594a1b2cddb"
+        },
+        {
+            "file": "help-certificaten.png",
+            "alt_text": "Overzicht van certificaten",
+            "caption": "Certificaten-overzicht met labelvoorbeeld en vervaldatum.",
+            "mime": "image/png",
+            "sha256": "d38c873067255fb6af13d57fc0279944c6c19e23333872e436a949e3bbdcb7d0"
+        },
+        {
+            "file": "help-certificaat-aanmaken.png",
+            "alt_text": "Paneel Certificaat aanmaken",
+            "caption": "Basisgegevens, labelkleuren en één live voorbeeld.",
+            "mime": "image/png",
+            "sha256": "f752641fadc1a643550cbfc44daa148aecaa36a5f4e04a56f6e77d79760bdc70"
+        },
+        {
+            "file": "help-certificaat-instellingen.png",
+            "alt_text": "Labelvoorbeeld en instellingen van een nieuw certificaat",
+            "caption": "Vervaldatum verplicht en Actief staan onder Instellingen.",
+            "mime": "image/png",
+            "sha256": "74ab617c65754e675269a1625b8875920d6aea0783eb5097030706a5cdc09724"
         }
     ]
 }

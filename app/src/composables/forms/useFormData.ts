@@ -162,7 +162,26 @@ export function useFormData(
     }
 
     function colClass(col?: number) {
-        return `col-span-${normalizeCol(col)}`;
+        switch (normalizeCol(col)) {
+            case 1:
+                return 'col-span-12 lg:col-span-1';
+            case 2:
+                return 'col-span-12 lg:col-span-2';
+            case 3:
+                return 'col-span-12 md:col-span-6 xl:col-span-3';
+            case 4:
+                return 'col-span-12 md:col-span-6 xl:col-span-4';
+            case 6:
+                return 'col-span-12 xl:col-span-6';
+            case 8:
+                return 'col-span-12 lg:col-span-8';
+            case 9:
+                return 'col-span-12 lg:col-span-9';
+            case 10:
+                return 'col-span-12 lg:col-span-10';
+            default:
+                return 'col-span-12';
+        }
     }
 
     function fieldWidthClass(width?: FieldWidth | string) {

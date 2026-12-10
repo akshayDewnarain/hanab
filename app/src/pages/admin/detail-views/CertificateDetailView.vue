@@ -1,5 +1,11 @@
 <template>
-    <BaseDetail :model="Certificate" icon="badge" :title="t('CERTIFICATE_DETAIL_OVERVIEW')" />
+    <BaseDetail
+        :description="t('CERTIFICATE_EDIT_DESCRIPTION')"
+        :model="Certificate"
+        icon="material-symbols:workspace-premium-outline-rounded"
+        background-effect="soft-wave"
+        :title="t('CERTIFICATE_EDIT_TITLE')"
+    />
 </template>
 
 <script setup lang="ts">

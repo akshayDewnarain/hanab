@@ -1,9 +1,9 @@
 {
     "slug": "gegevens-importeren",
     "title": "Gegevens importeren",
-    "summary": "Lees een bestand in via Acties.",
+    "summary": "Lees een bestand in via Acties en controleer de rijen voordat ze worden opgeslagen.",
     "category": "importeren-en-exporteren",
-    "keywords": "importeren upload kolommen controleren",
+    "keywords": "importeren upload kolommen controleren afronden sjabloon",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "employees.import",
@@ -17,6 +17,15 @@
         "type": "doc",
         "content": [
             {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Collega's worden gekoppeld op personeelsnummer. Een volgend bestand werkt de Hanab-velden in dat bestand bij. Foto, vaardigheden, certificaten en meldingsvoorkeuren blijven zoals ze zijn. Iemand die inactief staat blijft bewaard en valt uit de zoekresultaten."
+                    }
+                ]
+            },
+            {
                 "type": "heading",
                 "content": [
                     {
@@ -29,117 +38,94 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Open Collega's."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Open Collega's. Kies Acties en daarna Gegevens importeren. Het venster heet Collega's importeren."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-acties.png",
+                            "alt": "Actiemenu met Gegevens importeren",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Acties staat naast Aanmaken."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Kies Acties en daarna Gegevens importeren."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Uploaden. Sleep een bestand in het vlak of blader. Toegestaan zijn CSV, TXT en Excel (.xlsx), met maximaal 2000 rijen. Bij Excel wordt het eerste werkblad gelezen. Sjabloon downloaden geeft een bestand met één voorbeeldrij. De rol en de locatie in het bestand moeten al bestaan. Kies daarna Volgende."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Uploaden: kies het bestand."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-importeren.png",
+                            "alt": "Importvenster op de stap Uploaden",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "De stappen zijn Uploaden, Velden koppelen, Controleren en Afronden."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Kolommen koppelen: accepteer een voorstel, kies een ander veld, of laat een kolom weg. Een verplicht veld heeft één kolom nodig. Elk veld kan één keer worden gebruikt."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Controleren: bekijk nieuwe, gewijzigde en ongeldige rijen."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Bevestigen: importeer de rijen die akkoord zijn."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Controleer daarna de collega's in de lijst."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Velden koppelen. Elke kolom heeft een voorbeeld, een keuze bij Koppelen aan veld en een status: Gekoppeld, Gekozen, Genegeerd of Dubbel. Een voorstel mag je houden, vervangen of negeren. Een verplicht veld heeft precies één kolom. Hetzelfde veld twee keer gebruiken geeft de status Dubbel. Een kolom die je niet nodig hebt laat je op Genegeerd. Pas als elk verplicht veld is gekoppeld, staat erboven Elk verplicht veld is gekoppeld."
                             }
                         ]
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-importeren.png",
-                    "alt": "Dialoog om collega's te importeren",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "Kies een bestand. De stappen Uploaden, Velden koppelen, Controleren en Afronden staan bovenaan."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Controleren. Kies Wijzigingen controleren. Je ziet aantallen voor nieuwe records, wijzigingen, ongewijzigde rijen en fouten. Open een rij om het huidige veld en de aangeleverde waarde te vergelijken. Importstrategie is Alleen nieuwe records, Nieuwe records en bestaande bijwerken, of Alleen bestaande bijwerken. Bij Rijen met fouten kies je Strikte validatie, dan wordt het hele bestand afgewezen bij een blokkerende fout, of Geldige rijen importeren. Deze controle slaat nog niets op."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Afronden. De knop noemt het aantal, bijvoorbeeld records importeren of wijzigingen toepassen. Pas die keuze schrijft de gecontroleerde rijen weg. Daarna controleer je de collega's in de lijst. Annuleren vóór die knop vraagt of je de import wilt weggooien. Het bestand en de kolomkoppeling gaan dan verloren."
+                            }
+                        ]
+                    }
+                ]
             },
             {
                 "type": "heading",
@@ -161,7 +147,7 @@
                         "content": [
                             {
                                 "type": "text",
-                                "text": "Een voorbeeld is geen import. Pas na bevestigen worden records opgeslagen."
+                                "text": "Het controleren van rijen is geen import. Er wordt niets opgeslagen tot je de knop met het aantal records kiest."
                             }
                         ]
                     }
@@ -174,11 +160,18 @@
     },
     "images": [
         {
-            "file": "help-importeren.png",
-            "alt_text": "Dialoog om collega's te importeren",
-            "caption": "Kies een bestand. De stappen Uploaden, Velden koppelen, Controleren en Afronden staan bovenaan.",
+            "file": "help-acties.png",
+            "alt_text": "Actiemenu met Gegevens importeren",
+            "caption": "Acties staat naast Aanmaken.",
             "mime": "image/png",
-            "sha256": "2563ca383fd7688d1e2bdf650970f1d8796c91f1f813975f002dd4d1df7fb41a"
+            "sha256": "556e26467417ea3029bdf1b25e9de4ed6331d5ee0231812de44fde82876002fe"
+        },
+        {
+            "file": "help-importeren.png",
+            "alt_text": "Importvenster op de stap Uploaden",
+            "caption": "De stappen zijn Uploaden, Velden koppelen, Controleren en Afronden.",
+            "mime": "image/png",
+            "sha256": "d38a8311a89de4a523a04ba9302541f4c9349aec8e95a2b4b732caeeab8b5fe5"
         }
     ]
 }

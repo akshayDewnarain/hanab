@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col gap-1">
-        <label :for="props.options.name" class="text-sm font-medium">
+        <label :for="props.options.name" class="text-sm font-medium text-list-text">
             {{ t(props.options.label) }}
             <span v-if="props.options.required" class="text-red-500 font-bold">*</span>
         </label>
@@ -16,7 +16,7 @@
             :step="props.options.step === undefined ? 'any' : props.options.step"
             :placeholder="t(props.options.placeholder ?? 'GENERAL_PLACEHOLDER')"
             :readonly="props.options.readonly"
-            class="input-base rounded px-3 py-2 text-sm appearance-none"
+            class="input-base h-10 appearance-none"
             type="number"
             @blur="$emit('blur')"
         />

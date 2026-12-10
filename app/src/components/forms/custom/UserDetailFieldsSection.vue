@@ -1,64 +1,56 @@
 <template>
-    <div class="rounded border border-gray-200 bg-white p-4 shadow-sm">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-            <div class="flex min-w-0 flex-1 items-start gap-3">
-                <Icon
-                    class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]"
-                    :icon="headerIcon || 'material-symbols:person-rounded'"
+    <div>
+        <div class="flex items-start gap-3">
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-light text-primary" aria-hidden="true">
+                <Icon class="size-[18px]" :icon="headerIcon || 'material-symbols:edit-square-outline-rounded'" />
+            </span>
+            <div class="min-w-0 flex-1">
+                <h2 class="text-[15px] font-semibold text-list-text">{{ t(options.label) }}</h2>
+                <p v-if="descriptionKey" class="mt-0.5 text-sm leading-5 text-list-text-muted">
+                    {{ t(descriptionKey) }}
+                </p>
+            </div>
+        </div>
+
+        <div v-if="headerTrailingFields.length" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+            <div v-for="field in headerTrailingFields" :key="field.options.name" class="min-w-0">
+                <component
+                    :is="field.getComponent()"
+                    :activity-id="activityId"
+                    :error="resolveFieldError(field.options.name)"
+                    :form-data="formData"
+                    :get-field-value="getFieldValue"
+                    :model-value="coerceModel(field.options.name, formData?.[field.options.name])"
+                    :options="mergedFieldOptions(field)"
+                    :set-field-value="setFieldValue"
+                    @blur="() => resolveMarkTouched(field.options.name)"
+                    @update:modelValue="onFieldUpdate(field.options.name, $event)"
                 />
-                <div class="min-w-0 flex-1">
-                    <span class="text-sm font-semibold text-gray-800">{{ t(options.label) }}</span>
-                    <p v-if="descriptionKey" class="mt-1 text-xs leading-relaxed text-gray-500">
-                        {{ t(descriptionKey) }}
-                    </p>
-                </div>
             </div>
+        </div>
 
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             <div
-                v-if="headerTrailingFields.length"
-                class="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-end"
+                v-for="field in gridFields"
+                :key="field.options.name"
+                :class="fieldCellClass(field)"
             >
-                <div v-for="field in headerTrailingFields" :key="field.options.name" class="min-w-0">
-                    <component
-                        :is="field.getComponent()"
-                        :activity-id="activityId"
-                        :error="resolveFieldError(field.options.name)"
-                        :form-data="formData"
-                        :get-field-value="getFieldValue"
-                        :model-value="coerceModel(field.options.name, formData?.[field.options.name])"
-                        :options="mergedFieldOptions(field)"
-                        :set-field-value="setFieldValue"
-                        @blur="() => resolveMarkTouched(field.options.name)"
-                        @update:modelValue="onFieldUpdate(field.options.name, $event)"
-                    />
-                </div>
+                <component
+                    :is="field.getComponent()"
+                    :activity-id="activityId"
+                    :error="resolveFieldError(field.options.name)"
+                    :form-data="formData"
+                    :get-field-value="getFieldValue"
+                    :model-value="coerceModel(field.options.name, formData?.[field.options.name])"
+                    :options="mergedFieldOptions(field)"
+                    :set-field-value="setFieldValue"
+                    @blur="() => resolveMarkTouched(field.options.name)"
+                    @update:modelValue="onFieldUpdate(field.options.name, $event)"
+                />
             </div>
         </div>
 
-        <div class="mt-3 rounded border border-gray-200 bg-gray-50 p-3">
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div
-                    v-for="field in gridFields"
-                    :key="field.options.name"
-                    :class="gridFieldWrapperClasses(field.options.name)"
-                >
-                    <component
-                        :is="field.getComponent()"
-                        :activity-id="activityId"
-                        :error="resolveFieldError(field.options.name)"
-                        :form-data="formData"
-                        :get-field-value="getFieldValue"
-                        :model-value="coerceModel(field.options.name, formData?.[field.options.name])"
-                        :options="mergedFieldOptions(field)"
-                        :set-field-value="setFieldValue"
-                        @blur="() => resolveMarkTouched(field.options.name)"
-                        @update:modelValue="onFieldUpdate(field.options.name, $event)"
-                    />
-                </div>
-            </div>
-        </div>
-
-        <p v-if="error" class="mt-2 text-xs text-red-500">{{ error }}</p>
+        <p v-if="error" class="mt-2 text-xs text-error">{{ error }}</p>
     </div>
 </template>
 
@@ -86,7 +78,7 @@
         setFieldValue?: (name: string, value: unknown) => void;
         getFieldValue?: (name: string) => unknown;
         activityId?: number;
-        /** When true, each control sits on a white surface so it reads clearly on gray-50 panels. */
+        /** Kept so existing schematics stay valid. Fields no longer sit in a nested box. */
         elevateInputSurfaces?: boolean;
         /** Field names rendered in the section header row (e.g. active toggle beside the title). */
         headerTrailingFieldNames?: string[];
@@ -119,20 +111,23 @@
         fieldsResolved.value.filter((f) => !headerTrailingNameSet.value.has(f.options.name)),
     );
 
-    function fieldCellClass(name: string): string {
-        if (name === 'address' || name === 'description' || name === 'is_active' || name === 'employee_number' || name === 'last_name' || name === 'introduction') {
-            return 'md:col-span-2';
-        }
-        return '';
+    function isWide(field: BaseInputField): boolean {
+        const name = field.options.name;
+        return (
+            name === 'address'
+            || name === 'description'
+            || name === 'is_active'
+            || name === 'employee_number'
+            || name === 'last_name'
+            || name === 'introduction'
+            || 'toggleTone' in field.options
+        );
     }
 
-    /** White elevated shell only for fields in the gray panel — not for header controls (e.g. Active). */
-    function gridFieldWrapperClasses(name: string): string {
-        const parts = [fieldCellClass(name)];
-        if (props.elevateInputSurfaces) {
-            parts.push('rounded-md border border-gray-200/80 bg-white px-3 py-2 shadow-sm');
-        }
-        return parts.filter(Boolean).join(' ');
+    function fieldCellClass(field: BaseInputField): string {
+        const wide = isWide(field);
+        const toggle = 'toggleTone' in field.options || field.options.name === 'is_active' || field.options.name === 'active';
+        return [wide ? 'md:col-span-2' : '', toggle ? 'border-t border-list-border pt-4' : ''].filter(Boolean).join(' ');
     }
 
     function mergedFieldOptions(field: BaseInputField): BaseInputFieldOptions {
@@ -144,23 +139,13 @@
 
     function coerceModel(name: string, raw: unknown): unknown {
         if (name === 'active' || name === 'is_active') {
-            if (raw === true || raw === 1 || raw === '1') {
-                return true;
-            }
-            if (raw === false || raw === 0 || raw === '0') {
-                return false;
-            }
-            if (raw === undefined || raw === null) {
-                return false;
-            }
+            if (raw === true || raw === 1 || raw === '1') return true;
+            if (raw === false || raw === 0 || raw === '0') return false;
+            if (raw === undefined || raw === null) return false;
             return Boolean(raw);
         }
-        if (raw !== undefined && raw !== null) {
-            return raw;
-        }
-        if (name === 'role_id') {
-            return null;
-        }
+        if (raw !== undefined && raw !== null) return raw;
+        if (name === 'role_id') return null;
         return '';
     }
 

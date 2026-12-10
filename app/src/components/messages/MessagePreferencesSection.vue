@@ -7,7 +7,7 @@
             <ToggleSwitch v-model="milestones" :label="t('MESSAGE_CATEGORY_MILESTONES')" />
         </UiPreferenceRow>
         <UiPreferenceRow icon="material-symbols:campaign-outline-rounded" :title="t('MESSAGE_CATEGORY_COMPANY')" :description="t('MESSAGE_PREFERENCES_COMPANY_LOCKED')">
-            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <span class="inline-flex items-center gap-1 rounded-full bg-success-light px-2.5 py-1 text-xs font-semibold text-success">
                 <Icon class="size-3.5" icon="material-symbols:lock-outline" aria-hidden="true" />
                 <Icon class="size-3.5" icon="material-symbols:check-circle-rounded" aria-hidden="true" />
                 {{ t('ACCOUNT_ALWAYS_ON') }}

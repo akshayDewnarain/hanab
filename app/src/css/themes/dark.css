@@ -90,4 +90,8 @@
     --color-list-shadow-tint: #020617;
     --color-list-filter-value-background: #1c2740;
     --color-list-pagination-background: #101828;
+
+    --color-header-wave: #243754;
+    --color-header-wave-deep: #2d4568;
+    --color-header-fade: #1a2740;
 }

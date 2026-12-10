@@ -13,11 +13,13 @@ class PeopleOverviewController extends BaseController
 {
     public function show(Request $request): JsonResponse
     {
-        $data = SummarizePeopleOverviewAction::make()->execute();
+        $period = $request->string('period')->toString();
+        $data = SummarizePeopleOverviewAction::make()->execute($period);
         $user = $request->user();
         $quality = Maintainer::allows($user instanceof User ? $user : null, 'update employees');
         if (! $quality) {
             unset(
+                $data['expiring_certificates'],
                 $data['without_skills'],
                 $data['without_certificates'],
                 $data['without_location'],

@@ -91,6 +91,11 @@
     --color-list-filter-value-background: #f1f5f9;
     --color-list-pagination-background: #f8fafc;
 
+    /* Detail header soft-wave */
+    --color-header-wave: #dceaf9;
+    --color-header-wave-deep: #c6ddf5;
+    --color-header-fade: #f6f9fe;
+
     --font-family: 'Titillium Web', sans-serif;
     --line-height: 1.5;
     --font-weight: 400;

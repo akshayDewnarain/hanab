@@ -1,9 +1,19 @@
 <template>
     <PageLayout class="!gap-3 !pb-0" :label="t('PAGE_TITLE_INSIGHTS')">
-        <header class="flex shrink-0 items-start justify-between gap-3">
-            <div class="min-w-0">
-                <h1 class="m-0 text-lg font-semibold text-list-text">{{ t('PAGE_TITLE_INSIGHTS') }}</h1>
-                <p class="m-0 mt-1 text-sm text-list-text-muted">{{ t('INSIGHTS_INTRO') }}</p>
+        <header class="relative isolate mt-4 shrink-0 overflow-hidden rounded-2xl border border-list-border bg-[linear-gradient(110deg,var(--color-list-surface)_38%,var(--color-header-fade,#f6f9fe)_100%)] px-4 py-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.55)] sm:px-5">
+            <svg class="pointer-events-none absolute inset-0 z-0 h-full w-full max-md:translate-x-[16%] max-md:opacity-75" viewBox="0 0 800 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path d="M345 150 C470 92 565 17 800 -14 L800 150 Z" class="fill-[var(--color-header-wave,#dceaf9)] opacity-50" />
+                <path d="M575 150 C642 85 725 49 800 38 L800 150 Z" class="fill-[var(--color-header-wave-deep,#c6ddf5)] opacity-[0.38]" />
+            </svg>
+            <div class="relative z-[1] flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-light text-primary" aria-hidden="true">
+                    <Icon class="size-5" icon="material-symbols:query-stats-rounded" />
+                </span>
+                <div class="min-w-0">
+                    <h1 class="m-0 text-xl font-semibold text-list-text">{{ t('PAGE_TITLE_INSIGHTS') }}</h1>
+                    <p class="m-0 mt-0.5 text-sm text-list-text-muted">{{ t('INSIGHTS_INTRO') }}</p>
+                </div>
             </div>
             <button
                 v-if="dashboard || prompts.length"
@@ -13,6 +23,7 @@
             >
                 {{ t('INSIGHTS_NEW') }}
             </button>
+            </div>
         </header>
 
         <div class="relative min-h-0 flex-1">

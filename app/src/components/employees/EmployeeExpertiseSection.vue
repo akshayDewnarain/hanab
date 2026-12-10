@@ -1,9 +1,20 @@
 <template>
     <section class="rounded-xl border border-list-border bg-list-surface px-5 py-4 shadow-sm">
-        <h2 class="m-0 flex items-center gap-2 text-base font-semibold text-list-text">
-            <Icon class="size-5 text-list-text-muted" icon="material-symbols:verified-outline-rounded" />
-            {{ t('EMPLOYEE_PROFILE_EXPERTISE') }}
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="m-0 flex items-center gap-2 text-base font-semibold text-list-text">
+                <Icon class="size-5 text-primary" icon="material-symbols:verified-outline-rounded" />
+                {{ t('EMPLOYEE_PROFILE_EXPERTISE') }}
+            </h2>
+            <button
+                v-if="skills.length"
+                type="button"
+                class="cursor-pointer text-sm font-medium text-emphasis hover:underline"
+                @click="openColleagues(skills[0].id)"
+            >
+                {{ t('EMPLOYEE_PROFILE_SIMILAR') }}
+                <Icon class="inline size-4" icon="material-symbols:arrow-forward-rounded" />
+            </button>
+        </div>
         <p v-if="skills.length" class="m-0 mt-1 max-w-prose text-sm leading-relaxed text-list-text-muted">
             {{ t('EMPLOYEE_EXPERTISE_HINT') }}
         </p>

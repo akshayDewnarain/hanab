@@ -12,6 +12,7 @@ import type { FormBuilder } from '@/modules/types/support/form-builder/FormBuild
 import UserDetailFieldsSection from '@/components/forms/custom/UserDetailFieldsSection.vue';
 import OrganizationLevelDetailHelpPanel from '@/components/forms/custom/OrganizationLevelDetailHelpPanel.vue';
 import OrganizationLevelDetailPreview from '@/components/forms/custom/OrganizationLevelDetailPreview.vue';
+import OrganizationLevelUsage, { type OrganizationLevelUsageData } from '@/components/forms/custom/OrganizationLevelUsage.vue';
 
 const LEVEL_IDENTITY_FIELD_NAMES = ['name', 'is_active'] as const;
 const LEVEL_APPEARANCE_FIELD_NAMES = ['sort_order', 'color'] as const;
@@ -55,6 +56,7 @@ export type OrganizationLevelRecord = {
     sort_order: number;
     color: string;
     is_active: boolean;
+    usage?: OrganizationLevelUsageData;
 };
 
 export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
@@ -95,11 +97,18 @@ export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
                 filterable: true,
                 visible: true,
                 quickFilter: false,
-                component: { type: TableColumnComponentEnum.BOOLEAN },
+                component: { type: TableColumnComponentEnum.BOOLEAN, options: { tone: 'status' } },
                 width: 'fit',
             }),
             ...super.columns(),
         ];
+    }
+
+    override createDrawer(): { icon?: string; subtitle?: string } {
+        return {
+            icon: 'material-symbols:layers-outline-rounded',
+            subtitle: 'ORGANIZATION_LEVEL_MODAL_CREATE_INTRO',
+        };
     }
 
     override inputFields(): BaseInputField[] {
@@ -110,6 +119,11 @@ export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
                 required: true,
                 placeholder: 'ORGANIZATION_LEVEL_PLACEHOLDER',
                 validators: { required: true, maxLength: 255 },
+                section: {
+                    id: 'basics',
+                    title: 'FORM_SECTION_BASICS',
+                    icon: 'material-symbols:layers-outline-rounded',
+                },
             }),
             new NumberField({
                 name: 'sort_order',
@@ -124,6 +138,11 @@ export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
             new ColorField({
                 name: 'color',
                 label: 'ORGANIZATION_LEVEL_COLOR',
+                section: {
+                    id: 'appearance',
+                    title: 'FORM_SECTION_APPEARANCE',
+                    icon: 'material-symbols:palette-outline',
+                },
                 required: true,
                 placeholder: 'ORGANIZATION_LEVEL_COLOR_PLACEHOLDER',
                 validators: { required: true, maxLength: 7 },
@@ -133,6 +152,11 @@ export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
                 name: 'is_active',
                 label: 'GENERAL_ACTIVE',
                 hintKey: 'LEVEL_ACTIVE_HINT',
+                section: {
+                    id: 'settings',
+                    title: 'FORM_SECTION_SETTINGS',
+                    icon: 'material-symbols:tune-rounded',
+                },
                 required: true,
                 defaultValue: true,
                 width: FieldWidth.HALF,
@@ -147,8 +171,37 @@ export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
             name: 'DETAIL',
             panels: [
                 {
+                    name: 'LEVEL_DETAIL_PANEL_USAGE',
+                    col: 12,
+                    tabs: [
+                        {
+                            label: 'LEVEL_USAGE_TITLE',
+                            rows: [
+                                {
+                                    type: 'fields',
+                                    col: 12,
+                                    fields: [
+                                        new CustomField({
+                                            name: 'level_detail_usage',
+                                            label: 'LEVEL_USAGE_TITLE',
+                                            required: false,
+                                            validators: { required: false },
+                                            component: OrganizationLevelUsage,
+                                            excludeFromForm: true,
+                                            resolveExtraProps: (instance) => ({
+                                                usage: (instance as OrganizationLevelRecord).usage ?? null,
+                                            }),
+                                        }),
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
                     name: 'LEVEL_DETAIL_PANEL_HELP',
                     col: 12,
+                    surface: 'plain',
                     tabs: [
                         {
                             label: 'ORGANIZATION_LEVEL',
@@ -174,6 +227,7 @@ export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
                 {
                     name: 'LEVEL_DETAIL_PANEL_IDENTITY',
                     col: 6,
+                    fillRowHeight: true,
                     tabs: [
                         {
                             label: 'LEVEL_DETAIL_TAB_IDENTITY',
@@ -198,6 +252,7 @@ export default class OrganizationLevel extends Model<OrganizationLevelRecord> {
                 {
                     name: 'LEVEL_DETAIL_PANEL_APPEARANCE',
                     col: 6,
+                    fillRowHeight: true,
                     tabs: [
                         {
                             label: 'LEVEL_DETAIL_TAB_APPEARANCE',

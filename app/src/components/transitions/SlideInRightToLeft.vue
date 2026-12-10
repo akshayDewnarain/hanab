@@ -66,4 +66,11 @@
     .slide-in-leave-active {
         transition: v-bind(_leaveActive);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .slide-in-enter-active,
+        .slide-in-leave-active {
+            transition: none;
+        }
+    }
 </style>

@@ -9,41 +9,46 @@
         <div ref="triggerRef" class="relative block w-full min-w-0 text-left group">
             <div>
                 <div
-                    id="options-menu"
+                    :id="options.name"
                     :class="[
-                        'inline-flex items-center gap-x-2 text-sm text-gray-700 border border-gray-200 w-full rounded px-4 py-2 shadow',
+                        'inline-flex h-10 w-full items-center gap-x-2 rounded-lg border px-3 text-sm text-list-text',
                         options.disabled
-                            ? 'cursor-not-allowed bg-gray-50 opacity-95'
-                            : 'cursor-pointer bg-white transition-all duration-200 ease-in-out hover:ring-2 hover:ring-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)] group-hover:ring-2 group-hover:ring-[var(--color-primary)]',
-                        !options.disabled && isOpen ? 'ring-2 ring-[var(--color-primary)] ring-offset-0' : 'ring-0',
+                            ? 'cursor-not-allowed bg-list-canvas opacity-70'
+                            : 'cursor-pointer bg-list-surface transition-colors duration-200 hover:border-primary',
+                        error ? 'border-error' : 'border-list-border',
+                        !options.disabled && isOpen ? 'border-primary ring-2 ring-primary/20' : '',
                     ]"
-                    aria-expanded="true"
-                    aria-haspopup="true"
-                    type="button"
+                    role="button"
+                    tabindex="0"
+                    :aria-expanded="isOpen ? 'true' : 'false'"
+                    aria-haspopup="listbox"
                     @click="toggleDropdown"
+                    @keydown.enter.prevent="toggleDropdown"
+                    @keydown.space.prevent="toggleDropdown"
                 >
                     <span
                         :class="{
                             'text-[var(--color-placeholder)]': isPlaceholder,
-                            'text-black': !isPlaceholder,
+                            'text-list-text': !isPlaceholder,
                         }"
-                        class="w-full text-left"
+                        class="w-full pr-16 text-left"
                     >
                         {{ selectedLabel }}
                     </span>
                     <div class="flex absolute right-0 h-full items-center gap-x-1 pr-2">
                         <Icon
-                            :class="{ 'rotate-270': isOpen }"
-                            class="w-5 h-5 rotate-90 text-gray-500 transition-transform duration-200 ease-in-out pointer-events-none"
-                            icon="material-symbols:chevron-right-rounded"
+                            :class="{ 'rotate-180': isOpen }"
+                            class="pointer-events-none size-5 text-list-text-muted transition-transform duration-200 ease-in-out"
+                            icon="material-symbols:expand-more-rounded"
                         />
                         <button
-                            v-if="!options.hideClearButton && !options.disabled"
-                            class="h-7 w-7 shrink-0 flex items-center justify-center bg-[var(--color-background)] border border-gray-200 rounded transition-colors duration-200 ease-in hover:bg-[var(--color-highlight-dark)]"
+                            v-if="!options.hideClearButton && !options.disabled && !isPlaceholder"
+                            class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-list-text-muted transition-colors duration-200 hover:bg-list-canvas hover:text-list-text"
                             type="button"
+                            :aria-label="t('FORM_CLEAR_SELECTION')"
                             @click.stop="clear()"
                         >
-                            <Icon class="text-white w-4 h-4" icon="material-symbols:delete-outline-rounded" />
+                            <Icon class="size-4" icon="material-symbols:close-rounded" />
                         </button>
                     </div>
                 </div>
@@ -106,7 +111,7 @@
         </div>
 
         <!-- Error message -->
-        <p v-if="error" class="text-xs text-red-500">{{ error }}</p>
+        <p v-if="error" class="text-xs text-error">{{ t(error) }}</p>
     </div>
 </template>
 

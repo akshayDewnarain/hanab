@@ -598,8 +598,11 @@ export function useListViewHelper(props: UseListViewHelperProps) {
     }
 
     const openModal = () => {
+        const drawer = modelInstance.createDrawer();
         _modalService.open({
             title: snakeCase(modelInstance.getEntitySingular()).toUpperCase() + '_MODAL_CREATE',
+            subtitle: drawer.subtitle,
+            headerIcon: drawer.icon,
             type: ModalType.SLIDE_IN_RIGHT,
             component: EntityModal,
             props: {

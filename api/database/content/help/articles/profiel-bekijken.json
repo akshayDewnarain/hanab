@@ -1,9 +1,9 @@
 {
     "slug": "profiel-bekijken",
     "title": "Een profiel bekijken",
-    "summary": "Het profiel is alleen-lezen.",
+    "summary": "Het profiel toont rol, locatie, expertise en contact. Het is alleen-lezen.",
     "category": "collegas",
-    "keywords": "profiel bekijk profiel",
+    "keywords": "profiel bekijk profiel expertise certificaat contact",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "employees.profile",
@@ -17,6 +17,15 @@
         "type": "doc",
         "content": [
             {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Een profiel is alleen-lezen. Wijzigen doe je via Bewerken, en alleen als je daar rechten voor hebt."
+                    }
+                ]
+            },
+            {
                 "type": "heading",
                 "content": [
                     {
@@ -29,75 +38,70 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Zoek de collega en kies Bekijk profiel."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Je ziet rol, locatie, contact, introductie, vaardigheden en certificaten als die zijn ingevuld."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Een gekleurde label hoort bij die vaardigheid of dat certificaat."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Heb je rechten om te wijzigen, dan staat Bewerken op het profiel."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Zoek de collega en kies Bekijk profiel. Collega's linksboven brengt je terug naar de lijst."
                             }
                         ]
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-profiel.png",
-                    "alt": "Profiel van een collega",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "Het profiel toont rol, locatie, expertise en certificaten."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "De kop toont de initialen of foto, de naam, de rol, de locatie, de status Actief en het organisatieniveau. Organogram opent het organogram. E-mail en Bellen gebruiken het zakelijke adres en het zakelijke nummer. Ontbreekt zo'n gegeven, dan staat die actie er niet. Bewerken staat er alleen als je medewerkers mag wijzigen."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-profiel.png",
+                            "alt": "Profiel van een collega met expertise en certificaten",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Links de introductie, expertise en certificaten. Rechts de bedrijfsgegevens."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Links staat Over en de voornaam, maar alleen als er een introductie is ingevuld. Daaronder Expertise & vaardigheden, met de kleuren uit de catalogus. Bekijk vergelijkbare collega's opent de lijst met hetzelfde vaardigheidsfilter. Certificaten tonen dezelfde labelkleuren. Een vervaldatum staat er alleen als die datum is vastgelegd."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Rechts staan Bedrijfsgegevens: functie, werklocatie, organisatieniveau en rapporteert aan. Positie in organisatie toont de leidinggevende en daaronder deze collega, met het label Huidig profiel. Contactgegevens zijn het zakelijke e-mailadres en het zakelijke telefoonnummer. Privécontact staat hier niet."
+                            }
+                        ]
+                    }
+                ]
             },
             {
                 "type": "heading",
@@ -119,7 +123,7 @@
                         "content": [
                             {
                                 "type": "text",
-                                "text": "Een inactieve collega is niet zichtbaar voor gewone gebruikers."
+                                "text": "Rapporteert aan komt uit de ingestelde leidinggevende. Het organisatieniveau is een label en bepaalt niet wie aan wie rapporteert."
                             }
                         ]
                     }
@@ -133,10 +137,10 @@
     "images": [
         {
             "file": "help-profiel.png",
-            "alt_text": "Profiel van een collega",
-            "caption": "Het profiel toont rol, locatie, expertise en certificaten.",
+            "alt_text": "Profiel van een collega met expertise en certificaten",
+            "caption": "Links de introductie, expertise en certificaten. Rechts de bedrijfsgegevens.",
             "mime": "image/png",
-            "sha256": "95661d900eac4742f7dee2feb1b56464eb273343d5a943f8ead69f43df15b6b6"
+            "sha256": "5b1b343de09980a7f61c27a0fa43c821ea8a58a4ed782168927a272e2092bb18"
         }
     ]
 }

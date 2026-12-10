@@ -1,5 +1,5 @@
 <template>
-    <PageLayout :label="t('KNOWLEDGE_SEARCH_RESULTS')" class="overflow-y-auto">
+    <PageLayout :label="t('KNOWLEDGE_SEARCH_RESULTS')" class="overflow-y-auto pt-4">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
             <router-link class="text-sm font-medium text-primary" :to="{ name: 'admin-knowledge' }">{{ t('KNOWLEDGE_BACK') }}</router-link>
             <form class="flex gap-2" @submit.prevent="run">

@@ -52,17 +52,28 @@ class HelpCatalogController
 
         return response()->json([
             'data' => [
-                'categories' => $categories->map(
-                    fn (HelpCategory $category) => HelpResponse::category(
+                'categories' => $categories->map(function (HelpCategory $category) use ($counts, $previews) {
+                    $guides = $previews->get($category->id) ?? collect();
+
+                    return HelpResponse::category(
                         $category,
                         $counts[$category->id] ?? 0,
-                        ($previews->get($category->id) ?? collect())
+                        $guides
                             ->take(3)
                             ->map(fn (HelpArticle $article) => HelpResponse::card($article))
                             ->values()
                             ->all(),
-                    ),
-                )->values(),
+                        $guides
+                            ->map(fn (HelpArticle $article) => [
+                                'id' => $article->id,
+                                'title' => $article->title,
+                                'slug' => $article->slug,
+                                'sort_order' => $article->sort_order,
+                            ])
+                            ->values()
+                            ->all(),
+                    );
+                })->values(),
                 'getting_started' => HelpAccess::catalog(HelpArticle::query(), $user)
                     ->with(['category', 'author'])
                     ->where('is_getting_started', true)

@@ -1,5 +1,5 @@
 <template>
-    <PageLayout :label="t('KNOWLEDGE_TITLE')" class="overflow-y-auto">
+    <PageLayout :label="t('KNOWLEDGE_TITLE')" class="overflow-y-auto pt-4">
         <div class="mx-auto flex w-full max-w-[84rem] flex-col gap-6">
             <header class="flex flex-wrap items-end justify-between gap-4">
                 <div>

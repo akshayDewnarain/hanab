@@ -1,5 +1,5 @@
 <template>
-    <PageLayout :label="t('KNOWLEDGE_MANAGE')" class="overflow-y-auto">
+    <PageLayout :label="t('KNOWLEDGE_MANAGE')" class="overflow-y-auto pt-4">
         <div class="mx-auto flex w-full max-w-[84rem] flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="m-0 text-2xl font-semibold">{{ t('KNOWLEDGE_MANAGE') }}</h1>

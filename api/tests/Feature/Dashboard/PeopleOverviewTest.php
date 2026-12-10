@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Dashboard;
 
+use Carbon\Carbon;
 use Domain\Employees\Models\Certificate;
 use Domain\Employees\Models\Employee;
 use Domain\Employees\Models\EmployeeLocation;
@@ -25,6 +26,7 @@ class PeopleOverviewTest extends TestCase
         $role = EmployeeRole::factory()->create();
         $utrecht = EmployeeLocation::factory()->create([
             'name' => 'Utrecht',
+            'cluster_name' => 'Midden',
             'latitude' => 52.0907,
             'longitude' => 5.1214,
             'is_active' => true,
@@ -91,6 +93,7 @@ class PeopleOverviewTest extends TestCase
             ->assertJsonPath('data.locations_without_coordinates', 1)
             ->assertJsonPath('data.quality', true)
             ->assertJsonPath('data.work_locations.0.name', 'Utrecht')
+            ->assertJsonPath('data.work_locations.0.cluster_name', 'Midden')
             ->assertJsonPath('data.work_locations.0.employee_count', 2)
             ->json('data');
 
@@ -114,6 +117,43 @@ class PeopleOverviewTest extends TestCase
             ->assertJsonCount(2, 'data');
     }
 
+    public function test_the_period_compares_starters_locations_and_expiring_certificates_with_the_previous_window(): void
+    {
+        Carbon::setTestNow('2026-06-15 12:00:00');
+        $this->actingAsSuperAdmin();
+        $role = EmployeeRole::factory()->create();
+        $recent = EmployeeLocation::factory()->create(['name' => 'Recent office', 'is_active' => true]);
+        $older = EmployeeLocation::factory()->create(['name' => 'Older office', 'is_active' => true, 'created_at' => '2026-05-01 10:00:00']);
+        $certificate = Certificate::factory()->create();
+
+        $joined = Employee::factory()->create([
+            'employee_role_id' => $role->id,
+            'employee_location_id' => $recent->id,
+            'start_date' => '2026-06-10',
+            'is_active' => true,
+        ]);
+        $joined->certificates()->attach($certificate->id, ['expires_at' => '2026-06-25']);
+
+        Employee::factory()->create([
+            'employee_role_id' => $role->id,
+            'employee_location_id' => $older->id,
+            'start_date' => '2026-05-01',
+            'is_active' => true,
+        ])->certificates()->attach($certificate->id, ['expires_at' => '2026-06-01', 'certificate_number' => 'OLD']);
+
+        $this->getJson('/api/v1/dashboard/people-overview?period=month')
+            ->assertOk()
+            ->assertJsonPath('data.period', 'month')
+            ->assertJsonPath('data.started.current', 1)
+            ->assertJsonPath('data.started.previous', 1)
+            ->assertJsonPath('data.locations_added.current', 1)
+            ->assertJsonPath('data.locations_added.previous', 1)
+            ->assertJsonPath('data.expiring_certificates.current', 1)
+            ->assertJsonPath('data.expiring_certificates.previous', 1);
+
+        Carbon::setTestNow();
+    }
+
     public function test_an_empty_organization_reports_zero_without_a_percentage_error(): void
     {
         $this->actingAsColleague();
@@ -123,6 +163,7 @@ class PeopleOverviewTest extends TestCase
             ->assertJsonPath('data.active_employees', 0)
             ->assertJsonPath('data.quality', false)
             ->assertJsonPath('data.locations', 0)
+            ->assertJsonMissingPath('data.expiring_certificates')
             ->assertJsonPath('data.work_locations', [])
             ->assertJsonMissingPath('data.without_skills');
     }

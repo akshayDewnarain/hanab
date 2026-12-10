@@ -1,9 +1,9 @@
 {
     "slug": "aanmelden",
     "title": "Aanmelden",
-    "summary": "Log in op het beheerpaneel.",
+    "summary": "Log in op Hanab met je e-mailadres en wachtwoord.",
     "category": "aan-de-slag",
-    "keywords": "inloggen wachtwoord",
+    "keywords": "inloggen wachtwoord onthoud mij",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "auth.sign-in",
@@ -17,6 +17,15 @@
         "type": "doc",
         "content": [
             {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Het aanmeldscherm heet Inloggen bij Hanab. Daarna kom je in het beheerpaneel."
+                    }
+                ]
+            },
+            {
                 "type": "heading",
                 "content": [
                     {
@@ -29,75 +38,84 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Open het beheerpaneel."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Open het aanmeldscherm. Je ziet het logo, de titel Inloggen bij Hanab en de tekst Vul je gegevens in om verder te gaan."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Vul je e-mailadres in bij E-mail."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-aanmelden.png",
+                            "alt": "Aanmeldscherm Inloggen bij Hanab",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "E-mail, wachtwoord, Onthoud mij 30 dagen en Inloggen."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Vul je wachtwoord in bij Wachtwoord."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Kies Inloggen."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Vul je e-mailadres in bij E-mail."
                             }
                         ]
                     }
                 ]
             },
             {
-                "type": "docImage",
-                "attrs": {
-                    "id": "help-aanmelden.png",
-                    "alt": "Aanmeldscherm van het beheerpaneel",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "Vul je e-mail en wachtwoord in en kies Inloggen."
-                }
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Vul je wachtwoord in bij Wachtwoord. Het oog naast het veld toont of verbergt wat je typt."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Onthoud mij 30 dagen is optioneel. Zonder dat vinkje moet je de volgende keer opnieuw inloggen."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Kies Inloggen. Kloppen de gegevens, dan opent het overzicht."
+                            }
+                        ]
+                    }
+                ]
             },
             {
                 "type": "heading",
@@ -119,7 +137,7 @@
                         "content": [
                             {
                                 "type": "text",
-                                "text": "Ben je je wachtwoord kwijt, gebruik dan Wachtwoord vergeten? Daarmee vraag je een nieuw wachtwoord aan."
+                                "text": "Ben je je wachtwoord kwijt, kies dan Wachtwoord vergeten? Daarmee vraag je een nieuw wachtwoord aan. Een uitnodiging voor een nieuw account stel je zelf af: je kiest dan een wachtwoord en zet tweestapsverificatie aan."
                             }
                         ]
                     }
@@ -133,10 +151,10 @@
     "images": [
         {
             "file": "help-aanmelden.png",
-            "alt_text": "Aanmeldscherm van het beheerpaneel",
-            "caption": "Vul je e-mail en wachtwoord in en kies Inloggen.",
+            "alt_text": "Aanmeldscherm Inloggen bij Hanab",
+            "caption": "E-mail, wachtwoord, Onthoud mij 30 dagen en Inloggen.",
             "mime": "image/png",
-            "sha256": "b09d6c04759ceed1e3ec7e7c5e44c08c671c01932dfd1b7c18b0e31596fffa8f"
+            "sha256": "5bb3b850641616916fbd0171a00acc441cc54dce0717380b9beb343838bdbe50"
         }
     ]
 }

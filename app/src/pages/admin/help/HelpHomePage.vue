@@ -1,37 +1,42 @@
 <template>
-    <PageLayout :label="t('HELP_TITLE')">
-        <div v-if="loading" class="flex flex-1 items-center justify-center" role="status">
+    <HelpShell :label="t('HELP_TITLE')">
+        <div v-if="loading" class="flex min-h-40 items-center justify-center" role="status">
             <span class="size-10 animate-spin rounded-full border-2 border-list-border border-t-primary motion-reduce:animate-none" />
             <span class="sr-only">{{ t('HELP_LOADING') }}</span>
         </div>
-        <div v-else class="relative flex min-h-0 flex-1 flex-col">
-            <div class="min-h-0 flex-1 overflow-y-auto">
-                <header class="flex flex-wrap items-start justify-between gap-4 px-1 pt-1">
-                    <div class="flex min-w-0 items-start gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-light text-emphasis">
-                            <Icon class="size-5" icon="material-symbols:menu-book-outline-rounded" />
-                        </span>
-                        <div class="min-w-0">
-                            <h1 class="m-0 text-lg font-semibold text-list-text">{{ t('HELP_TITLE') }}</h1>
-                            <p class="m-0 mt-1 max-w-2xl text-sm text-list-text-muted">{{ t('HELP_INTRO') }}</p>
-                            <p v-if="publishedCount > 0" class="m-0 mt-1 text-xs font-medium text-list-text-muted">
-                                {{ t('HELP_ARTICLE_COUNT', { count: publishedCount }) }}
-                            </p>
+        <template v-else>
+                <header class="ui-list-in relative isolate mb-3 overflow-hidden rounded-2xl border border-list-border bg-[linear-gradient(110deg,var(--color-list-surface)_38%,var(--color-header-fade,#f6f9fe)_100%)] px-4 py-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.55)] sm:px-5">
+                    <svg class="pointer-events-none absolute inset-0 z-0 h-full w-full max-md:translate-x-[16%] max-md:opacity-75" viewBox="0 0 800 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <path d="M345 150 C470 92 565 17 800 -14 L800 150 Z" class="fill-[var(--color-header-wave,#dceaf9)] opacity-50" />
+                        <path d="M575 150 C642 85 725 49 800 38 L800 150 Z" class="fill-[var(--color-header-wave-deep,#c6ddf5)] opacity-[0.38]" />
+                    </svg>
+                    <div class="relative z-[1] flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-light text-primary">
+                                <Icon class="size-5" icon="material-symbols:menu-book-outline-rounded" aria-hidden="true" />
+                            </span>
+                            <div class="min-w-0">
+                                <h1 class="m-0 text-xl font-semibold text-list-text">{{ t('HELP_TITLE') }}</h1>
+                                <p class="m-0 mt-0.5 max-w-2xl text-sm text-list-text-muted">{{ t('HELP_INTRO') }}</p>
+                                <p v-if="publishedCount > 0" class="m-0 mt-1 text-xs font-medium text-list-text-muted">
+                                    {{ t('HELP_ARTICLE_COUNT', { count: publishedCount }) }}
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                    <div v-if="canManage || canCreate" class="flex shrink-0 flex-wrap items-center gap-2">
-                        <router-link v-if="canManage" class="access-action" :to="{ name: 'admin-help-manage' }">
-                            <Icon class="size-4" icon="material-symbols:tune-rounded" />
-                            {{ t('HELP_MANAGE') }}
-                        </router-link>
-                        <router-link
-                            v-if="canCreate"
-                            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-on-brand"
-                            :to="{ name: 'admin-help-create' }"
-                        >
-                            <Icon class="size-4" icon="material-symbols:add-rounded" />
-                            {{ t('HELP_NEW') }}
-                        </router-link>
+                        <div v-if="canManage || canCreate" class="flex shrink-0 flex-wrap items-center gap-2">
+                            <router-link v-if="canManage" class="access-action" :to="{ name: 'admin-help-manage' }">
+                                <Icon class="size-4" icon="material-symbols:tune-rounded" />
+                                {{ t('HELP_MANAGE') }}
+                            </router-link>
+                            <router-link
+                                v-if="canCreate"
+                                class="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold text-on-brand hover:bg-highlight-dark"
+                                :to="{ name: 'admin-help-create' }"
+                            >
+                                <Icon class="size-4" icon="material-symbols:add-rounded" />
+                                {{ t('HELP_NEW') }}
+                            </router-link>
+                        </div>
                     </div>
                 </header>
 
@@ -143,9 +148,8 @@
                         </UiStaggerGrid>
                     </section>
                 </div>
-            </div>
-        </div>
-    </PageLayout>
+        </template>
+    </HelpShell>
 </template>
 
 <script lang="ts" setup>
@@ -153,23 +157,23 @@
     import { useI18n } from 'vue-i18n';
     import { useRouter } from 'vue-router';
     import { Icon } from '@iconify/vue';
-    import { PageLayout, UiKnowledgeCategoryCard, UiKnowledgeGuideItem, UiStaggerGrid, UiStickySurface } from '@freelance/vue-ui';
-    import http from '@/utils/http';
+    import { UiKnowledgeCategoryCard, UiKnowledgeGuideItem, UiStaggerGrid, UiStickySurface } from '@freelance/vue-ui';
     import { useAuthStore } from '@/stores/auth';
+    import HelpShell from '@/components/help/HelpShell.vue';
+    import { useHelpCatalog } from '@/composables/useHelpCatalog';
     import ChoiceDropdown from '@/components/inputs/ChoiceDropdown.vue';
     import HelpArticleCard from '@/components/help/HelpArticleCard.vue';
     import { helpBarClass, helpIsRecent, helpTileClass } from '@/modules/help/appearance';
-    import type { HelpCard, HelpCategory } from '@/modules/types/help/Help.ts';
+    import type { HelpCard } from '@/modules/types/help/Help.ts';
 
     const { t, locale } = useI18n();
     const router = useRouter();
     const auth = useAuthStore();
+    const { categories, gettingStarted, recent: catalogRecent, load } = useHelpCatalog();
     const loading = ref(true);
     const term = ref('');
     const categoryFilter = ref('');
-    const categories = ref<HelpCategory[]>([]);
-    const started = ref<HelpCard[]>([]);
-    const recent = ref<HelpCard[]>([]);
+    const started = gettingStarted;
     const canCreate = computed(() => auth.hasPermission('create help articles'));
     const canManage = computed(() => auth.hasPermission('update help articles') || auth.hasPermission('publish help articles'));
     const frostStyle = {
@@ -189,6 +193,7 @@
         ...categories.value.map((category) => ({ value: String(category.id), label: category.name })),
     ]);
     const featuredIds = computed(() => new Set(started.value.map((article) => article.id)));
+    const recent = computed(() => catalogRecent.value.filter((article) => !featuredIds.value.has(article.id)));
 
     function guideMeta(guide: HelpCard): string {
         if (helpIsRecent(guide.updated_at)) return t('HELP_RECENT_BADGE');
@@ -227,10 +232,7 @@
 
     onMounted(async () => {
         try {
-            const response = await http.get<{ data: { categories: HelpCategory[]; getting_started: HelpCard[]; recent: HelpCard[] } }>('help');
-            categories.value = response.data.data.categories ?? [];
-            started.value = response.data.data.getting_started ?? [];
-            recent.value = (response.data.data.recent ?? []).filter((article) => !featuredIds.value.has(article.id));
+            await load();
         } finally {
             loading.value = false;
         }

@@ -1,9 +1,9 @@
 {
     "slug": "collegas-filteren",
     "title": "Collega's filteren",
-    "summary": "Beperk de lijst met de filters links.",
+    "summary": "Beperk de lijst met expertise, certificaten, locatie, rol en status.",
     "category": "collegas",
-    "keywords": "filter expertise locatie rol actief",
+    "keywords": "filter expertise locatie rol actief kaarten",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "employees.directory",
@@ -17,6 +17,15 @@
         "type": "doc",
         "content": [
             {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "De filters staan links van de lijst. Ze werken samen met de zoekterm: alleen collega's die aan beide voldoen blijven staan."
+                    }
+                ]
+            },
+            {
                 "type": "heading",
                 "content": [
                     {
@@ -29,85 +38,95 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Open Collega's."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Gebruik links de filters Expertise, Certificaten, Locatie, Rol en Actief."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Een gekozen filter blijft staan tot je Filters resetten kiest."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Schakel tussen Lijst en Kaarten als je de resultaten anders wilt zien."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Open een filtergroep: Expertise, Certificaten, Locatie, Rol of Actief. Elke groep begint op Alles."
                             }
                         ]
                     }
                 ]
             },
             {
-                "type": "docImage",
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Kies een waarde. Boven de tabel verschijnt een chip, bijvoorbeeld Locatie: Amsterdam. De teller past zich aan, zoals 15 collega's gevonden. Een chip verwijder je met het kruisje. Filters wissen haalt alle filters tegelijk weg."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-collegas-filter.png",
+                            "alt": "Collega's gefilterd op locatie Amsterdam en actief",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Gekozen filters blijven als chips boven de lijst staan."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Naast Aanmaken wissel je tussen de lijst en kaarten. De sortering Naam (A → Z) en het paginanummer Per pagina veranderen alleen de weergave, niet welke collega's erbij horen."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "heading",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Goed om te weten"
+                    }
+                ],
                 "attrs": {
-                    "id": "help-collegas.png",
-                    "alt": "Filters naast de collega's",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "De filters staan links van de lijst."
+                    "level": 2
+                }
+            },
+            {
+                "type": "callout",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Actief op een rij betekent dat het medewerkerrecord actief is. Een inactieve collega valt uit deze lijst voor gewone gebruikers en blijft wel bewaard."
+                            }
+                        ]
+                    }
+                ],
+                "attrs": {
+                    "kind": "note"
                 }
             }
         ]
     },
     "images": [
         {
-            "file": "help-collegas.png",
-            "alt_text": "Filters naast de collega's",
-            "caption": "De filters staan links van de lijst.",
+            "file": "help-collegas-filter.png",
+            "alt_text": "Collega's gefilterd op locatie Amsterdam en actief",
+            "caption": "Gekozen filters blijven als chips boven de lijst staan.",
             "mime": "image/png",
-            "sha256": "926c60abc1be1d78393f4e63841e452859548a0722ba3e98e19f5ab073dca3bc"
+            "sha256": "36e60dea227105e555c6e1d7f88b148ef100f1b4821832f964ff9ebe29e1b0af"
         }
     ]
 }

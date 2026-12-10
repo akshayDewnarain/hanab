@@ -1,5 +1,5 @@
 <template>
-    <PageLayout :label="t('KNOWLEDGE_EDIT')" class="overflow-y-auto">
+    <PageLayout :label="t('KNOWLEDGE_EDIT')" class="overflow-y-auto pt-4">
         <form class="mx-auto grid w-full max-w-6xl gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]" @submit.prevent="save(false)">
             <div>
                 <div class="mb-3 flex flex-wrap items-center justify-between gap-2">

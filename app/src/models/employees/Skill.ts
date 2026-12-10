@@ -1,6 +1,8 @@
 import Model from '@/modules/models/support/Model.ts';
 import BaseInputField from '@/modules/models/support/inputs/BaseInputField.ts';
 import { InputField } from '@/modules/models/support/forms/InputField.ts';
+import { TextAreaField } from '@/modules/models/support/forms/TextAreaField.ts';
+import LabelLivePreview from '@/components/forms/custom/LabelLivePreview.vue';
 import { SelectField } from '@/modules/models/support/forms/SelectField.ts';
 import { ToggleSwitchField } from '@/modules/models/support/forms/ToggleSwitchField.ts';
 import { ColorField } from '@/modules/models/support/forms/ColorField.ts';
@@ -169,11 +171,18 @@ export default class Skill extends Model<SkillRecord> {
                 filterable: true,
                 visible: true,
                 quickFilter: false,
-                component: { type: TableColumnComponentEnum.BOOLEAN },
+                component: { type: TableColumnComponentEnum.BOOLEAN, options: { tone: 'status' } },
                 width: 'fit',
             }),
             ...super.columns(),
         ];
+    }
+
+    override createDrawer(): { icon?: string; subtitle?: string } {
+        return {
+            icon: 'material-symbols:psychology-outline-rounded',
+            subtitle: 'SKILL_MODAL_CREATE_INTRO',
+        };
     }
 
     override inputFields(): BaseInputField[] {
@@ -184,6 +193,11 @@ export default class Skill extends Model<SkillRecord> {
                 required: true,
                 placeholder: 'GENERAL_NAME_PLACEHOLDER',
                 validators: { required: true, maxLength: 255 },
+                section: {
+                    id: 'basics',
+                    title: 'FORM_SECTION_BASICS',
+                    icon: 'material-symbols:badge-outline',
+                },
             }),
             new InputField({
                 name: 'code',
@@ -198,6 +212,7 @@ export default class Skill extends Model<SkillRecord> {
                 label: 'EXPERTISE_SYNONYMS',
                 required: false,
                 placeholder: 'EXPERTISE_SYNONYMS_PLACEHOLDER',
+                width: FieldWidth.HALF,
             }),
             new SelectField({
                 name: 'category',
@@ -214,13 +229,13 @@ export default class Skill extends Model<SkillRecord> {
                     { label: 'SKILL_CATEGORY_DOMAIN', value: 'domain' },
                     { label: 'SKILL_CATEGORY_SAFETY', value: 'safety' },
                 ],
-                width: FieldWidth.HALF,
             }),
-            new InputField({
+            new TextAreaField({
                 name: 'description',
                 label: 'GENERAL_DESCRIPTION',
                 required: false,
                 placeholder: 'GENERAL_DESCRIPTION_PLACEHOLDER',
+                rows: 3,
             }),
             new ColorField({
                 name: 'label_background_color',
@@ -229,6 +244,13 @@ export default class Skill extends Model<SkillRecord> {
                 placeholder: 'SKILL_COLOR_PLACEHOLDER',
                 validators: { pattern: HEX_COLOR_PATTERN },
                 width: FieldWidth.THIRD,
+                hideSampleInDrawer: true,
+                section: {
+                    id: 'label',
+                    title: 'FORM_SECTION_LABEL',
+                    description: 'SKILL_SECTION_LABEL',
+                    icon: 'material-symbols:palette-outline',
+                },
             }),
             new ColorField({
                 name: 'label_text_color',
@@ -237,6 +259,7 @@ export default class Skill extends Model<SkillRecord> {
                 placeholder: 'SKILL_COLOR_PLACEHOLDER',
                 validators: { pattern: HEX_COLOR_PATTERN },
                 width: FieldWidth.THIRD,
+                hideSampleInDrawer: true,
             }),
             new ColorField({
                 name: 'label_border_color',
@@ -245,6 +268,17 @@ export default class Skill extends Model<SkillRecord> {
                 placeholder: 'SKILL_COLOR_PLACEHOLDER',
                 validators: { pattern: HEX_COLOR_PATTERN },
                 width: FieldWidth.THIRD,
+                hideSampleInDrawer: true,
+            }),
+            new CustomField({
+                name: 'skill_create_preview',
+                label: 'FORM_PREVIEW',
+                required: false,
+                validators: { required: false },
+                component: LabelLivePreview,
+                excludeFromForm: true,
+                bindFormData: true,
+                props: { captionKey: 'SKILL_PREVIEW_CAPTION' },
             }),
             new ToggleSwitchField({
                 name: 'is_active',
@@ -252,9 +286,13 @@ export default class Skill extends Model<SkillRecord> {
                 hintKey: 'SKILL_ACTIVE_HINT',
                 required: true,
                 defaultValue: true,
-                width: FieldWidth.HALF,
                 toggleTone: 'status',
                 validators: { required: true },
+                section: {
+                    id: 'settings',
+                    title: 'FORM_SECTION_SETTINGS',
+                    icon: 'material-symbols:tune-rounded',
+                },
             }),
         ];
     }
@@ -266,6 +304,7 @@ export default class Skill extends Model<SkillRecord> {
                 {
                     name: 'SKILL_DETAIL_PANEL_HELP',
                     col: 12,
+                    surface: 'plain',
                     tabs: [
                         {
                             label: 'GENERAL_SKILL',

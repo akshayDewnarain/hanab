@@ -4,6 +4,7 @@ namespace Tests\Feature\HelpCenter;
 
 use Domain\Auth\Models\User;
 use Domain\HelpCenter\Models\HelpArticle;
+use Domain\HelpCenter\Models\HelpCategory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -263,6 +264,40 @@ class HelpCenterTest extends TestCase
             ->assertJsonPath('data.feedback.mine', false)
             ->assertJsonPath('data.feedback.not_helpful', 1)
             ->assertJsonPath('data.feedback.helpful', 0);
+    }
+
+    public function test_neighbors_follow_category_order_and_hide_restricted_guides(): void
+    {
+        $editor = $this->editor();
+        $category = HelpCategory::query()->create([
+            'name' => 'Account '.uniqid(),
+            'slug' => 'account-'.uniqid(),
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+        $first = $this->article($editor, 'Eerste gids '.uniqid(), 'published');
+        $draft = $this->article($editor, 'Conceptgids '.uniqid(), 'draft');
+        $second = $this->article($editor, 'Tweede gids '.uniqid(), 'published');
+        $private = $this->article($editor, 'Verborgen gids '.uniqid(), 'published', 'private');
+        $first->forceFill(['category_id' => $category->id, 'sort_order' => 10])->save();
+        $draft->forceFill(['category_id' => $category->id, 'sort_order' => 15])->save();
+        $second->forceFill(['category_id' => $category->id, 'sort_order' => 20])->save();
+        $private->forceFill(['category_id' => $category->id, 'sort_order' => 30])->save();
+
+        $this->actingAsColleague();
+        $this->getJson('/api/v1/help/articles/slug/'.$first->slug)
+            ->assertOk()
+            ->assertJsonPath('data.previous', null)
+            ->assertJsonPath('data.next.slug', $second->slug)
+            ->assertJsonPath('data.related.0.slug', $second->slug);
+        $this->getJson('/api/v1/help/articles/slug/'.$second->slug)
+            ->assertOk()
+            ->assertJsonPath('data.previous.slug', $first->slug)
+            ->assertJsonPath('data.next', null);
+
+        $guides = collect($this->getJson('/api/v1/help')->json('data.categories'))
+            ->firstWhere('id', $category->id)['guides'];
+        $this->assertSame([$first->slug, $second->slug], array_column($guides, 'slug'));
     }
 
     private function editor(): User

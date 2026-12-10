@@ -2,18 +2,19 @@
     <button
         type="button"
         role="switch"
+        :id="id"
         :aria-checked="modelValue"
         :class="[
-            'relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 border shadow-sm',
+            'relative h-6 w-11 shrink-0 overflow-hidden rounded-full border shadow-sm transition-colors duration-200',
             trackClass,
-            disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'hover:cursor-pointer',
+            disabled ? 'pointer-events-none cursor-not-allowed opacity-50' : 'cursor-pointer',
         ]"
         @click="!disabled && (modelValue = !modelValue)"
     >
         <span
             :class="[
-                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200',
-                modelValue ? 'translate-x-6' : 'translate-x-1',
+                'absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none',
+                modelValue ? 'translate-x-5' : 'translate-x-0',
             ]"
         />
     </button>
@@ -26,6 +27,7 @@
 
     const props = withDefaults(
         defineProps<{
+            id?: string;
             disabled?: boolean;
             /** `status`: green track when on, red when off; `neutral`: theme defaults. */
             tone?: 'neutral' | 'status';

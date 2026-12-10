@@ -146,6 +146,13 @@ export default class Model<T> {
     }
 
     /**
+     * Optional icon and subtitle for the create drawer. Empty values keep the shared header plain.
+     */
+    createDrawer(): { icon?: string; subtitle?: string } {
+        return {};
+    }
+
+    /**
      * Get the form detail builder configuration
      */
     detailSchematic(): FormBuilder {

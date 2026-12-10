@@ -1,9 +1,9 @@
 {
     "slug": "berichten",
     "title": "Berichten schrijven en publiceren",
-    "summary": "Een bedrijfsbericht is een mededeling voor collega's.",
+    "summary": "Lees het nieuwsoverzicht en publiceer een bedrijfsbericht.",
     "category": "berichten",
-    "keywords": "bericht publiceren concept",
+    "keywords": "bericht publiceren concept voorbeeld bedrijfsnieuws",
     "status": "published",
     "visibility": "authenticated",
     "context_key": "messages.compose",
@@ -17,6 +17,15 @@
         "type": "doc",
         "content": [
             {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Berichten bundelt nieuws, collega's en mijlpalen. Een bedrijfsbericht schrijf je zelf. Mijlpalen zoals een nieuwe collega komen uit de gegevens en publiceer je niet via dit venster."
+                    }
+                ]
+            },
+            {
                 "type": "heading",
                 "content": [
                     {
@@ -29,113 +38,112 @@
                 }
             },
             {
-                "type": "stepList",
+                "type": "docStep",
                 "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Open Berichten."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Open Berichten. Zoek berichten doorzoekt de lijst. Alleen ongelezen verbergt wat je al hebt gelezen. Nieuwste eerst verandert de volgorde. De tabs zijn Alle berichten, Bedrijfsnieuws, Mensen en Mijlpalen. Lees meer opent het bericht. Leuk, vieren en applaus zijn reacties op een gepubliceerd bericht."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-berichten-overzicht.png",
+                            "alt": "Overzicht van berichten met filters",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Tabs, zoeken en de knop Nieuw bericht."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
+                    {
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Kies een nieuw bericht."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Nieuw bericht opent Nieuw bedrijfsbericht. Vul een titel in en schrijf de mededeling. De teller onder het veld loopt tot 5000 tekens."
                             }
                         ]
                     },
                     {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Vul een titel in en schrijf de mededeling."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
+                        "type": "docImage",
+                        "attrs": {
+                            "id": "help-berichten-schrijven.png",
+                            "alt": "Venster Nieuw bedrijfsbericht",
+                            "size": "lg",
+                            "align": "center",
+                            "caption": "Voorbeeld publiceert niets. Concept opslaan bewaart het bericht."
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "docStep",
+                "content": [
                     {
-                        "type": "listItem",
+                        "type": "paragraph",
                         "content": [
                             {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Voorbeeld toont de tekst en publiceert niets."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Concept opslaan bewaart het bericht zonder het te publiceren."
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "type": "listItem",
-                        "content": [
-                            {
-                                "type": "paragraph",
-                                "content": [
-                                    {
-                                        "type": "text",
-                                        "text": "Publiceren maakt de mededeling beschikbaar voor collega's die berichten mogen lezen."
-                                    }
-                                ]
+                                "type": "text",
+                                "text": "Voorbeeld toont de tekst en publiceert niets. Concept opslaan bewaart het bericht zonder het te publiceren. Je vindt concepten via Berichten beheren. Publiceren maakt de mededeling beschikbaar voor collega's die berichten mogen lezen. Een concept publiceer je later vanuit dat beheer, na een bevestiging."
                             }
                         ]
                     }
                 ]
             },
             {
-                "type": "docImage",
+                "type": "heading",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Goed om te weten"
+                    }
+                ],
                 "attrs": {
-                    "id": "help-berichten.png",
-                    "alt": "Venster om een bedrijfsbericht te schrijven",
-                    "size": "lg",
-                    "align": "center",
-                    "caption": "Voorbeeld publiceert niets. Concept opslaan bewaart het bericht."
+                    "level": 2
+                }
+            },
+            {
+                "type": "callout",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Welke soorten berichten je ziet, stel je in bij je profiel onder Berichtvoorkeuren. Bedrijfsnieuws blijft daar verplicht."
+                            }
+                        ]
+                    }
+                ],
+                "attrs": {
+                    "kind": "note"
                 }
             }
         ]
     },
     "images": [
         {
-            "file": "help-berichten.png",
-            "alt_text": "Venster om een bedrijfsbericht te schrijven",
+            "file": "help-berichten-overzicht.png",
+            "alt_text": "Overzicht van berichten met filters",
+            "caption": "Tabs, zoeken en de knop Nieuw bericht.",
+            "mime": "image/png",
+            "sha256": "a8ae3e3afa050c451115bf346114b0d6420e0579feb918c72dec6e8621d9f738"
+        },
+        {
+            "file": "help-berichten-schrijven.png",
+            "alt_text": "Venster Nieuw bedrijfsbericht",
             "caption": "Voorbeeld publiceert niets. Concept opslaan bewaart het bericht.",
             "mime": "image/png",
-            "sha256": "3437cd90ea07fc3c60592baa45ffb08fc57dd63db4c995a6c4648af6dd75aea7"
+            "sha256": "bd68105eab5d6cdb28436a10740609d23b6ae4a721360db08e2fe96228d33be0"
         }
     ]
 }

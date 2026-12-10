@@ -3,10 +3,38 @@
         <div class="relative flex min-h-0 flex-1 flex-col">
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <div class="flex min-h-full flex-col gap-3 px-1 pt-1 pb-3">
-                    <header>
-                        <h1 class="m-0 text-lg font-semibold text-list-text">{{ t('DASHBOARD_TITLE') }}</h1>
-                        <p v-if="welcome" class="m-0 mt-1 text-sm text-list-text">{{ welcome }}</p>
-                        <p class="m-0 mt-1 text-sm text-list-text-muted">{{ t('DASHBOARD_INTRO') }}</p>
+                    <header class="relative isolate overflow-hidden rounded-2xl border border-list-border bg-[linear-gradient(110deg,var(--color-list-surface)_38%,var(--color-header-fade,#f6f9fe)_100%)] px-5 py-5 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.55)]">
+                        <svg
+                            class="pointer-events-none absolute inset-0 z-0 h-full w-full max-md:translate-x-[16%] max-md:opacity-75"
+                            viewBox="0 0 800 150"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path d="M345 150 C470 92 565 17 800 -14 L800 150 Z" class="fill-[var(--color-header-wave,#dceaf9)] opacity-50" />
+                            <path d="M575 150 C642 85 725 49 800 38 L800 150 Z" class="fill-[var(--color-header-wave-deep,#c6ddf5)] opacity-[0.38]" />
+                        </svg>
+                        <div class="relative z-[1] flex flex-wrap items-start justify-between gap-4">
+                            <div class="min-w-0">
+                                <h1 class="m-0 text-2xl font-semibold tracking-tight text-list-text">{{ welcome || t('DASHBOARD_TITLE') }}</h1>
+                                <p class="m-0 mt-1 max-w-2xl text-sm leading-5 text-list-text-muted">{{ t('DASHBOARD_INTRO') }}</p>
+                            </div>
+                            <label class="relative shrink-0">
+                                <span class="sr-only" :id="periodLabelId">{{ t('DASHBOARD_PERIOD_LABEL') }}</span>
+                                <Icon class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-primary" icon="material-symbols:calendar-month-outline-rounded" aria-hidden="true" />
+                                <select
+                                    v-model="period"
+                                    class="h-10 cursor-pointer appearance-none rounded-full border border-list-border bg-list-surface pr-9 pl-9 text-sm font-medium text-list-text shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                                    :aria-labelledby="periodLabelId"
+                                    @change="load"
+                                >
+                                    <option value="week">{{ t('DASHBOARD_PERIOD_WEEK') }}</option>
+                                    <option value="month">{{ t('DASHBOARD_PERIOD_MONTH') }}</option>
+                                    <option value="year">{{ t('DASHBOARD_PERIOD_YEAR') }}</option>
+                                </select>
+                                <Icon class="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-list-text-muted" icon="material-symbols:expand-more-rounded" aria-hidden="true" />
+                            </label>
+                        </div>
                     </header>
 
                     <div
@@ -28,9 +56,9 @@
                             <Skeleton v-for="index in 4" :key="index" class="h-[6.75rem] rounded-xl" />
                         </template>
                         <template v-else-if="overview">
-                            <UiStatCard
-                                :description="t('DASHBOARD_ACTIVE_EMPLOYEES_HINT')"
+                            <DashboardKpiCard
                                 interactive
+                                :hint="t('DASHBOARD_ACTIVE_EMPLOYEES_HINT')"
                                 :label="t('DASHBOARD_ACTIVE_EMPLOYEES')"
                                 :value="overview.active_employees"
                                 @select="openColleagues({ 'filter[is_active]': '1' })"
@@ -38,43 +66,10 @@
                                 <template #icon>
                                     <Icon class="size-5" icon="material-symbols:groups-outline-rounded" />
                                 </template>
-                                <template #trailing>
-                                    <Icon class="ml-auto size-5 shrink-0 text-list-text-muted" icon="material-symbols:chevron-right-rounded" />
-                                </template>
-                            </UiStatCard>
-                            <UiStatCard
-                                v-if="showQuality"
-                                :description="t('DASHBOARD_WITHOUT_SKILLS_HINT')"
+                            </DashboardKpiCard>
+                            <DashboardKpiCard
                                 interactive
-                                :label="t('DASHBOARD_WITHOUT_SKILLS')"
-                                :value="overview.without_skills ?? 0"
-                                @select="openColleagues({ 'filter[missing_skill]': '1', 'filter[is_active]': '1' })"
-                            >
-                                <template #icon>
-                                    <Icon class="size-5" icon="material-symbols:verified-outline-rounded" />
-                                </template>
-                                <template #trailing>
-                                    <Icon class="ml-auto size-5 shrink-0 text-list-text-muted" icon="material-symbols:chevron-right-rounded" />
-                                </template>
-                            </UiStatCard>
-                            <UiStatCard
-                                v-if="showQuality"
-                                :description="t('DASHBOARD_WITHOUT_CERTIFICATES_HINT')"
-                                interactive
-                                :label="t('DASHBOARD_WITHOUT_CERTIFICATES')"
-                                :value="overview.without_certificates ?? 0"
-                                @select="openColleagues({ 'filter[missing_certificate]': '1', 'filter[is_active]': '1' })"
-                            >
-                                <template #icon>
-                                    <Icon class="size-5" icon="material-symbols:workspace-premium-outline-rounded" />
-                                </template>
-                                <template #trailing>
-                                    <Icon class="ml-auto size-5 shrink-0 text-list-text-muted" icon="material-symbols:chevron-right-rounded" />
-                                </template>
-                            </UiStatCard>
-                            <UiStatCard
-                                :description="t('DASHBOARD_LOCATIONS_HINT')"
-                                interactive
+                                :change="overview.locations_added"
                                 :label="t('DASHBOARD_LOCATIONS')"
                                 :value="overview.locations"
                                 @select="focusMap"
@@ -82,10 +77,28 @@
                                 <template #icon>
                                     <Icon class="size-5" icon="material-symbols:location-on-outline-rounded" />
                                 </template>
-                                <template #trailing>
-                                    <Icon class="ml-auto size-5 shrink-0 text-list-text-muted" icon="material-symbols:chevron-right-rounded" />
+                            </DashboardKpiCard>
+                            <DashboardKpiCard
+                                :change="overview.started"
+                                :hint="t('DASHBOARD_NEW_COLLEAGUES_HINT')"
+                                :label="t('DASHBOARD_NEW_COLLEAGUES')"
+                                :value="overview.started?.current ?? 0"
+                            >
+                                <template #icon>
+                                    <Icon class="size-5" icon="material-symbols:person-add-outline-rounded" />
                                 </template>
-                            </UiStatCard>
+                            </DashboardKpiCard>
+                            <DashboardKpiCard
+                                v-if="showQuality"
+                                :change="overview.expiring_certificates"
+                                :hint="t('DASHBOARD_EXPIRING_CERTIFICATES_HINT')"
+                                :label="t('DASHBOARD_EXPIRING_CERTIFICATES')"
+                                :value="overview.expiring_certificates?.current ?? 0"
+                            >
+                                <template #icon>
+                                    <Icon class="size-5" icon="material-symbols:workspace-premium-outline-rounded" />
+                                </template>
+                            </DashboardKpiCard>
                         </template>
                     </section>
 
@@ -155,10 +168,11 @@
 <script lang="ts" setup>
     import { computed, onMounted, ref } from 'vue';
     import { Icon } from '@iconify/vue';
-    import { PageLayout, UiStatCard } from '@freelance/vue-ui';
+    import { PageLayout } from '@freelance/vue-ui';
     import { useI18n } from 'vue-i18n';
     import { useRouter } from 'vue-router';
     import DashboardActivity from '@/components/dashboard/DashboardActivity.vue';
+    import DashboardKpiCard from '@/components/dashboard/DashboardKpiCard.vue';
     import DashboardLocationMap, { type DashboardWorkLocation } from '@/components/dashboard/DashboardLocationMap.vue';
     import DashboardProfile from '@/components/dashboard/DashboardProfile.vue';
     import DashboardQuickActions from '@/components/dashboard/DashboardQuickActions.vue';
@@ -190,11 +204,17 @@
         location_percent?: number;
         email_percent?: number;
         phone_percent?: number;
+        period?: string;
+        started?: { current: number; previous: number };
+        locations_added?: { current: number; previous: number };
+        expiring_certificates?: { current: number; previous: number };
     };
 
     const { t } = useI18n();
     const router = useRouter();
     const auth = useAuthStore();
+    const periodLabelId = 'dashboard-period-label';
+    const period = ref<'week' | 'month' | 'year'>('month');
     const loading = ref(true);
     const error = ref(false);
     const overview = ref<PeopleOverview | null>(null);
@@ -251,7 +271,7 @@
         loading.value = overview.value === null;
         error.value = false;
         try {
-            const response = await http.get<{ data: PeopleOverview }>('dashboard/people-overview');
+            const response = await http.get<{ data: PeopleOverview }>('dashboard/people-overview', { params: { period: period.value } });
             if (current !== requestId) return;
             overview.value = response.data.data;
         } catch {

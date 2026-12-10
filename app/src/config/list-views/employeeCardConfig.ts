@@ -9,7 +9,7 @@ export const employeeCardConfig: CardListConfig = {
     variant: 'profile',
     profileRoleField: 'employee_role',
     profileLocationField: 'employee_location',
-    profileBadgeLimit: 6,
+    profileBadgeLimit: 3,
     deriveFromColumns: false,
     emptyStateKey: 'EMPLOYEE_CARD_LIST_EMPTY',
     fields: [

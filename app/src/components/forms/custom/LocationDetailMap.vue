@@ -1,16 +1,19 @@
 <template>
-    <div class="rounded border border-gray-200 bg-white p-4 shadow-sm">
+    <div>
         <div class="flex items-start gap-3">
-            <Icon class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]" icon="material-symbols:map-outline" />
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-light text-primary" aria-hidden="true">
+                <Icon class="size-[18px]" icon="material-symbols:map-outline" />
+            </span>
             <div class="min-w-0 flex-1">
-                <span class="text-sm font-semibold text-gray-800">{{ t('LOCATION_DETAIL_MAP_TITLE') }}</span>
-                <p class="mt-1 text-xs leading-relaxed text-gray-500">{{ t('LOCATION_DETAIL_MAP_DESCRIPTION') }}</p>
+                <h2 class="text-[15px] font-semibold text-list-text">{{ t('LOCATION_DETAIL_MAP_TITLE') }}</h2>
+                <p class="mt-0.5 text-sm leading-5 text-list-text-muted">{{ t('LOCATION_DETAIL_MAP_DESCRIPTION') }}</p>
             </div>
         </div>
-        <div class="mt-4 overflow-hidden rounded-md border border-slate-200 bg-slate-50">
+        <div class="mt-4 overflow-hidden rounded-xl border border-list-border bg-list-canvas">
             <UiMap
                 v-if="marker"
-                style="height: 18rem"
+                style="height: 22rem"
+                :aria-label="t('LOCATION_DETAIL_MAP_TITLE')"
                 :markers="[marker]"
                 :max-zoom="18"
                 :min-zoom="4"
@@ -19,8 +22,8 @@
                 <template #error>{{ t('LOCATION_DETAIL_MAP_ERROR') }}</template>
             </UiMap>
             <div v-else class="flex h-72 flex-col items-center justify-center px-6 text-center">
-                <p class="text-sm font-medium text-slate-700">{{ t('LOCATION_DETAIL_MAP_EMPTY') }}</p>
-                <p class="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">{{ t('LOCATION_DETAIL_MAP_EMPTY_HINT') }}</p>
+                <p class="text-sm font-medium text-list-text">{{ t('LOCATION_DETAIL_MAP_EMPTY') }}</p>
+                <p class="mt-1 max-w-sm text-sm leading-5 text-list-text-muted">{{ t('LOCATION_DETAIL_MAP_EMPTY_HINT') }}</p>
             </div>
         </div>
     </div>

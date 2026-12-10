@@ -338,7 +338,7 @@ export default class Employee extends Model<EmployeeRecord> {
                 filterable: true,
                 visible: true,
                 quickFilter: false,
-                component: { type: TableColumnComponentEnum.BOOLEAN },
+                component: { type: TableColumnComponentEnum.BOOLEAN, options: { tone: 'status' } },
                 width: 'fit',
             }),
             new TableColumn({
@@ -397,11 +397,23 @@ export default class Employee extends Model<EmployeeRecord> {
         ];
     }
 
+    override createDrawer(): { icon?: string; subtitle?: string } {
+        return {
+            icon: 'material-symbols:person-outline-rounded',
+            subtitle: 'EMPLOYEE_MODAL_CREATE_INTRO',
+        };
+    }
+
     override inputFields(): BaseInputField[] {
         return [
             new UploadImageField({
                 name: 'image',
                 label: 'GENERAL_IMAGE',
+                section: {
+                    id: 'personal',
+                    title: 'EMPLOYEE_DETAIL_STACK_INFO',
+                    icon: 'material-symbols:person-outline-rounded',
+                },
                 maxFiles: 1,
                 multiple: false,
                 accept: 'image/*',
@@ -541,6 +553,11 @@ export default class Employee extends Model<EmployeeRecord> {
 
             new SelectField({
                 name: 'employee_role_id',
+                section: {
+                    id: 'employment',
+                    title: 'EMPLOYEE_DETAIL_STACK_DETAILS',
+                    icon: 'material-symbols:work-outline-rounded',
+                },
                 label: 'EMPLOYEE_ROLE',
                 required: true,
                 validators: { required: true },
@@ -641,6 +658,11 @@ export default class Employee extends Model<EmployeeRecord> {
 
             new ToggleSwitchField({
                 name: 'is_active',
+                section: {
+                    id: 'status',
+                    title: 'EMPLOYEE_DETAIL_STACK_STATUS',
+                    icon: 'material-symbols:toggle-on-outline-rounded',
+                },
                 label: 'GENERAL_ACTIVE',
                 required: true,
                 defaultValue: true,
@@ -650,6 +672,11 @@ export default class Employee extends Model<EmployeeRecord> {
 
             new CustomField({
                 name: 'skill_ids',
+                section: {
+                    id: 'expertise',
+                    title: 'EMPLOYEE_DETAIL_PANEL_SKILLS',
+                    icon: 'material-symbols:psychology-outline-rounded',
+                },
                 label: 'EMPLOYEE_SKILLS',
                 required: false,
                 validators: { required: false },

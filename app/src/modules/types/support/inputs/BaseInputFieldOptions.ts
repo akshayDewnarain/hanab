@@ -39,4 +39,17 @@ export type BaseInputFieldOptions = {
     hideInCreate?: boolean;
     hideInEdit?: boolean;
     relation?: FieldRelation;
+    /** Starts a create-drawer section. Following fields stay in it until the next section. */
+    section?: {
+        id: string;
+        title: string;
+        description?: string;
+        icon?: string;
+    };
+    /** When false, a color field hides its own sample card so the form can show one shared preview. */
+    showSample?: boolean;
+    /** Create drawer only: hide this color field's own sample card. Edit forms keep it. */
+    hideSampleInDrawer?: boolean;
+    /** Pass the live create-form values into this field. */
+    bindFormData?: boolean;
 };
