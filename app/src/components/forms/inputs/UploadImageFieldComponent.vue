@@ -3,9 +3,9 @@
         <div class="flex justify-center">
             <div
                 v-if="previewUrl"
-                class="rounded-full border border-gray-300 bg-gray-100 shadow-md relative max-h-40 min-h-40 min-w-40"
+                class="relative size-40 overflow-hidden rounded-full border border-gray-300 bg-gray-100 shadow-md"
             >
-                <img :src="previewUrl" alt="image" class="rounded-full aspect-square max-h-40" />
+                <img :src="previewUrl" alt="" class="size-full object-cover" />
                 <button
                     v-if="modelValue || (!clearedExisting && existingUrl)"
                     class="absolute rounded-full top-2 right-2 bg-[var(--color-primary)] border border-gray-300 min-h-8 max-h-8 aspect-square flex justify-center items-center text-white px-2 cursor-pointer hover:bg-[var(--color-highlight-dark)] transition-colors duration-200 ease-in"
@@ -17,7 +17,7 @@
             </div>
             <div
                 v-else
-                class="rounded-full p-3 border border-gray-300 bg-gray-100 shadow-md max-h-40 min-h-40 min-w-40 flex items-center justify-center"
+                class="flex size-40 items-center justify-center rounded-full border border-gray-300 bg-gray-100 p-3 shadow-md"
             >
                 <icon class="" height="48" icon="material-symbols:image-not-supported-outline-rounded" />
             </div>

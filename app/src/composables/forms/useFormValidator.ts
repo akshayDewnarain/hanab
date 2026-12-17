@@ -10,6 +10,8 @@ import { cloneValue, isEqual } from '@/composables/useGlobalHelpers';
 export function useFormValidator(fields: BaseInputField[], formData: Record<string, unknown>) {
     const errors: Record<string, string | null> = reactive<Record<string, string | null>>({});
     const touched: Record<string, boolean> = reactive<Record<string, boolean>>({});
+    const serverErrors: Record<string, string | null> = reactive<Record<string, string | null>>({});
+    const serverValues: Record<string, unknown> = {};
 
     // ---- Baseline snapshot for dirty checks ----
     // We snapshot only the fields you care about (based on `fields`)
@@ -51,6 +53,7 @@ export function useFormValidator(fields: BaseInputField[], formData: Record<stri
         // Clear error/touched for UX
         errors[name] = null;
         touched[name] = false;
+        serverErrors[name] = null;
     }
 
     // Revert all fields
@@ -59,6 +62,7 @@ export function useFormValidator(fields: BaseInputField[], formData: Record<stri
             formData[name] = cloneValue(initial.value[name]);
             errors[name] = null;
             touched[name] = false;
+            serverErrors[name] = null;
         }
     }
 
@@ -68,6 +72,7 @@ export function useFormValidator(fields: BaseInputField[], formData: Record<stri
         for (const name of fieldNames) {
             errors[name] = null;
             touched[name] = false;
+            serverErrors[name] = null;
         }
     }
 
@@ -81,9 +86,15 @@ export function useFormValidator(fields: BaseInputField[], formData: Record<stri
             const error = validate(value);
             if (error) {
                 errors[name] = error;
+                serverErrors[name] = null;
                 return error;
             }
         }
+        if (serverErrors[name] && isEqual(value, serverValues[name])) {
+            errors[name] = serverErrors[name];
+            return null;
+        }
+        serverErrors[name] = null;
         errors[name] = null;
         return null;
     }
@@ -109,6 +120,19 @@ export function useFormValidator(fields: BaseInputField[], formData: Record<stri
 
     function getError(name: string): string | null {
         return touched[name] ? (errors[name] ?? null) : null;
+    }
+
+    function setServerErrors(next: Record<string, string>): string[] {
+        const applied: string[] = [];
+        for (const [name, message] of Object.entries(next)) {
+            if (!fieldNames.includes(name)) continue;
+            serverErrors[name] = message;
+            serverValues[name] = cloneValue(formData[name]);
+            errors[name] = message;
+            touched[name] = true;
+            applied.push(name);
+        }
+        return applied;
     }
 
     function normalizeValidators(rule: ValidatorRule | undefined, name?: string): ValidatorFunction[] {
@@ -186,6 +210,7 @@ export function useFormValidator(fields: BaseInputField[], formData: Record<stri
         markTouched,
         validateAll,
         getError,
+        setServerErrors,
 
         // dirty & snapshot
         isDirty,

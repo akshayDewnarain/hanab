@@ -8,10 +8,18 @@ use Domain\Auth\Models\UserInvitation;
 use Domain\Auth\Policies\RolePolicy;
 use Domain\Auth\Policies\UserInvitationPolicy;
 use Domain\Auth\Policies\UserPolicy;
+use Domain\FieldService\Models\Customer;
+use Domain\FieldService\Models\ServiceSite;
+use Domain\FieldService\Models\WorkOrder;
+use Domain\FieldService\Policies\CustomerPolicy;
+use Domain\FieldService\Policies\ServiceSitePolicy;
+use Domain\FieldService\Policies\WorkOrderPolicy;
 use Domain\Auth\Support\BootstrapRoleNames;
 use Domain\Insights\Intelligence\DisabledLanguageModel;
 use Domain\Insights\Intelligence\HttpLanguageModel;
 use Domain\Insights\Intelligence\LanguageModel;
+use Domain\Insights\Observability\ModelTraceBuffer;
+use Domain\Insights\Observability\PlanRepairReport;
 use Domain\Insights\Semantic\SemanticRegistry;
 use Exception;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -29,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SemanticRegistry::class, fn (): SemanticRegistry => SemanticRegistry::hanab());
+        $this->app->singleton(ModelTraceBuffer::class);
+        $this->app->singleton(PlanRepairReport::class);
         $this->app->bind(LanguageModel::class, function (): LanguageModel {
             $url = (string) config('insights.model.url', '');
             if (config('insights.model.driver') === 'http' && $url !== '') {
@@ -36,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
                     $url,
                     (string) config('insights.model.key', ''),
                     (int) config('insights.model.timeout', 8),
+                    (string) config('insights.model.name', ''),
                 );
             }
 
@@ -51,6 +62,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(UserInvitation::class, UserInvitationPolicy::class);
+        Gate::policy(Customer::class, CustomerPolicy::class);
+        Gate::policy(ServiceSite::class, ServiceSitePolicy::class);
+        Gate::policy(WorkOrder::class, WorkOrderPolicy::class);
 
         Gate::before(function ($user, $ability) {
             if (method_exists($user, 'hasRole') && $user->hasRole(BootstrapRoleNames::SUPER_ADMIN)) {

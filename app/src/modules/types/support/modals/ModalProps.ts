@@ -36,6 +36,8 @@ export interface ModalProps {
     props?: Record<string, unknown>;
     icon?: string[];
     onAccept?: ((result: ModalResult | null) => void) | null;
+    /** Return false to keep the modal open, for example when the save was rejected. */
+    onBeforeClose?: ((data: unknown, component: { applyServerErrors?: (error: unknown) => boolean }) => boolean | Promise<boolean>) | null;
     onDismiss?: (() => void) | null;
     actions?: ModalAction[];
     _resolver?: (result: ModalResult) => void;

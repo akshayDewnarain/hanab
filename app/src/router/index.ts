@@ -109,6 +109,16 @@ const routes: RouteRecordRaw[] = [
                 },
             },
             {
+                path: 'insights/usage',
+                name: 'admin-insights-usage',
+                component: () => import('@/pages/admin/insights/AiInsightsPage.vue'),
+                meta: {
+                    requiresAuth: true,
+                    requiresSuperAdmin: true,
+                    titleKey: 'PAGE_TITLE_AI_INSIGHTS',
+                },
+            },
+            {
                 path: 'insights',
                 name: 'admin-insights',
                 component: () => import('@/pages/admin/insights/InsightsPage.vue'),
@@ -143,6 +153,60 @@ const routes: RouteRecordRaw[] = [
                 meta: {
                     requiresAuth: true,
                     titleKey: 'PAGE_TITLE_EMPLOYEE',
+                },
+            },
+            {
+                path: 'work-orders',
+                name: 'admin-work-orders-overview',
+                component: () => import('@/pages/admin/list-views/WorkOrderListView.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_WORK_ORDERS',
+                },
+            },
+            {
+                path: 'work-orders/:id',
+                name: 'admin-work-orders-detail',
+                component: () => import('@/pages/admin/detail-views/WorkOrderDetailPage.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_WORK_ORDER',
+                },
+            },
+            {
+                path: 'customers',
+                name: 'admin-customers-overview',
+                component: () => import('@/pages/admin/list-views/CustomerListView.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_CUSTOMERS',
+                },
+            },
+            {
+                path: 'customers/:id',
+                name: 'admin-customers-detail',
+                component: () => import('@/pages/admin/detail-views/CustomerDetailView.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_CUSTOMER',
+                },
+            },
+            {
+                path: 'service-sites',
+                name: 'admin-service-sites-overview',
+                component: () => import('@/pages/admin/list-views/ServiceSiteListView.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_SERVICE_SITES',
+                },
+            },
+            {
+                path: 'service-sites/:id',
+                name: 'admin-service-sites-detail',
+                component: () => import('@/pages/admin/detail-views/ServiceSiteDetailView.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_SERVICE_SITE',
                 },
             },
             {

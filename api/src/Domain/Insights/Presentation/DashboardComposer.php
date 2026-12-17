@@ -2,6 +2,7 @@
 
 namespace Domain\Insights\Presentation;
 
+use Domain\Insights\Planning\DashboardPlan;
 use Domain\Insights\Query\QueryDefinition;
 
 final class DashboardComposer
@@ -79,6 +80,25 @@ final class DashboardComposer
             'schemaVersion' => 1,
             'titleKey' => $titleKey,
             'titleParams' => $titleParams,
+            'components' => $this->spans($components),
+        ];
+    }
+
+    /**
+     * Binds executed datasets to a plan without changing component order or spans.
+     *
+     * @return array<string, mixed>
+     */
+    public function assemble(DashboardPlan $plan): array
+    {
+        $components = [];
+        foreach ($plan->components as $component) {
+            $components[] = $component;
+        }
+
+        return [
+            'schemaVersion' => 1,
+            'title' => $plan->title,
             'components' => $components,
         ];
     }
@@ -93,7 +113,7 @@ final class DashboardComposer
             'schemaVersion' => 1,
             'titleKey' => 'INSIGHTS_TITLE_RESULTS',
             'titleParams' => [],
-            'components' => [[
+            'components' => $this->spans([[
                 'type' => 'table',
                 'titleKey' => 'INSIGHTS_TABLE_EMPLOYEES',
                 'dataset' => isset($datasets['employees']) ? 'employees' : 'groups',
@@ -107,7 +127,24 @@ final class DashboardComposer
                         ['key' => 'label', 'labelKey' => 'INSIGHTS_COL_LOCATION'],
                         ['key' => 'value', 'labelKey' => 'INSIGHTS_COL_VALUE'],
                     ],
-            ]],
+            ]]),
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $components
+     * @return list<array<string, mixed>>
+     */
+    private function spans(array $components): array
+    {
+        foreach ($components as $index => $component) {
+            $components[$index]['span'] = match ($component['type'] ?? '') {
+                'table' => 12,
+                'bar' => 8,
+                default => 4,
+            };
+        }
+
+        return $components;
     }
 }

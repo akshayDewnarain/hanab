@@ -13,12 +13,14 @@ class InsightState extends Model
         'revision',
         'definition',
         'presentation',
+        'datasets',
     ];
 
     protected $casts = [
         'revision' => 'integer',
         'definition' => 'array',
         'presentation' => 'array',
+        'datasets' => 'array',
     ];
 
     public function user(): BelongsTo

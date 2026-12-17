@@ -47,6 +47,7 @@
     import { ModalVariant } from '@/modules/enums/support/modals/ModalVariant.ts';
     import { ModalActionType } from '@/modules/enums/support/modals/ModalActionType.ts';
     import { ModalActionTarget } from '@/modules/enums/support/modals/ModalActionTarget.ts';
+    import { fieldServiceErrorKey } from '@/modules/field-service/validation';
 
     defineComponent({
         name: 'EntityModal',
@@ -122,6 +123,25 @@
         return valid;
     }
 
+    function applyServerErrors(error: unknown): boolean {
+        const data = (error as { response?: { status?: number; data?: { errors?: Record<string, string[]> } } }).response;
+        if (!validator.value || data?.status === 401 || data?.status === 403) return false;
+        const errors = data?.data?.errors;
+        if (!errors) return false;
+        const next: Record<string, string> = {};
+        for (const [field, messages] of Object.entries(errors)) {
+            const message = messages?.[0];
+            next[field] = fieldServiceErrorKey(field, message) ?? message ?? 'WORK_ORDER_SAVE_FAILED';
+        }
+        const applied = validator.value.setServerErrors(next);
+        if (applied.length) {
+            void nextTick(() => {
+                document.querySelector<HTMLElement>('[role="dialog"] .text-error')?.scrollIntoView({ block: 'center' });
+            });
+        }
+        return applied.length > 0;
+    }
+
     function isDirty(): boolean {
         return JSON.stringify(formData) !== initialSnapshot;
     }
@@ -190,6 +210,7 @@
         notifyDismissed,
         getData,
         allowDismiss,
+        applyServerErrors,
     });
 
     onMounted(async () => {

@@ -7,7 +7,7 @@ use Domain\Insights\Semantic\SemanticRegistry;
 
 final class QueryValidator
 {
-    private const OPERATORS = ['equals', 'contains', 'in', 'exists', 'is_null'];
+    private const OPERATORS = ['equals', 'contains', 'in', 'exists', 'is_null', 'or'];
 
     public function __construct(private SemanticRegistry $registry) {}
 
@@ -155,6 +155,34 @@ final class QueryValidator
             $errors[] = 'operator';
 
             return null;
+        }
+
+        if ($operator === 'or') {
+            $children = $filter['filters'] ?? null;
+            if (! is_array($children) || count($children) < 2 || count($children) > QueryDefinition::MAX_FILTERS) {
+                $errors[] = 'filters';
+
+                return null;
+            }
+            $nested = [];
+            foreach ($children as $child) {
+                if (! is_array($child)) {
+                    $errors[] = 'filters';
+
+                    continue;
+                }
+                $parsedChild = $this->filter($child, $resource, $depth + 1, $errors);
+                if ($parsedChild !== null) {
+                    $nested[] = $parsedChild;
+                }
+            }
+            if (count($nested) < 2) {
+                $errors[] = 'filters';
+
+                return null;
+            }
+
+            return new QueryFilter(null, null, 'or', null, $nested);
         }
 
         if (is_string($relation) && $relation !== '') {

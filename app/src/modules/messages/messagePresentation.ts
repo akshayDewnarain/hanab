@@ -8,11 +8,11 @@ export function messageCategoryAppearance(category: string): { icon: string; ton
 }
 
 export function messageIcon(type: string): string {
-    if (type === 'introduction') return 'material-symbols:person-add-outline';
-    if (type === 'birthday') return 'material-symbols:cake-outline';
-    if (type === 'anniversary') return 'material-symbols:celebration-outline';
-    if (type === 'certificate') return 'material-symbols:workspace-premium-outline';
-    return 'material-symbols:campaign-outline';
+    if (type === 'introduction') return 'material-symbols:person-add-outline-rounded';
+    if (type === 'birthday') return 'material-symbols:cake-outline-rounded';
+    if (type === 'anniversary') return 'material-symbols:celebration-outline-rounded';
+    if (type === 'certificate') return 'material-symbols:workspace-premium-outline-rounded';
+    return 'material-symbols:campaign-outline-rounded';
 }
 
 export function messageKickerKey(type: string): string {

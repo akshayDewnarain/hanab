@@ -34,6 +34,18 @@ final class SemanticQuestionInterpreter
         $distribution = $this->matches($text, '/verdeling|verdeel|distribution|distributed|breakdown|compare|vergelijk/iu');
         $perLocation = $this->matches($text, '/per\s+(?:werk)?locatie|by\s+location|across\s+locations|tussen(?:\s+verschillende|\s+twee)?\s+locaties/iu');
 
+        if ($this->mentions($text, 'certificates') && $this->matches($text, '/per\s+categor/iu')) {
+            return ['unavailable' => true];
+        }
+
+        if (
+            ! $perLocation
+            && $this->mentions($text, 'skills')
+            && $this->matches($text, '/(?:meest(?:e)?\s+voor|most\s+common|het\s+vaakst|komen\s+het\s+meest)/iu')
+        ) {
+            return ['unavailable' => true];
+        }
+
         if (($distribution || $perLocation) && $this->mentions($text, 'skills') && $skill === null) {
             return $this->ready('aggregate', [], 'INSIGHTS_TITLE_DISTRIBUTION', [], 'location', 'skill_links');
         }

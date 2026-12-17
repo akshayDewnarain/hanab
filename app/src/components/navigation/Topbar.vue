@@ -74,6 +74,7 @@
     import { ModalVariant } from '@/modules/enums/support/modals/ModalVariant.ts';
     import { useAuthStore } from '@/stores/auth';
     import { useMessages } from '@/composables/useMessages';
+    import { messageIcon } from '@/modules/messages/messagePresentation';
     import {
         readDismissedMessageIds,
         readSeenMessageIds,
@@ -149,7 +150,7 @@
             unread: seenReady.value && !seenMessageIds.value.has(message.id),
             meta: t(`MESSAGE_CATEGORY_${message.category.toUpperCase()}`),
             timeLabel: formatNotificationTime(message.publishedAt ?? message.updatedAt),
-            ...notificationAppearance(message.category),
+            ...notificationAppearance(message),
             href: '/admin/messages',
             actionLabel: t('NOTIFICATIONS_OPEN'),
         })),
@@ -163,10 +164,9 @@
         ...messageItems.value,
     ]);
 
-    function notificationAppearance(category: string): Pick<NotificationItem, 'icon' | 'tone'> {
-        if (category === 'people') return { icon: 'material-symbols:person-add-outline-rounded', tone: 'success' };
-        if (category === 'milestones') return { icon: 'material-symbols:emoji-events-outline-rounded', tone: 'warning' };
-        return { icon: 'material-symbols:campaign-outline-rounded', tone: 'info' };
+    function notificationAppearance(message: { type: string; category: string }): Pick<NotificationItem, 'icon' | 'tone'> {
+        const tone = message.category === 'people' ? 'success' : message.category === 'milestones' ? 'warning' : 'info';
+        return { icon: messageIcon(message.type), tone };
     }
 
     function formatNotificationTime(value: string | null): string {

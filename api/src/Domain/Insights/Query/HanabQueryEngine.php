@@ -95,6 +95,20 @@ final class HanabQueryEngine
     private function applyFilters(User $user, Builder $builder, array $filters): void
     {
         foreach ($filters as $filter) {
+            if ($filter->operator === 'or') {
+                $builder->where(function (Builder $group) use ($user, $filter): void {
+                    $first = true;
+                    foreach ($filter->filters as $child) {
+                        $group->{$first ? 'where' : 'orWhere'}(function (Builder $inner) use ($user, $child): void {
+                            $this->applyFilters($user, $inner, [$child]);
+                        });
+                        $first = false;
+                    }
+                });
+
+                continue;
+            }
+
             if ($filter->relation !== null) {
                 $this->applyRelation($builder, $filter);
 
@@ -358,6 +372,11 @@ final class HanabQueryEngine
         }
 
         return false;
+    }
+
+    public function canViewInactive(User $user): bool
+    {
+        return $this->canSeeInactive($user);
     }
 
     private function canSeeInactive(User $user): bool

@@ -28,7 +28,7 @@ final class FollowUpInterpreter
             return $this->result($this->withLocation($query, $place), 'INSIGHTS_TITLE_LOCATION', ['name' => $place], 'full');
         }
 
-        if (preg_match('/^(?:toon(?:\s+dit)?\s+als\s+(?:grafiek|staafdiagram)|als\s+(?:grafiek|staafdiagram)|maak\s+er\s+een\s+grafiek\s+van|laat\s+dit\s+als\s+(?:een\s+)?staafdiagram\s+zien|show\s+this\s+as\s+a\s+(?:bar\s+)?chart)$/iu', $text) === 1) {
+        if (preg_match('/^(?:toon(?:\s+dit)?\s+als\s+(?:grafiek|staafdiagram)|als\s+(?:grafiek|staafdiagram)|maak\s+er\s+een\s+(?:grafiek|staafdiagram)\s+van|laat\s+dit\s+als\s+(?:een\s+)?staafdiagram\s+zien|show\s+this\s+as\s+a\s+(?:bar\s+)?chart)$/iu', $text) === 1) {
             return $this->result($this->asChart($query), 'INSIGHTS_TITLE_CHART', [], 'chart');
         }
 

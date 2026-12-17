@@ -582,8 +582,18 @@ export function useListViewHelper(props: UseListViewHelperProps) {
                     await Promise.all(idsToDelete.map((id) => modelInstance.destroy(id)));
                     clearSelection();
                     await fetchData();
-                } catch {
-                    _toastService.error('GENERAL_FETCH_ERROR');
+                } catch (error) {
+                    const status = (error as AxiosError).response?.status;
+                    const entity = modelInstance.getEntity();
+                    if (status === 409 && entity === 'customers') {
+                        _toastService.error('CUSTOMER_IN_USE');
+                    } else if (status === 409 && entity === 'service-sites') {
+                        _toastService.error('SERVICE_SITE_IN_USE');
+                    } else if (status === 403) {
+                        _toastService.error('ACTION_NOT_ALLOWED');
+                    } else {
+                        _toastService.error('GENERAL_FETCH_ERROR');
+                    }
                 }
             },
         });
@@ -599,6 +609,8 @@ export function useListViewHelper(props: UseListViewHelperProps) {
 
     const openModal = () => {
         const drawer = modelInstance.createDrawer();
+        const keepFailedCreateOpen = props.entity === 'work-orders';
+        let created: AxiosResponse<unknown> | null = null;
         _modalService.open({
             title: snakeCase(modelInstance.getEntitySingular()).toUpperCase() + '_MODAL_CREATE',
             subtitle: drawer.subtitle,
@@ -623,6 +635,22 @@ export function useListViewHelper(props: UseListViewHelperProps) {
                     target: ModalActionTarget.SAVE,
                 },
             ],
+            onBeforeClose: keepFailedCreateOpen
+                ? async (data, component) => {
+                      const payload = data as EntityModalDataResult;
+                      try {
+                          created = await new payload.model().create(payload.record);
+                          return true;
+                      } catch (error) {
+                          const applied = component.applyServerErrors?.(error) ?? false;
+                          if (!applied) {
+                              const status = (error as AxiosError).response?.status;
+                              _toastService.error(status === 403 ? 'ACTION_NOT_ALLOWED' : 'WORK_ORDER_SAVE_FAILED');
+                          }
+                          return false;
+                      }
+                  }
+                : undefined,
             async onAccept(result: ModalResult | null) {
                 if (!result) {
                     return;
@@ -634,9 +662,16 @@ export function useListViewHelper(props: UseListViewHelperProps) {
 
                     if (data.record.id) {
                         //todo: handle update
-                    } else {
-                        await modelInstance.create(data.record);
+                    } else if (keepFailedCreateOpen) {
+                        if (!created) return;
+                        const saved = created;
+                        created = null;
                         await fetchData();
+                        await modelInstance.afterCreate(saved);
+                    } else {
+                        const createdRecord = await modelInstance.create(data.record);
+                        await fetchData();
+                        await modelInstance.afterCreate(createdRecord);
                     }
                 }
             },

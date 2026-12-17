@@ -24,10 +24,16 @@ use Application\API\Employees\Controllers\EmployeeSkillsController;
 use Application\API\Employees\Controllers\OrganizationLevelsController;
 use Application\API\Employees\Controllers\OrganogramController;
 use Application\API\Employees\Controllers\SkillsController;
+use Application\API\FieldService\Controllers\CustomersController;
+use Application\API\FieldService\Controllers\ServiceSitesController;
+use Application\API\FieldService\Controllers\WorkOrderExecutionController;
+use Application\API\FieldService\Controllers\WorkOrdersController;
 use Application\API\HelpCenter\Controllers\HelpArticleController;
 use Application\API\HelpCenter\Controllers\HelpCatalogController;
 use Application\API\HelpCenter\Controllers\HelpCategoryController;
 use Application\API\HelpCenter\Controllers\HelpMediaController;
+use Application\API\Insights\Controllers\InsightDiagnosticsController;
+use Application\API\Insights\Controllers\InsightLibraryController;
 use Application\API\Insights\Controllers\InsightsController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeArticleController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeAttachmentController;
@@ -93,6 +99,18 @@ Route::prefix('v1')
             Route::post('insights/ask', [InsightsController::class, 'ask'])->middleware('throttle:insights-ask')->name('insights.ask');
             Route::post('insights/query', [InsightsController::class, 'query'])->middleware('throttle:insights-ask')->name('insights.query');
             Route::post('insights/follow-up', [InsightsController::class, 'followUp'])->middleware('throttle:insights-ask')->name('insights.follow-up');
+            Route::get('insights/runs', [InsightLibraryController::class, 'runs'])->name('insights.runs');
+            Route::post('insights/runs/{run}/reopen', [InsightLibraryController::class, 'reopen'])->middleware('throttle:insights-ask')->name('insights.runs.reopen');
+            Route::post('insights/runs/{run}/feedback', [InsightLibraryController::class, 'feedback'])->name('insights.runs.feedback');
+            Route::get('insights/saved', [InsightLibraryController::class, 'saved'])->name('insights.saved');
+            Route::post('insights/saved', [InsightLibraryController::class, 'storeSaved'])->name('insights.saved.store');
+            Route::patch('insights/saved/{saved}', [InsightLibraryController::class, 'updateSaved'])->whereNumber('saved')->name('insights.saved.update');
+            Route::delete('insights/saved/{saved}', [InsightLibraryController::class, 'destroySaved'])->whereNumber('saved')->name('insights.saved.destroy');
+            Route::post('insights/saved/{saved}/open', [InsightLibraryController::class, 'openSaved'])->whereNumber('saved')->middleware('throttle:insights-ask')->name('insights.saved.open');
+            Route::get('insights/suggestions', [InsightLibraryController::class, 'suggestions'])->name('insights.suggestions');
+            Route::get('insights/diagnostics/summary', [InsightDiagnosticsController::class, 'summary'])->name('insights.diagnostics.summary');
+            Route::get('insights/diagnostics/runs', [InsightDiagnosticsController::class, 'runs'])->name('insights.diagnostics.runs');
+            Route::get('insights/diagnostics/runs/{run}', [InsightDiagnosticsController::class, 'show'])->name('insights.diagnostics.show');
         });
         Route::get('dashboard/actions', [DashboardActionsController::class, 'index'])->name('dashboard.actions');
         Route::get('dashboard/activity', [DashboardActivityController::class, 'index'])->name('dashboard.activity');
@@ -166,6 +184,30 @@ Route::prefix('v1')
             ->name('expertise-search');
 
         Route::get('employees/locations', [EmployeesController::class, 'locations'])->name('employees.locations');
+
+        Route::apiResource('customers', CustomersController::class);
+        Route::apiResource('service-sites', ServiceSitesController::class)
+            ->parameters(['service-sites' => 'serviceSite']);
+        Route::apiResource('work-orders', WorkOrdersController::class)
+            ->parameters(['work-orders' => 'workOrder']);
+        Route::post('work-orders/{workOrder}/status', [WorkOrdersController::class, 'status'])->name('work-orders.status');
+        Route::get('work-orders/{workOrder}/activity', [WorkOrderExecutionController::class, 'activity'])->name('work-orders.activity');
+        Route::post('work-orders/{workOrder}/visits', [WorkOrderExecutionController::class, 'storeVisit'])->name('work-orders.visits.store');
+        Route::put('work-orders/{workOrder}/visits/{visit}', [WorkOrderExecutionController::class, 'updateVisit'])->name('work-orders.visits.update');
+        Route::post('work-orders/{workOrder}/visits/{visit}/status', [WorkOrderExecutionController::class, 'visitStatus'])->name('work-orders.visits.status');
+        Route::post('work-orders/{workOrder}/visits/{visit}/assignments', [WorkOrderExecutionController::class, 'assign'])->name('work-orders.assignments.store');
+        Route::delete('work-orders/{workOrder}/assignments/{assignment}', [WorkOrderExecutionController::class, 'unassign'])->name('work-orders.assignments.destroy');
+        Route::post('work-orders/{workOrder}/assignments/{assignment}/accept', [WorkOrderExecutionController::class, 'accept'])->name('work-orders.assignments.accept');
+        Route::post('work-orders/{workOrder}/tasks', [WorkOrderExecutionController::class, 'storeTask'])->name('work-orders.tasks.store');
+        Route::put('work-orders/{workOrder}/tasks/{task}', [WorkOrderExecutionController::class, 'updateTask'])->name('work-orders.tasks.update');
+        Route::post('work-orders/{workOrder}/tasks/{task}/complete', [WorkOrderExecutionController::class, 'completeTask'])->name('work-orders.tasks.complete');
+        Route::delete('work-orders/{workOrder}/tasks/{task}', [WorkOrderExecutionController::class, 'destroyTask'])->name('work-orders.tasks.destroy');
+        Route::post('work-orders/{workOrder}/materials', [WorkOrderExecutionController::class, 'storeMaterial'])->name('work-orders.materials.store');
+        Route::put('work-orders/{workOrder}/materials/{material}', [WorkOrderExecutionController::class, 'updateMaterial'])->name('work-orders.materials.update');
+        Route::delete('work-orders/{workOrder}/materials/{material}', [WorkOrderExecutionController::class, 'destroyMaterial'])->name('work-orders.materials.destroy');
+        Route::post('work-orders/{workOrder}/attachments', [WorkOrderExecutionController::class, 'storeAttachment'])->name('work-orders.attachments.store');
+        Route::get('work-orders/{workOrder}/attachments/{media}', [WorkOrderExecutionController::class, 'downloadAttachment'])->name('work-orders.attachments.download');
+        Route::delete('work-orders/{workOrder}/attachments/{media}', [WorkOrderExecutionController::class, 'destroyAttachment'])->name('work-orders.attachments.destroy');
 
         Route::apiResource('employees', EmployeesController::class)
             ->parameters([

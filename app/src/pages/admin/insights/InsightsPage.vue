@@ -15,20 +15,37 @@
                     <p class="m-0 mt-0.5 text-sm text-list-text-muted">{{ t('INSIGHTS_INTRO') }}</p>
                 </div>
             </div>
-            <button
-                v-if="dashboard || prompts.length"
-                type="button"
-                class="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border border-list-border bg-list-surface px-3 text-sm font-medium text-list-text"
-                @click="reset"
-            >
-                {{ t('INSIGHTS_NEW') }}
-            </button>
+            <div class="flex shrink-0 flex-wrap justify-end gap-2">
+                <RouterLink
+                    class="inline-flex h-9 items-center rounded-full border border-list-border bg-list-surface px-3 text-sm font-medium text-list-text"
+                    :to="{ name: 'admin-insights-usage' }"
+                >
+                    {{ t('PAGE_TITLE_AI_INSIGHTS') }}
+                </RouterLink>
+                <button
+                    v-if="dashboard || prompts.length"
+                    type="button"
+                    class="inline-flex h-9 cursor-pointer items-center rounded-full border border-list-border bg-list-surface px-3 text-sm font-medium text-list-text"
+                    @click="reset"
+                >
+                    {{ t('INSIGHTS_NEW') }}
+                </button>
+            </div>
             </div>
         </header>
 
         <div class="relative min-h-0 flex-1">
-            <div class="h-full overflow-y-auto">
+            <div class="absolute inset-0 overflow-y-auto">
                 <div class="flex min-h-full flex-col px-1" :style="{ paddingBottom: `${dockHeight}px` }">
+                    <InsightsLibrary
+                        v-if="!hasDashboard"
+                        class="mt-3"
+                        :can-save="false"
+                        :refresh-key="libraryKey"
+                        :run-id="runId"
+                        @opened="applyOpened"
+                        @retry="ask($event)"
+                    />
                     <section v-if="showWelcome" class="flex flex-1 flex-col items-center justify-center py-8">
                         <div class="ui-reveal w-full max-w-2xl">
                             <div class="mb-6 text-center">
@@ -44,33 +61,12 @@
                     </section>
 
                     <div v-else class="flex flex-col gap-4 py-2">
-                        <div v-if="prompts.length" class="flex flex-col gap-1">
-                            <p class="m-0 text-sm font-medium text-list-text">{{ prompts[0] }}</p>
-                            <button
-                                v-if="prompts.length > 1"
-                                type="button"
-                                class="w-fit cursor-pointer text-xs font-medium text-emphasis"
-                                :aria-expanded="historyOpen"
-                                @click="historyOpen = !historyOpen"
-                            >
-                                {{ t('INSIGHTS_HISTORY') }}
-                            </button>
-                            <ul v-if="historyOpen" class="m-0 list-none p-0 text-xs text-list-text-muted">
-                                <li v-for="(prompt, index) in prompts.slice(1)" :key="`${prompt}-${index}`">
-                                    <button type="button" class="cursor-pointer py-0.5 text-left hover:text-list-text" @click="question = prompt">
-                                        {{ prompt }}
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
-
                         <UiProcessingIndicator v-if="phase === 'submitting'" :label="t('INSIGHTS_LOADING')" />
 
-                        <div v-if="phase === 'submitting' && !hasDashboard" class="grid gap-4 lg:grid-cols-3">
-                            <UiDashboardSkeleton variant="kpi" />
-                            <UiDashboardSkeleton variant="kpi" />
-                            <UiDashboardSkeleton class="lg:col-span-3" variant="chart" />
-                            <UiDashboardSkeleton class="lg:col-span-3" variant="table" />
+                        <div v-if="phase === 'submitting' && !hasDashboard" class="flex flex-col gap-4">
+                            <UiDashboardSkeleton class="max-w-sm" variant="kpi" />
+                            <UiDashboardSkeleton variant="chart" />
+                            <UiDashboardSkeleton variant="table" />
                         </div>
 
                         <section v-else-if="phase === 'failed' && !hasDashboard" class="rounded-xl border border-list-border bg-list-surface p-4 shadow-sm" role="alert">
@@ -80,13 +76,15 @@
                             </button>
                         </section>
 
+                        <p v-if="plannerLimited" class="m-0 text-sm text-list-text-muted" role="status">{{ t('INSIGHTS_PLANNER_UNAVAILABLE') }}</p>
+                        <p v-if="providerNotice && hasDashboard" class="m-0 text-sm text-list-text" role="alert">{{ t('INSIGHTS_PROVIDER_ERROR') }} {{ t('INSIGHTS_PROVIDER_ERROR_HINT') }}</p>
                         <p v-if="notice && hasDashboard" class="m-0 text-sm text-list-text-muted" role="status">{{ t('INSIGHTS_FOLLOW_UNSUPPORTED') }}</p>
                         <p v-else-if="phase === 'failed' && hasDashboard" class="m-0 text-sm text-list-text" role="alert">{{ t('INSIGHTS_ERROR') }}</p>
 
                         <section v-if="dashboard && dashboard.status !== 'ok'" class="rounded-xl border border-list-border bg-list-surface p-4 shadow-sm">
                             <p class="m-0 text-sm font-medium text-list-text">{{ statusTitle }}</p>
                             <p class="m-0 mt-1 text-sm text-list-text-muted">{{ statusHint }}</p>
-                            <div class="mt-3">
+                            <div v-if="suggestionItems.length" class="mt-3">
                                 <UiPromptSuggestions :items="suggestionItems" variant="pill" @select="ask(t($event))" />
                             </div>
                         </section>
@@ -94,14 +92,20 @@
                         <InteractiveDashboard
                             v-if="hasDashboard && dashboard"
                             :dashboard="dashboard"
+                            :follow-ups="followUpPrompts"
                             :location-filter="locationFilter"
                             :pending="phase === 'submitting'"
+                            :prompt="originalPrompt"
                             :reveal-key="revealKey"
                             @clear-filter="locationFilter = null"
                             @open="openEmployee"
                             @page="changePage"
                             @select-location="filterLocation"
-                        />
+                        >
+                            <template #toolbar>
+                                <InsightsLibrary embedded :can-save="hasDashboard" :refresh-key="libraryKey" :run-id="runId" @opened="applyOpened" @retry="ask($event)" />
+                            </template>
+                        </InteractiveDashboard>
                     </div>
                 </div>
             </div>
@@ -114,7 +118,6 @@
                         :busy="phase === 'submitting'"
                         :cancel-label="t('INSIGHTS_STOP')"
                         :label="t('INSIGHTS_ASK')"
-                        :max-length="200"
                         :min-length="3"
                         :placeholder="hasDashboard ? t('INSIGHTS_FOLLOW_PLACEHOLDER') : t('INSIGHTS_PLACEHOLDER')"
                         :submit-label="t('INSIGHTS_ASK')"
@@ -141,8 +144,9 @@
     import { computed, onMounted, ref } from 'vue';
     import { useI18n } from 'vue-i18n';
     import { useRouter } from 'vue-router';
+    import InsightsLibrary from '@/components/insights/InsightsLibrary.vue';
     import InteractiveDashboard from '@/components/insights/InteractiveDashboard.vue';
-    import type { InsightDashboard, InsightQuery } from '@/modules/types/insights/InsightDashboard';
+    import type { DashboardPlan, InsightDashboard, InsightQuery } from '@/modules/types/insights/InsightDashboard';
     import http from '@/utils/http';
     import { prepareApiCsrf } from '@/utils/prepareApiCsrf';
 
@@ -157,8 +161,11 @@
     const dashboard = ref<InsightDashboard | null>(null);
     const locationFilter = ref<string | null>(null);
     const notice = ref(false);
+    const providerNotice = ref(false);
     const prompts = ref<string[]>([]);
-    const historyOpen = ref(false);
+    const sessionId = ref<string | null>(null);
+    const runId = ref<string | null>(null);
+    const libraryKey = ref(0);
     const revealKey = ref(0);
     const dockHeight = ref(168);
     const examples = [
@@ -173,16 +180,25 @@
     const followUpItems = computed(() => followUps.map((id) => ({ id, label: t(id) })));
     const suggestionItems = computed(() => (dashboard.value?.suggestions ?? []).map((id) => ({ id, label: t(id) })));
     const hasDashboard = computed(() => dashboard.value?.status === 'ok' && Boolean(dashboard.value.layout));
+    const originalPrompt = computed(() => prompts.value[prompts.value.length - 1] ?? '');
+    const followUpPrompts = computed(() => prompts.value.slice(0, -1));
     const statusTitle = computed(() => {
+        if (dashboard.value?.status === 'error') return t('INSIGHTS_PROVIDER_ERROR');
+        if (dashboard.value?.status === 'invalid' && dashboard.value.meta.repairAttempted) return t('INSIGHTS_PLAN_REPAIR_FAILED');
+        if (dashboard.value?.status === 'invalid') return t('INSIGHTS_PLAN_INVALID');
         if (dashboard.value?.status === 'ambiguous') return t('INSIGHTS_AMBIGUOUS');
         if (dashboard.value?.status === 'unavailable') return t('INSIGHTS_UNAVAILABLE');
         return t('INSIGHTS_UNSUPPORTED');
     });
     const statusHint = computed(() => {
+        if (dashboard.value?.status === 'error') return t('INSIGHTS_PROVIDER_ERROR_HINT');
+        if (dashboard.value?.status === 'invalid' && dashboard.value.meta.repairAttempted) return t('INSIGHTS_PLAN_REPAIR_FAILED_HINT');
+        if (dashboard.value?.status === 'invalid') return t('INSIGHTS_PLAN_INVALID_HINT');
         if (dashboard.value?.status === 'ambiguous') return t('INSIGHTS_AMBIGUOUS_HINT');
         if (dashboard.value?.status === 'unavailable') return t('INSIGHTS_UNAVAILABLE_HINT');
         return t('INSIGHTS_UNSUPPORTED_HINT');
     });
+    const plannerLimited = computed(() => dashboard.value?.meta?.limitation === 'PLANNER_UNAVAILABLE');
     const showWelcome = computed(() => !dashboard.value && phase.value !== 'submitting' && phase.value !== 'failed');
 
     let requestSeq = 0;
@@ -207,20 +223,21 @@
         if (next) question.value = next;
         const value = question.value.trim();
         if (value.length < 3 || phase.value === 'submitting') return;
-        const current = hasDashboard.value ? dashboard.value?.query : null;
-        if (!current || !dashboard.value) {
+        const current = dashboard.value;
+        if (!hasDashboard.value || !current || (!current.plan && !current.query)) {
             await ask();
             return;
         }
         remember(value);
         const outcome = await send('insights/follow-up', {
             question: value,
-            query: current,
-            baseRevision: dashboard.value.state?.revision ?? null,
+            ...(current.plan ? { plan: current.plan } : { query: current.query }),
+            baseRevision: current.state?.revision ?? null,
+            ...conversation(true),
         });
         if (outcome === 'ok' || outcome === 'abort' || outcome === 'kept') return;
         const previous = dashboard.value;
-        await ask();
+        await ask(undefined, true);
         if (previous && dashboard.value?.status !== 'ok') {
             notice.value = true;
             phase.value = 'ready';
@@ -228,24 +245,61 @@
         }
     }
 
-    async function ask(next?: string): Promise<void> {
+    async function ask(next?: string, linkParent = false): Promise<void> {
         if (next) question.value = next;
         const value = question.value.trim();
         if (value.length < 3 || phase.value === 'submitting') return;
         remember(value);
         locationFilter.value = null;
-        await send('insights/ask', { question: value });
+        await send('insights/ask', { question: value, ...conversation(linkParent) });
+    }
+
+    function conversation(linkParent: boolean): Record<string, unknown> {
+        return {
+            ...(sessionId.value ? { sessionId: sessionId.value } : {}),
+            ...(linkParent && runId.value ? { parentRunId: runId.value } : {}),
+        };
+    }
+
+    function rememberRun(next: InsightDashboard): void {
+        if (next.run?.sessionId) sessionId.value = next.run.sessionId;
+        if (next.run?.id) {
+            runId.value = next.run.id;
+            libraryKey.value += 1;
+        }
+    }
+
+    function applyOpened(next: InsightDashboard): void {
+        rememberRun(next);
+        dashboard.value = next;
+        question.value = '';
+        notice.value = false;
+        providerNotice.value = false;
+        locationFilter.value = null;
+        revealKey.value += 1;
+        phase.value = 'ready';
     }
 
     async function send(url: string, body: Record<string, unknown>): Promise<'ok' | 'unsupported' | 'abort' | 'kept' | 'failed'> {
         const { seq, signal } = begin();
         phase.value = 'submitting';
         notice.value = false;
+        providerNotice.value = false;
         try {
             await prepareApiCsrf();
             const response = await http.post(url, body, { signal });
             if (seq !== requestSeq) return 'abort';
             const next = response.data.data as InsightDashboard;
+            rememberRun(next);
+            if (next.code === 'MODEL_PROVIDER_ERROR') {
+                phase.value = 'ready';
+                if (url.endsWith('follow-up') && hasDashboard.value) {
+                    providerNotice.value = true;
+                    return 'kept';
+                }
+                dashboard.value = next;
+                return 'unsupported';
+            }
             if (next.status === 'ok') {
                 dashboard.value = next;
                 question.value = '';
@@ -295,7 +349,8 @@
     }
 
     function filterLocation(location: string): void {
-        const employees = dashboard.value?.datasets.employees;
+        const bucket = dashboard.value?.datasets.employees;
+        const employees = bucket && 'kind' in bucket ? bucket : undefined;
         const loaded = employees?.rows?.length ?? 0;
         const total = employees?.total ?? loaded;
         if (employees && loaded === total) {
@@ -322,14 +377,41 @@
         });
     }
 
-    function changePage(page: number): void {
-        const current = dashboard.value?.query;
+    function changePage(event: { query: string; page: number }): void {
+        const current = dashboard.value;
         if (!current) return;
         locationFilter.value = null;
+        if (current.plan && event.query !== '') {
+            const plan = structuredClone(current.plan) as DashboardPlan;
+            const query = plan.queries[event.query];
+            if (!query) return;
+            plan.queries[event.query] = {
+                ...query,
+                pagination: { ...query.pagination, page: event.page },
+            };
+            void runPlan(plan);
+            return;
+        }
+        if (!current.query) return;
         void runQuery({
-            ...current,
-            pagination: { ...current.pagination, page },
+            ...current.query,
+            pagination: { ...current.query.pagination, page: event.page },
         });
+    }
+
+    async function runPlan(plan: DashboardPlan): Promise<void> {
+        const { seq, signal } = begin();
+        phase.value = 'submitting';
+        try {
+            await prepareApiCsrf();
+            const response = await http.post('insights/query', { plan }, { signal });
+            if (seq !== requestSeq) return;
+            dashboard.value = response.data.data as InsightDashboard;
+            phase.value = 'ready';
+        } catch (error) {
+            if (isAbort(error) || seq !== requestSeq) return;
+            phase.value = 'failed';
+        }
     }
 
     function openEmployee(id: number): void {
@@ -341,8 +423,10 @@
         question.value = '';
         dashboard.value = null;
         prompts.value = [];
-        historyOpen.value = false;
+        sessionId.value = null;
+        runId.value = null;
         notice.value = false;
+        providerNotice.value = false;
         locationFilter.value = null;
         phase.value = 'idle';
         prepareApiCsrf()

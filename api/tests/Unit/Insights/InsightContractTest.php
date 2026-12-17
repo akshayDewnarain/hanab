@@ -169,6 +169,40 @@ class InsightContractTest extends TestCase
         });
     }
 
+    public function test_http_model_sends_an_openai_chat_completion_and_reads_the_choice(): void
+    {
+        Http::fake([
+            'https://api.openai.com/*' => Http::response([
+                'choices' => [[
+                    'message' => ['content' => '{"status":"unsupported"}'],
+                ]],
+            ]),
+        ]);
+
+        $result = (new HttpLanguageModel('https://api.openai.com/v1/chat/completions', 'super-secret', 12, 'gpt-4.1-mini'))->complete([
+            'instruction' => 'Reply with JSON only',
+            'registry' => SemanticRegistry::hanab()->describe(),
+            'question' => 'How many people work in Utrecht?',
+            'errors' => [],
+            'previous' => null,
+        ]);
+
+        $this->assertSame('{"status":"unsupported"}', $result);
+        Http::assertSent(function ($request): bool {
+            $data = $request->data();
+            $body = json_encode($data);
+
+            return is_string($body)
+                && ($data['model'] ?? null) === 'gpt-4.1-mini'
+                && ($data['response_format']['type'] ?? null) === 'json_object'
+                && ($data['messages'][0]['role'] ?? null) === 'system'
+                && ($data['messages'][1]['role'] ?? null) === 'user'
+                && str_contains($body, 'Utrecht')
+                && ! str_contains($body, 'super-secret')
+                && $request->hasHeader('Authorization', 'Bearer super-secret');
+        });
+    }
+
     public function test_dashboard_validator_rejects_an_unknown_component(): void
     {
         $valid = (new DashboardValidator)->valid([

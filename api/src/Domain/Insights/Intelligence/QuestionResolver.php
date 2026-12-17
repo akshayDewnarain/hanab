@@ -3,15 +3,14 @@
 namespace Domain\Insights\Intelligence;
 
 /**
- * Uses a known sentence first, then the semantic registry, then a configured model.
- * A model is never required for a question the registry can already classify.
+ * Recognizes a workforce question from a known sentence, then from the semantic registry.
+ * When a model is enabled, the dashboard planner runs first and this resolver is the fallback.
  */
 final class QuestionResolver
 {
     public function __construct(
         private DutchQuestionInterpreter $patterns,
         private SemanticQuestionInterpreter $semantic,
-        private ModelQuestionInterpreter $model,
     ) {}
 
     /**
@@ -33,16 +32,6 @@ final class QuestionResolver
             return $semantic;
         }
 
-        if (! $this->model->enabled()) {
-            return ['source' => 'semantic'];
-        }
-
-        $modeled = $this->model->interpret($question);
-        if (! is_array($modeled)) {
-            return ['source' => 'model'];
-        }
-        $modeled['source'] = 'model';
-
-        return $modeled;
+        return ['source' => 'semantic'];
     }
 }

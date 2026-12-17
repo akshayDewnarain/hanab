@@ -13,6 +13,9 @@ use Domain\Employees\Models\EmployeeRole;
 use Domain\Employees\Models\EmployeeSkill;
 use Domain\Employees\Models\OrganizationLevel;
 use Domain\Employees\Models\Skill;
+use Domain\FieldService\Models\Customer;
+use Domain\FieldService\Models\ServiceSite;
+use Domain\FieldService\Models\WorkOrder;
 use Domain\Auth\Models\UserInvitation;
 use Domain\Messages\Models\Message;
 use Illuminate\Database\Seeder;
@@ -38,6 +41,9 @@ class PermissionSeeder extends Seeder
             OrganizationLevel::class,
             Message::class,
             UserInvitation::class,
+            Customer::class,
+            ServiceSite::class,
+            WorkOrder::class,
         ];
 
         $extra = [
@@ -60,6 +66,12 @@ class PermissionSeeder extends Seeder
             'manage help categories',
             'view help revisions',
             'restore help revisions',
+            'manage work order visits',
+            'assign work order employees',
+            'manage work order tasks',
+            'manage work order materials',
+            'complete work orders',
+            'cancel work orders',
         ];
 
         foreach ($models as $modelClass) {

@@ -157,6 +157,24 @@
             icon: 'material-symbols:badge-outline-rounded',
         },
         {
+            label: 'SIDEBAR_ITEM_WORK_ORDERS',
+            to: '/admin/work-orders',
+            icon: 'material-symbols:assignment-outline-rounded',
+            permissionEntity: 'work_orders',
+        },
+        {
+            label: 'SIDEBAR_ITEM_CUSTOMERS',
+            to: '/admin/customers',
+            icon: 'material-symbols:apartment-rounded',
+            permissionEntity: 'customers',
+        },
+        {
+            label: 'SIDEBAR_ITEM_SERVICE_SITES',
+            to: '/admin/service-sites',
+            icon: 'material-symbols:location-on-outline-rounded',
+            permissionEntity: 'service_sites',
+        },
+        {
             label: 'SIDEBAR_ITEM_INSIGHTS',
             to: '/admin/insights',
             icon: 'material-symbols:query-stats-rounded',
@@ -214,6 +232,12 @@
 
     const settingsSideBarItems: SidebarItemInterface[] = [
         {
+            label: 'SIDEBAR_ITEM_AI_INSIGHTS',
+            to: '/admin/insights/usage',
+            icon: 'material-symbols:monitoring',
+            role: 'super-admin',
+        },
+        {
             label: 'ACCOUNT_PROFILE',
             to: '/admin/account',
             icon: 'material-symbols:account-circle-outline',
@@ -236,6 +260,7 @@
     ];
 
     const visibleSettings = computed(() => settingsSideBarItems.filter((item) => {
+        if (item.role && !authStore.hasRole(item.role)) return false;
         if (item.to === '/admin/settings/users') return authStore.canViewEntity('users');
         if (item.to === '/admin/settings/access-control') return authStore.canViewEntity('roles');
         return true;

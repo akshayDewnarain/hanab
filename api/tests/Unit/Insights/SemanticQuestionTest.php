@@ -173,6 +173,8 @@ class SemanticQuestionTest extends TestCase
             'payroll' => ['Open the payroll export', 'unsupported'],
             'expiry window' => ['Which certificates expire within 30 days', 'unavailable'],
             'dutch expiry' => ['Welke diploma\'s verlopen binnenkort', 'unavailable'],
+            'skill frequency' => ['Welke vaardigheden komen het meeste voor?', 'unavailable'],
+            'certificate category' => ['Toon de verdeling van certificaten per categorie.', 'unavailable'],
         ];
     }
 }

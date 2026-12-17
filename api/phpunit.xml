@@ -33,5 +33,12 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="INSIGHTS_MODEL_DRIVER" value="none" force="true"/>
+        <env name="INSIGHTS_MODEL_URL" value="" force="true"/>
+        <env name="INSIGHTS_MODEL_KEY" value="" force="true"/>
+        <env name="INSIGHTS_MODEL_NAME" value="" force="true"/>
+        <env name="INSIGHTS_DIAGNOSTICS" value="false" force="true"/>
+        <env name="INSIGHTS_PLAN_REPAIR" value="true" force="true"/>
+        <env name="INSIGHTS_HISTORY_RETENTION_DAYS" value="90" force="true"/>
     </php>
 </phpunit>

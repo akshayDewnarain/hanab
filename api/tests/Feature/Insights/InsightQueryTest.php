@@ -244,21 +244,16 @@ class InsightQueryTest extends TestCase
 
     public function test_a_question_without_a_skill_name_asks_for_clarification(): void
     {
-        $model = new ScriptedLanguageModel(['{"status":"unsupported"}']);
-        config(['insights.model.enabled' => true]);
-        $this->app->instance(LanguageModel::class, $model);
-
         $this->postJson('/api/v1/insights/ask', [
             'question' => 'Welke medewerkers hebben vaardigheid',
         ])->assertOk()
             ->assertJsonPath('success', false)
             ->assertJsonPath('data.status', 'ambiguous')
-            ->assertJsonPath('data.datasets', []);
-
-        $this->assertSame([], $model->requests);
+            ->assertJsonPath('data.datasets', [])
+            ->assertJsonPath('data.plan', null);
     }
 
-    public function test_a_configured_model_translates_only_when_no_pattern_matches(): void
+    public function test_an_enabled_model_plans_before_a_recognized_sentence(): void
     {
         [$role, $location] = $this->place('Utrecht');
         $skill = Skill::factory()->create(['name' => 'Lassen', 'is_active' => true]);
@@ -266,43 +261,57 @@ class InsightQueryTest extends TestCase
         $ada->skills()->attach($skill->id, ['level' => 1]);
 
         $model = new ScriptedLanguageModel([json_encode([
-            'query' => [
-                'schemaVersion' => 1,
-                'resource' => 'employee',
-                'operation' => 'search',
-                'filters' => [[
-                    'relation' => 'skills',
-                    'operator' => 'exists',
-                    'value' => true,
+            'title' => 'Lassen',
+            'queries' => [
+                'people' => [
+                    'schemaVersion' => 1,
+                    'resource' => 'employee',
+                    'operation' => 'search',
                     'filters' => [[
-                        'field' => 'name',
-                        'operator' => 'contains',
-                        'value' => 'Lassen',
+                        'relation' => 'skills',
+                        'operator' => 'exists',
+                        'value' => true,
+                        'filters' => [[
+                            'field' => 'name',
+                            'operator' => 'contains',
+                            'value' => 'Lassen',
+                        ]],
+                    ], [
+                        'field' => 'is_active',
+                        'operator' => 'equals',
+                        'value' => true,
                     ]],
-                ], [
-                    'field' => 'is_active',
-                    'operator' => 'equals',
-                    'value' => true,
-                ]],
-                'fields' => ['first_name', 'last_name', 'role', 'location', 'skills'],
-                'sort' => [['field' => 'last_name', 'direction' => 'asc']],
-                'pagination' => ['page' => 1, 'perPage' => 25],
-                'groupBy' => null,
-                'measure' => 'employees',
+                    'fields' => ['first_name', 'last_name', 'role', 'location', 'skills'],
+                    'sort' => [['field' => 'last_name', 'direction' => 'asc']],
+                    'pagination' => ['page' => 1, 'perPage' => 25],
+                    'groupBy' => null,
+                    'measure' => 'employees',
+                ],
             ],
-            'titleKey' => 'INSIGHTS_TITLE_SKILL',
-            'titleParams' => ['name' => 'Lassen'],
+            'components' => [[
+                'id' => 'people',
+                'type' => 'table',
+                'title' => 'Medewerkers',
+                'query' => 'people',
+                'dataset' => 'employees',
+                'span' => 12,
+                'columns' => [
+                    ['key' => 'name', 'label' => 'Naam'],
+                ],
+            ]],
         ])]);
         config(['insights.model.enabled' => true]);
         $this->app->instance(LanguageModel::class, $model);
 
         $this->postJson('/api/v1/insights/ask', [
-            'question' => 'People who can Lassen',
+            'question' => 'Welke medewerkers hebben vaardigheid Lassen?',
         ])->assertOk()
             ->assertJsonPath('data.status', 'ok')
             ->assertJsonPath('data.meta.interpreter', 'model')
-            ->assertJsonPath('data.datasets.summary.value', 1)
-            ->assertJsonPath('data.datasets.employees.rows.0.name', 'Ada Jansen');
+            ->assertJsonPath('data.datasets.people.summary.value', 1)
+            ->assertJsonPath('data.datasets.people.employees.rows.0.name', 'Ada Jansen');
+
+        $this->assertCount(1, $model->requests);
 
         $prompt = json_encode($model->requests[0]);
         $this->assertIsString($prompt);
@@ -324,10 +333,6 @@ class InsightQueryTest extends TestCase
 
     public function test_a_follow_up_narrows_the_dashboard_and_can_turn_it_into_a_chart(): void
     {
-        $model = new ScriptedLanguageModel(['{"status":"unsupported"}']);
-        config(['insights.model.enabled' => true]);
-        $this->app->instance(LanguageModel::class, $model);
-
         [$role, $utrecht] = $this->place('Utrecht');
         $rotterdam = EmployeeLocation::factory()->create(['name' => 'Rotterdam', 'is_active' => true]);
         $skill = Skill::factory()->create(['name' => 'Lassen', 'is_active' => true]);
@@ -357,7 +362,7 @@ class InsightQueryTest extends TestCase
             ['kpi', 'bar'],
             collect($chart->json('data.layout.components'))->pluck('type')->all(),
         );
-        $this->assertSame([], $model->requests);
+        $this->assertNull($chart->json('data.plan'));
     }
 
     public function test_an_unknown_follow_up_does_not_return_a_new_result(): void

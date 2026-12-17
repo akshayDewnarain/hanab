@@ -131,6 +131,7 @@
         'admin-dashboard',
         'admin-data-transfer',
         'admin-insights',
+        'admin-insights-usage',
         'admin-organogram',
         'admin-messages',
         'admin-account',
@@ -138,12 +139,19 @@
         'admin-settings-security',
         'admin-employees-detail',
         'admin-employees-edit',
+        'admin-work-orders-overview',
+        'admin-work-orders-detail',
+        'admin-customers-overview',
+        'admin-customers-detail',
+        'admin-service-sites-overview',
+        'admin-service-sites-detail',
     ];
     const isStandalone = computed(() => standaloneNames.includes(String(route.name)) || String(route.name).startsWith('admin-help'));
     const pageTitle = computed(() => {
         if (route.name === 'admin-dashboard') return t('DASHBOARD_TITLE');
         if (route.name === 'admin-data-transfer') return t('DATA_TRANSFER_TITLE');
         if (route.name === 'admin-insights') return t('PAGE_TITLE_INSIGHTS');
+        if (route.name === 'admin-insights-usage') return t('PAGE_TITLE_AI_INSIGHTS');
         if (route.name === 'admin-organogram') return t('ORGANOGRAM_TITLE');
         if (route.name === 'admin-messages') return t('MESSAGES_TITLE');
         if (route.name === 'admin-account') return t('ACCOUNT_PROFILE');
@@ -151,6 +159,12 @@
         if (route.name === 'admin-settings-security') return t('ACCOUNT_SECURITY');
         if (route.name === 'admin-employees-detail') return t('EMPLOYEE_PROFILE');
         if (route.name === 'admin-employees-edit') return t('EMPLOYEE_EDIT');
+        if (route.name === 'admin-work-orders-overview') return t('PAGE_TITLE_WORK_ORDERS');
+        if (route.name === 'admin-work-orders-detail') return t('PAGE_TITLE_WORK_ORDER');
+        if (route.name === 'admin-customers-overview') return t('PAGE_TITLE_CUSTOMERS');
+        if (route.name === 'admin-customers-detail') return t('PAGE_TITLE_CUSTOMER');
+        if (route.name === 'admin-service-sites-overview') return t('PAGE_TITLE_SERVICE_SITES');
+        if (route.name === 'admin-service-sites-detail') return t('PAGE_TITLE_SERVICE_SITE');
         if (String(route.name).startsWith('admin-help')) return t('HELP_TITLE');
         return t('PAGE_TITLE_EMPLOYEES');
     });

@@ -93,6 +93,11 @@ export default class Model<T> {
     }
 
     /**
+     * Called after a list-view create succeeds. The default leaves the user on the list.
+     */
+    afterCreate(_response: AxiosResponse): void | Promise<void> {}
+
+    /**
      * Get the entity name in plural
      */
     getEntity(): string {

@@ -19,6 +19,8 @@ export interface ModalComponent {
     /** Return false to keep a sensitive dialog open, for example until recovery codes are saved. */
     allowDismiss?: () => boolean | Promise<boolean>;
     getData?: () => unknown;
+    /** Show a failed save on the fields that are already open. Return true when a field received the error. */
+    applyServerErrors?: (error: unknown) => boolean;
     setData?: (data: unknown) => void;
     setValid?: (valid: boolean) => void;
 }

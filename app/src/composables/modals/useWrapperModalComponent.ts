@@ -108,6 +108,15 @@ export function useWrapperModalComponent(modal: ModalProps, component: Ref<Parti
             await _modalComponent.value.notifyAccepted(action);
         }
 
+        if (typeof _modal.onBeforeClose === 'function') {
+            const data = _modalComponent.value.getData?.();
+            const proceed = await _modal.onBeforeClose(data, _modalComponent.value);
+            if (!proceed) {
+                _loading.value = false;
+                return false;
+            }
+        }
+
         _loading.value = false;
         return true;
     }
