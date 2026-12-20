@@ -10,6 +10,12 @@ This is safe to repeat. Existing demo records are reused. Production is skipped.
 
 All demo accounts use the password `HanabDemo2026`.
 
+## Sign-in and 2FA
+
+Internal demo accounts still use the normal authenticator flow, except on localhost when `LOCAL_TWO_FACTOR_BYPASS=true`.
+
+Customer portal demo accounts can sign in with the password only while `PORTAL_TWO_FACTOR_BYPASS=true`. That skip applies only to portal-only users: a customer membership, and no internal workspace access. It is a temporary demo convenience, because the seeded portal accounts have no authenticator secret. Production ignores the flag. Set `PORTAL_TWO_FACTOR_BYPASS=false` to require 2FA for portal logins again.
+
 | Role | Account | What to show |
 |---|---|---|
 | Field Service and Smoelenboek admin | `admin@hanab.test` | Dashboard, servicemeldingen, work orders, planning, employees |

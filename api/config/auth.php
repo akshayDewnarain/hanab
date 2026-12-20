@@ -138,4 +138,17 @@ return [
 
     'local_two_factor_bypass' => (bool) env('LOCAL_TWO_FACTOR_BYPASS', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo portal two-factor bypass
+    |--------------------------------------------------------------------------
+    |
+    | When this flag is true, a customer-portal account can sign in with a
+    | password only. Internal accounts still need an authenticator.
+    | This is a temporary demo convenience. Production ignores the flag.
+    |
+    */
+
+    'portal_two_factor_bypass' => (bool) env('PORTAL_TWO_FACTOR_BYPASS', true),
+
 ];

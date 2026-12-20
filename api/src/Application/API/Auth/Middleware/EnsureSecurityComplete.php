@@ -4,6 +4,7 @@ namespace Application\API\Auth\Middleware;
 
 use Closure;
 use Domain\Auth\Models\User;
+use Domain\Auth\Support\PortalTwoFactorBypass;
 use Illuminate\Http\Request;
 use Laravel\Sanctum\TransientToken;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +23,11 @@ class EnsureSecurityComplete
     {
         $user = $request->user();
 
-        if (! $user instanceof User || ! $user->hasCompletedSecurity()) {
+        if (! $user instanceof User) {
+            return $this->deny();
+        }
+
+        if (! $user->hasCompletedSecurity() && ! app(PortalTwoFactorBypass::class)->enabled($user)) {
             return $this->deny();
         }
 

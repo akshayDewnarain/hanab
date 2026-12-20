@@ -6,6 +6,7 @@ use Domain\Auth\Http\Requests\LoginRequest;
 use Domain\Auth\Models\User;
 use Domain\Auth\Support\LocalTwoFactorBypass;
 use Domain\Auth\Support\PersistentLogin;
+use Domain\Auth\Support\PortalTwoFactorBypass;
 use Domain\Auth\Support\TwoFactorService;
 use Domain\Support\Helpers\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -15,11 +16,12 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * Password verification starts a second step. It does not open a session
- * or issue an access-api token. The challenge or enrollment endpoints do that.
+ * or issue an access-api token, unless a local or demo portal bypass applies.
+ * The challenge or enrollment endpoints complete a normal sign-in.
  */
 class SessionAuthController
 {
-    public function login(LoginRequest $request, TwoFactorService $twoFactor, LocalTwoFactorBypass $bypass, PersistentLogin $login): JsonResponse
+    public function login(LoginRequest $request, TwoFactorService $twoFactor, LocalTwoFactorBypass $bypass, PortalTwoFactorBypass $portalBypass, PersistentLogin $login): JsonResponse
     {
         $credentials = $request->validated();
         $remember = $request->boolean('remember');
@@ -37,6 +39,17 @@ class SessionAuthController
             ]);
 
             return ApiResponse::error(__('INVALID_CREDENTIALS'));
+        }
+
+        if ($portalBypass->enabled($user)) {
+            $login->establish($user, $remember);
+            $request->session()->regenerate();
+            $this->audit($user, 'login_portal_bypass');
+
+            return ApiResponse::success('Signed in.', [
+                'step' => 'authenticated',
+                'token' => $twoFactor->issueAccessToken($user),
+            ]);
         }
 
         if ($user->two_factor_confirmed_at === null || ! $user->hasCompletedSecurity()) {

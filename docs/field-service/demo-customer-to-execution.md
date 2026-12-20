@@ -1,8 +1,9 @@
 # Field Service 1.6 — Customer-to-execution demonstration
 
-**Updated:** 2026-12-19  
+**Updated:** 2026-12-20  
 **Purpose:** Repeatable local demonstration of the existing customer portal and Field Service flow.  
-**Credentials:** Use the locally provisioned demo accounts. Do not store passwords in this document.
+**Credentials:** Use the locally provisioned demo accounts. Do not store passwords in this document.  
+**Portal sign-in:** On a demo environment, portal-only accounts can sign in with the password only while `PORTAL_TWO_FACTOR_BYPASS=true`. Internal accounts still need an authenticator, except for the localhost bypass. Production ignores the portal bypass.
 
 This sequence uses fictional Rivierenstad records. Leave earlier demonstration records unchanged, including SR-2026-000005, SR-2026-000006, SR-2026-000007 and WO-2026-000013 / WO-2026-000014.
 
