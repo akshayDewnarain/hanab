@@ -41,6 +41,11 @@ class ServiceVisit extends Model
         return $this->hasMany(VisitAssignment::class)->orderBy('id');
     }
 
+    public function findings(): HasMany
+    {
+        return $this->hasMany(WorkOrderFinding::class, 'service_visit_id')->orderBy('id');
+    }
+
     public function activeAssignments(): HasMany
     {
         return $this->assignments()->whereNull('removed_at');

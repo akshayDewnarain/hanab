@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 560" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <filter id="soften" x="-10%" y="-18%" width="120%" height="146%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.8 1.8"/>
+    </filter>
+    <linearGradient id="bottom-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4d8eb8" stop-opacity="0.2"/>
+      <stop offset="0.4" stop-color="#4d8eb8" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#4d8eb8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="dissolve" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.38" stop-color="#fff"/>
+      <stop offset="0.72" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fade-out" maskContentUnits="objectBoundingBox">
+      <rect width="1" height="1" fill="url(#dissolve)"/>
+    </mask>
+  </defs>
+  <g filter="url(#soften)" mask="url(#fade-out)">
+    <path fill="#4d8eb8" fill-opacity="0.22" d="M-12 418C46 404 86 346 128 298C166 256 202 224 254 202V576H-12Z"/>
+    <path fill="#7aafd0" fill-opacity="0.16" d="M-12 462C54 446 98 396 144 352C182 316 210 292 254 274V576H-12Z"/>
+    <path fill="url(#bottom-fade)" d="M-12 508C62 492 112 454 160 416C196 388 222 370 254 354V576H-12Z"/>
+  </g>
+</svg>

@@ -8,19 +8,27 @@ use Domain\Auth\Models\UserInvitation;
 use Domain\Auth\Policies\RolePolicy;
 use Domain\Auth\Policies\UserInvitationPolicy;
 use Domain\Auth\Policies\UserPolicy;
+use Domain\Auth\Support\BootstrapRoleNames;
 use Domain\FieldService\Models\Customer;
+use Domain\FieldService\Models\PlannedMaintenance;
+use Domain\FieldService\Models\ServiceRequest;
 use Domain\FieldService\Models\ServiceSite;
 use Domain\FieldService\Models\WorkOrder;
+use Domain\FieldService\Models\WorkOrderFinding;
 use Domain\FieldService\Policies\CustomerPolicy;
+use Domain\FieldService\Policies\PlannedMaintenancePolicy;
+use Domain\FieldService\Policies\ServiceRequestPolicy;
 use Domain\FieldService\Policies\ServiceSitePolicy;
+use Domain\FieldService\Policies\WorkOrderFindingPolicy;
 use Domain\FieldService\Policies\WorkOrderPolicy;
-use Domain\Auth\Support\BootstrapRoleNames;
 use Domain\Insights\Intelligence\DisabledLanguageModel;
 use Domain\Insights\Intelligence\HttpLanguageModel;
 use Domain\Insights\Intelligence\LanguageModel;
 use Domain\Insights\Observability\ModelTraceBuffer;
 use Domain\Insights\Observability\PlanRepairReport;
 use Domain\Insights\Semantic\SemanticRegistry;
+use Domain\ListViews\Models\ListViewConfig;
+use Domain\ListViews\Policies\ListViewConfigPolicy;
 use Exception;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -65,6 +73,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Customer::class, CustomerPolicy::class);
         Gate::policy(ServiceSite::class, ServiceSitePolicy::class);
         Gate::policy(WorkOrder::class, WorkOrderPolicy::class);
+        Gate::policy(WorkOrderFinding::class, WorkOrderFindingPolicy::class);
+        Gate::policy(ServiceRequest::class, ServiceRequestPolicy::class);
+        Gate::policy(PlannedMaintenance::class, PlannedMaintenancePolicy::class);
+        Gate::policy(ListViewConfig::class, ListViewConfigPolicy::class);
 
         Gate::before(function ($user, $ability) {
             if (method_exists($user, 'hasRole') && $user->hasRole(BootstrapRoleNames::SUPER_ADMIN)) {

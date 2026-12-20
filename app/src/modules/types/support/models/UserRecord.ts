@@ -27,4 +27,8 @@ export type UserRecord = {
     permissions?: Array<string | { id?: number; name: string }>;
     roles?: Array<{ id?: number; name: string }>;
     profile_picture_url?: string;
+    portal_access?: boolean;
+    internal_access?: boolean;
+    modules?: Array<'smoelenboek' | 'field-service'>;
+    insights_access?: boolean;
 };

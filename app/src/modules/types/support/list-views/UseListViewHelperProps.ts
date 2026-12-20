@@ -8,6 +8,7 @@ import type { ListViewActionType } from '@/modules/types/support/list-views/List
  * @property model - API model constructor used for columns, `index`, and bulk destroy.
  * @property detailRouteName - When set, row navigation uses this route name instead of `admin-{entity}-detail`.
  * @property includes - Optional relationship names forwarded to list API `include`.
+ * @property createLabel - Translation key for the default create action. Defaults to the shared create label.
  * @property enableDefaultActions - When false, default header actions may be hidden by the consumer.
  * @property displayHeader - Toggle list header chrome (search, actions).
  * @property displayTableConfiguration - When true, show table column configuration entry point.
@@ -23,6 +24,7 @@ export interface UseListViewHelperProps {
     model: ModelConstructor<unknown>;
     detailRouteName?: string;
     includes?: string[];
+    createLabel?: string;
     enableDefaultActions?: boolean;
     displayHeader?: boolean;
     displayTableConfiguration?: boolean;

@@ -29,6 +29,7 @@ class DemoAccessSeeder extends Seeder
             'view employee_roles',
             'view organization_levels',
             'view messages',
+            'access smoelenboek',
         ];
 
         $employee = Role::query()->firstOrCreate([
@@ -36,6 +37,25 @@ class DemoAccessSeeder extends Seeder
             'guard_name' => $guard,
         ]);
         $employee->syncPermissions($reader);
+
+        $technician = Role::query()->firstOrCreate([
+            'name' => 'technician',
+            'guard_name' => $guard,
+        ]);
+        $technician->syncPermissions([
+            ...$reader,
+            'access field service',
+            'view customers',
+            'view service_sites',
+            'view work_orders',
+            'view service_requests',
+            'view planned_maintenances',
+            'manage work order visits',
+            'assign work order employees',
+            'manage work order tasks',
+            'manage work order materials',
+            'manage work order findings',
+        ]);
 
         $legacy = Role::query()->where('name', 'Medewerker')->where('guard_name', $guard)->first();
         if ($legacy instanceof Role) {

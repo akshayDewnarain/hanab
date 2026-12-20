@@ -44,11 +44,12 @@
     import { UiAuthButton, UiPasswordInput } from '@freelance/vue-ui';
     import http from '@/utils/http';
     import { ref } from 'vue';
-    import { RouterLink, useRouter } from 'vue-router';
+    import { RouterLink, useRoute, useRouter } from 'vue-router';
     import { useI18n } from 'vue-i18n';
     import AuthLayout from '@/components/auth/AuthLayout.vue';
     import AuthTextField from '@/components/auth/AuthTextField.vue';
     import { useAuthStore } from '@/stores/auth.ts';
+    import { homeRouteName, safeRedirectPath } from '@/modules/auth/homeRoute.ts';
 
     defineOptions({
         name: 'login-page',
@@ -61,8 +62,13 @@
     const isSubmitting = ref(false);
 
     const router = useRouter();
+    const route = useRoute();
     const { t } = useI18n();
     const authStore = useAuthStore();
+    const redirectQuery = () => {
+        const redirect = safeRedirectPath(route.query.redirect);
+        return redirect ? { redirect } : {};
+    };
 
     async function login(): Promise<void> {
         if (isSubmitting.value) {
@@ -90,18 +96,19 @@
             const data = response.data.data ?? {};
             if (data.step === 'enroll' && data.onboarding_token) {
                 authStore.onboardingToken = data.onboarding_token;
-                await router.push({ name: 'security-setup' });
+                await router.push({ name: 'security-setup', query: redirectQuery() });
                 return;
             }
             if (data.step === 'challenge' && data.challenge) {
                 authStore.challengeToken = data.challenge;
-                await router.push({ name: 'two-factor' });
+                await router.push({ name: 'two-factor', query: redirectQuery() });
                 return;
             }
             if (data.step === 'authenticated' && data.token) {
                 localStorage.setItem('token', data.token);
                 await authStore.fetchUser();
-                await router.push({ name: 'admin-employees-overview' });
+                const redirect = safeRedirectPath(route.query.redirect);
+                await router.push(redirect ?? { name: homeRouteName(authStore.user) });
                 return;
             }
             error.value = t('LOGIN_FAILED');

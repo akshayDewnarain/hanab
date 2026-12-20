@@ -18,7 +18,8 @@
         :rows="rows"
         :selectable="selectable"
         :show-header="showListHeader"
-        :show-settings="displayTableConfiguration"
+        :show-settings="false"
+        :show-filter-row="quickFilterColumns.length > 0"
         :sort="sortQuery"
         :stats="stats"
         :subtitle="listSubtitle"
@@ -31,13 +32,69 @@
         @reset-filters="resetFilters"
         @row-action="onRowAction"
         @row-click="onRowClick"
-        @settings="openTableConfiguration"
+        @settings="openConfigurations"
         @sort="onSort"
         @stat="onStat"
+        @column-resize="onColumnResize"
+        @column-resize-end="onColumnResizeEnd"
+        @column-width-reset="onColumnWidthReset"
     >
+        <template #leading>
+            <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                <ListViewConfigSelector
+                    :active-id="activeListViewId"
+                    :active-name="activeListViewName"
+                    :active-scope="activeListViewScope"
+                    :preferred-id="preferredListViewId"
+                    :preference-explicit="listViewPreferenceExplicit"
+                    :can-create="canCreateListView"
+                    :global-configs="globalListViews"
+                    :personal-configs="personalListViews"
+                    @select="selectListViewConfig"
+                    @create="openCreateView"
+                    @manage="openConfigurations"
+                />
+                <button
+                    type="button"
+                    class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-list-border bg-list-surface px-2.5 text-[13px] font-medium text-list-text hover:bg-list-row-hover"
+                    @click="openActiveConfiguration"
+                >
+                    <Icon icon="material-symbols:tune" class="size-3.5 text-list-text-muted" />
+                    {{ t('LIST_VIEW_CONFIGURATION') }}
+                </button>
+                <ListViewConfigStatusIndicator v-if="listViewDirty" kind="modified" />
+                <template v-if="listViewDirty">
+                    <button
+                        v-if="canEditListView"
+                        type="button"
+                        class="inline-flex h-8 cursor-pointer items-center rounded-lg bg-primary px-2 text-[13px] font-semibold text-on-brand"
+                        @click="saveActiveView"
+                    >
+                        {{ t('LIST_VIEW_SAVE_VIEW') }}
+                    </button>
+                    <button
+                        v-if="canCreateListView"
+                        type="button"
+                        class="inline-flex h-8 cursor-pointer items-center rounded-lg border border-list-border px-2 text-[13px] font-medium"
+                        @click="openCreateView"
+                    >
+                        {{ t('LIST_VIEW_SAVE_AS_NEW') }}
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex h-8 cursor-pointer items-center rounded-lg px-2 text-[13px] font-medium text-list-text-muted"
+                        @click="discardViewChanges"
+                    >
+                        {{ t('LIST_VIEW_DISCARD') }}
+                    </button>
+                </template>
+            </div>
+        </template>
+
         <template #filters>
             <QuickFilters
                 :key="quickFilterKey"
+                :columns="quickFilterColumns"
                 :entity="props.entity"
                 :filters="filters"
                 :model="props.model"
@@ -57,6 +114,13 @@
                 </span>
                 <span class="min-w-0">{{ cellText(row, listColumn.id) }}</span>
             </div>
+            <span
+                v-else-if="props.entity === 'work-orders' && listColumn.id === 'priority'"
+                class="rounded-full px-2 py-0.5 text-xs font-semibold"
+                :class="cellText(row, listColumn.id) === 'urgent' ? 'bg-primary text-on-brand' : 'bg-list-canvas text-list-text'"
+            >
+                {{ t('GENERAL_' + String(cellText(row, listColumn.id)).toUpperCase()) }}
+            </span>
             <component
                 :is="cellComponent(listColumn.id)"
                 v-else-if="cellComponent(listColumn.id)"
@@ -88,6 +152,9 @@
     import { useListViewHelper } from '@/composables/useListViewHelper';
     import type { DateRange } from '@/components/filters/list-views/DatePickerFilter.vue';
     import QuickFilters from '@/components/filters/list-views/QuickFilters.vue';
+    import ListViewConfigSelector from '@/components/list-views/ListViewConfigSelector.vue';
+    import ListViewConfigStatusIndicator from '@/components/list-views/ListViewConfigStatusIndicator.vue';
+    import { listViewConfigKind } from '@/modules/utils/listViewConfigUi';
     import { useTransferModals } from '@/composables/useTransferModals';
     import { transferPermission } from '@/modules/support/transfer/transferModels';
     import { useAuthStore } from '@/stores/auth';
@@ -127,6 +194,8 @@
         items,
         meta,
         visibleColumns,
+        quickFilterColumns,
+        listViewConfig,
         selectedCount,
         modelInstance,
         fetchData,
@@ -136,7 +205,9 @@
         setListSort,
         removeFilter,
         removeArrayFilter,
-        openTableConfiguration,
+        openListViewConfigDrawer,
+        selectListViewConfig,
+        updateColumnWidth,
         handlePageChange,
         handlePerPageChange,
         clearSelection,
@@ -151,6 +222,16 @@
     } = useListViewHelper(props);
 
     const transferKey = modelInstance.transferKey();
+    const activeListViewId = computed(() => listViewConfig.activeId.value);
+    const activeListViewName = computed(() => listViewConfig.activeName.value);
+    const activeListViewScope = computed(() => listViewConfigKind(listViewConfig.saved.value));
+    const preferredListViewId = computed(() => listViewConfig.preferredId.value);
+    const listViewPreferenceExplicit = computed(() => listViewConfig.preferenceExplicit.value);
+    const listViewDirty = computed(() => listViewConfig.isDirty.value);
+    const canCreateListView = computed(() => listViewConfig.canCreate.value);
+    const canEditListView = computed(() => listViewConfig.canEdit.value);
+    const globalListViews = computed(() => listViewConfig.globalConfigs.value);
+    const personalListViews = computed(() => listViewConfig.personalConfigs.value);
 
     const rows = computed(() => items.value as Record<string, unknown>[]);
 
@@ -168,6 +249,10 @@
             label: t(column.label),
             sortable: column.sortable,
             primary: column.name === 'name',
+            width: column.width,
+            minWidth: 64,
+            maxWidth: 960,
+            resizable: true,
         })),
     );
 
@@ -221,7 +306,7 @@
         }
 
         if (props.enableDefaultActions) {
-            actions.push({ id: 'create', label: t('MODAL_CREATE'), icon: 'add', primary: true });
+            actions.push({ id: 'create', label: t(props.createLabel ?? 'MODAL_CREATE'), icon: 'add', primary: true });
         }
 
         return actions;
@@ -239,7 +324,7 @@
         list: listTitle.value,
         filters: t('FILTER_QUICK_FILTERS'),
         refresh: t('TABLE_REFRESH'),
-        settings: t('TABLE_SETTINGS'),
+        settings: t('LIST_VIEW_CONFIGURATION'),
         search: t('GENERAL_SEARCH_PLACEHOLDER'),
         searchPlaceholder: t('LIST_SEARCH_IN', { entity: entityLabel.value.toLowerCase() }),
         selectPage: t('LIST_SELECT_PAGE'),
@@ -385,6 +470,59 @@
 
     function onRowAction(id: string, row: Record<string, unknown>): void {
         if (id === 'view') navigateToDetail(getItemId(row));
+    }
+
+    function openConfigurations(): void {
+        openListViewConfigDrawer('overview');
+    }
+
+    function openActiveConfiguration(): void {
+        openListViewConfigDrawer(listViewConfig.isReadOnly.value ? 'view' : 'edit');
+    }
+
+    function openCreateView(): void {
+        openListViewConfigDrawer('create');
+    }
+
+    async function saveActiveView(): Promise<void> {
+        await listViewConfig.saveChanges();
+    }
+
+    function discardViewChanges(): void {
+        listViewConfig.discard();
+    }
+
+    function persistVisibleColumnWidths(changedId: string, changedWidth: number, persist: boolean): void {
+        const headers = [...document.querySelectorAll('thead th')];
+        let index = props.selectable ? 1 : 0;
+
+        for (const column of visibleColumns.value) {
+            const header = headers[index];
+            index += 1;
+            const width =
+                column.name === changedId
+                    ? changedWidth
+                    : header instanceof HTMLElement && header.offsetWidth > 0
+                      ? header.offsetWidth
+                      : null;
+            if (width !== null) {
+                updateColumnWidth(column.name, width, false);
+            }
+        }
+
+        updateColumnWidth(changedId, changedWidth, persist);
+    }
+
+    function onColumnResize(id: string, width: number): void {
+        persistVisibleColumnWidths(id, width, false);
+    }
+
+    function onColumnResizeEnd(id: string, width: number): void {
+        persistVisibleColumnWidths(id, width, true);
+    }
+
+    function onColumnWidthReset(id: string): void {
+        updateColumnWidth(id, null, true);
     }
 
     function onSort(id: string): void {

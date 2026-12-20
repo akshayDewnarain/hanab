@@ -12,7 +12,6 @@
                     </aside>
                 </div>
             </div>
-            <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-gradient-to-t from-list-canvas to-transparent"></div>
         </div>
     </PageLayout>
 </template>

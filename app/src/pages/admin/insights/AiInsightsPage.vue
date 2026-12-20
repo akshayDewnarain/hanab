@@ -1,6 +1,7 @@
 <template>
     <PageLayout :label="t('PAGE_TITLE_AI_INSIGHTS')">
-        <header class="mt-4 rounded-2xl border border-list-border bg-list-surface px-4 py-4 shadow-sm sm:px-5">
+        <div class="min-h-0 flex-1 overflow-y-auto pt-4">
+        <header class="rounded-2xl border border-list-border bg-list-surface px-4 py-4 shadow-sm sm:px-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-3">
                     <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-light text-primary" aria-hidden="true">
@@ -207,6 +208,7 @@
                 </div>
             </section>
         </template>
+        </div>
 
         <div v-if="detail" class="fixed inset-0 z-40 flex justify-end bg-black/20" @click.self="detail = null">
             <aside class="h-full w-full max-w-lg overflow-y-auto border-l border-list-border bg-list-surface p-4 shadow-xl" role="dialog" aria-modal="true" :aria-label="t('AI_INSIGHTS_DETAIL')">

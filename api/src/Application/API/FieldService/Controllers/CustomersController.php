@@ -45,7 +45,7 @@ class CustomersController extends BaseAPICrudController
 
     public function destroy(Customer $customer): JsonResponse
     {
-        if ($customer->serviceSites()->exists() || $customer->workOrders()->exists()) {
+        if ($customer->serviceSites()->exists() || $customer->workOrders()->exists() || $customer->serviceRequests()->exists() || $customer->plannedMaintenances()->exists()) {
             abort(409, __('field_service.customer_in_use'));
         }
 

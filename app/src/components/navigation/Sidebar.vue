@@ -1,26 +1,70 @@
 <template>
-    <div ref="asideRef" class="h-full shrink-0">
+    <div ref="asideRef" class="hanab-sidebar h-full shrink-0" :class="{ 'hanab-sidebar--portal': isPortal }">
         <Sidebar
             v-model:expanded="sidebarExpanded"
             :items="navigationItems"
             :footer-items="footerItems"
-            :navigation-label="t('SIDEBAR_NAVIGATION')"
+            :navigation-label="isPortal ? t('PORTAL_NAVIGATION') : t('SIDEBAR_NAVIGATION')"
             :footer-label="t('SIDEBAR_ACTIONS')"
             :collapse-label="t('SIDEBAR_COLLAPSE')"
             :expand-label="t('SIDEBAR_EXPAND')"
             @select="onSelect"
         >
             <template #brand="{ expanded }">
-                <RouterLink
-                    to="/admin/employees"
-                    class="flex items-center justify-center rounded-sm border border-sidebar-logo-border bg-sidebar-logo-background p-1 shadow-sm"
-                >
-                    <img
-                        alt="Hanab"
-                        :class="expanded ? 'h-9 w-auto max-w-full object-contain' : 'h-10 w-10 object-contain'"
-                        :src="expanded ? '/hanab-logo-long.png' : '/hanab-logo.png'"
-                    />
-                </RouterLink>
+                <div class="flex flex-col gap-3">
+                    <RouterLink
+                        :to="homePath"
+                        class="flex items-center justify-center rounded-lg border border-sidebar-logo-border bg-sidebar-logo-background p-1.5 shadow-sm"
+                    >
+                        <img
+                            alt="Hanab"
+                            :class="expanded ? 'h-9 w-auto max-w-full object-contain' : 'h-9 w-9 object-contain'"
+                            :src="expanded ? '/hanab-logo-long.png' : '/hanab-logo.png'"
+                        />
+                    </RouterLink>
+                    <p
+                        v-if="isPortal"
+                        class="hanab-switcher hanab-switcher--static"
+                        :class="{ 'hanab-switcher--collapsed': !expanded }"
+                        :title="expanded ? undefined : t('PORTAL_TITLE')"
+                    >
+                        <Icon class="size-[1.125rem] shrink-0" icon="material-symbols:apartment-rounded" />
+                        <span v-if="expanded" class="truncate">{{ t('PORTAL_TITLE') }}</span>
+                    </p>
+                    <div v-else-if="currentWorkspace">
+                        <button
+                            v-if="canSwitch"
+                            ref="switcherTrigger"
+                            type="button"
+                            class="hanab-switcher"
+                            :class="{ 'hanab-switcher--collapsed': !expanded, 'hanab-switcher--open': switcherOpen }"
+                            :aria-expanded="switcherOpen"
+                            aria-haspopup="menu"
+                            :aria-label="expanded ? t('MODULE_SWITCH') : currentWorkspace.label"
+                            :title="expanded ? undefined : currentWorkspace.label"
+                            @click="toggleSwitcher"
+                            @keydown="onTriggerKeydown"
+                        >
+                            <Icon class="size-[1.125rem] shrink-0" :icon="currentWorkspace.icon" />
+                            <span v-if="expanded" class="min-w-0 flex-1 truncate text-sm font-semibold">{{ currentWorkspace.label }}</span>
+                            <Icon
+                                v-if="expanded"
+                                class="hanab-switcher__chevron size-4 shrink-0"
+                                :class="{ 'hanab-switcher__chevron--open': switcherOpen }"
+                                icon="material-symbols:expand-more-rounded"
+                            />
+                        </button>
+                        <p
+                            v-else
+                            class="hanab-switcher hanab-switcher--static"
+                            :class="{ 'hanab-switcher--collapsed': !expanded }"
+                            :title="expanded ? undefined : currentWorkspace.label"
+                        >
+                            <Icon class="size-[1.125rem] shrink-0" :icon="currentWorkspace.icon" />
+                            <span v-if="expanded" class="truncate">{{ currentWorkspace.label }}</span>
+                        </p>
+                    </div>
+                </div>
             </template>
             <template #icon="{ item }">
                 <Icon v-if="item.icon" :icon="item.icon" />
@@ -28,7 +72,34 @@
         </Sidebar>
     </div>
     <Teleport to="body">
-        <div v-if="settingsOpen" class="fixed inset-0 z-[200] pointer-events-none">
+        <div
+            v-if="switcherOpen && canSwitch"
+            ref="switcherMenu"
+            class="hanab-module-menu"
+            :style="menuStyle"
+            role="menu"
+            :aria-label="t('MODULE_SWITCH')"
+            @keydown="onMenuKeydown"
+        >
+            <button
+                v-for="(option, index) in switchOptions"
+                :key="option.id"
+                :ref="(el) => setMenuItemRef(el, index)"
+                type="button"
+                class="hanab-module-menu__item"
+                :class="{ 'hanab-module-menu__item--active': option.active }"
+                role="menuitem"
+                :aria-current="option.active ? 'true' : undefined"
+                @click="openWorkspace(option.to)"
+            >
+                <Icon class="size-[1.125rem] shrink-0" :icon="option.icon" />
+                <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
+                <Icon v-if="option.active" class="hanab-module-menu__check size-4 shrink-0" icon="material-symbols:check-rounded" />
+            </button>
+        </div>
+    </Teleport>
+    <Teleport to="body">
+        <div v-if="settingsOpen && !isPortal" class="fixed inset-0 z-[200] pointer-events-none">
             <!-- click-away overlay that starts at the sidebar’s right edge -->
             <Transition
                 appear
@@ -96,7 +167,7 @@
 </template>
 
 <script lang="ts" setup>
-    import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+    import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance } from 'vue';
     import type { SidebarItemInterface } from '@/modules/types/support/navigation/SidebarItemInterface';
     import { Sidebar, type SidebarItem } from '@freelance/vue-ui';
     import { Icon } from '@iconify/vue';
@@ -114,8 +185,17 @@
     import SettingSideBarItem from '@/components/navigation/SettingSideBarItem.vue';
     import { useAuthStore } from '@/stores/auth';
     import { knowledgeBaseVisible } from '@/modules/knowledge/visibility';
+    import { landingPath, modulesFor, workspaceForPath, workspaces, type WorkspaceId } from '@/modules/workspaces/registry.ts';
+
+    const props = withDefaults(defineProps<{
+        variant?: 'internal' | 'portal';
+    }>(), {
+        variant: 'internal',
+    });
 
     defineOptions({ name: 'HanabSidebar' });
+
+    const isPortal = computed(() => props.variant === 'portal');
 
     const sidebarExpanded = ref(true);
     const router = useRouter();
@@ -126,8 +206,13 @@
     const { t } = useI18n();
 
     const settingsOpen = ref(false);
+    const switcherOpen = ref(false);
     const settingsLoaded = ref(false);
     const asideRef = ref<HTMLElement | null>(null);
+    const switcherTrigger = ref<HTMLButtonElement | null>(null);
+    const switcherMenu = ref<HTMLElement | null>(null);
+    const menuItemRefs = ref<HTMLButtonElement[]>([]);
+    const menuStyle = ref<Record<string, string>>({});
     const panelLeft = ref(0);
 
     const isInSettingsSection = computed(() => {
@@ -144,87 +229,6 @@
     function onAsideTransitionEnd(e: TransitionEvent) {
         if (e.propertyName === 'width') measurePanelLeft();
     }
-
-    const baseSidebarItems: SidebarItemInterface[] = [
-        {
-            label: 'SIDEBAR_ITEM_DASHBOARD',
-            to: '/admin/dashboard',
-            icon: 'material-symbols:monitoring',
-        },
-        {
-            label: 'SIDEBAR_ITEM_COLLEAGUES',
-            to: '/admin/employees',
-            icon: 'material-symbols:badge-outline-rounded',
-        },
-        {
-            label: 'SIDEBAR_ITEM_WORK_ORDERS',
-            to: '/admin/work-orders',
-            icon: 'material-symbols:assignment-outline-rounded',
-            permissionEntity: 'work_orders',
-        },
-        {
-            label: 'SIDEBAR_ITEM_CUSTOMERS',
-            to: '/admin/customers',
-            icon: 'material-symbols:apartment-rounded',
-            permissionEntity: 'customers',
-        },
-        {
-            label: 'SIDEBAR_ITEM_SERVICE_SITES',
-            to: '/admin/service-sites',
-            icon: 'material-symbols:location-on-outline-rounded',
-            permissionEntity: 'service_sites',
-        },
-        {
-            label: 'SIDEBAR_ITEM_INSIGHTS',
-            to: '/admin/insights',
-            icon: 'material-symbols:query-stats-rounded',
-            role: 'super-admin',
-        },
-        {
-            label: 'SIDEBAR_ITEM_ORGANOGRAM',
-            to: '/admin/organogram',
-            icon: 'material-symbols:account-tree-outline-rounded',
-        },
-        {
-            label: 'SIDEBAR_ITEM_MESSAGES',
-            to: '/admin/messages',
-            icon: 'material-symbols:forum-outline-rounded',
-        },
-        {
-            label: 'KNOWLEDGE_TITLE',
-            to: '/admin/knowledge',
-            icon: 'material-symbols:menu-book-outline-rounded',
-        },
-        {
-            label: 'EMPLOYEE_ROLE',
-            to: '/admin/employee-roles',
-            icon: 'material-symbols:workspace-premium-outline-rounded',
-            permissionEntity: 'employee_roles',
-        },
-        {
-            label: 'ORGANIZATION_LEVEL',
-            to: '/admin/organization-levels',
-            icon: 'material-symbols:layers-outline-rounded',
-            permissionEntity: 'organization_levels',
-        },
-        {
-            label: 'EMPLOYEE_LOCATION',
-            to: '/admin/employee-locations',
-            icon: 'material-symbols:location-on-outline-rounded',
-        },
-        {
-            label: 'GENERAL_SKILL',
-            to: '/admin/skills',
-            icon: 'material-symbols:verified-outline-rounded',
-            permissionEntity: 'skills',
-        },
-        {
-            label: 'GENERAL_CERTIFICATE',
-            to: '/admin/certificates',
-            icon: 'material-symbols:workspace-premium-outline',
-            permissionEntity: 'certificates',
-        },
-    ];
 
     const bottomSidebarItems: SidebarItemInterface[] = [
         //TODO add more?
@@ -257,12 +261,20 @@
             to: '/admin/settings/users',
             icon: 'material-symbols:group-outline-rounded',
         },
+        {
+            label: 'LIST_VIEW_SETTINGS',
+            to: '/admin/settings/list-views',
+            icon: 'material-symbols:view-list-outline-rounded',
+        },
     ];
 
     const visibleSettings = computed(() => settingsSideBarItems.filter((item) => {
         if (item.role && !authStore.hasRole(item.role)) return false;
         if (item.to === '/admin/settings/users') return authStore.canViewEntity('users');
         if (item.to === '/admin/settings/access-control') return authStore.canViewEntity('roles');
+        if (item.to === '/admin/settings/list-views') {
+            return authStore.hasPermission('create list_view_configs') || authStore.hasPermission('update list_view_configs');
+        }
         return true;
     }));
 
@@ -273,6 +285,10 @@
         } catch {
             // Keep navigation usable when browser storage is unavailable.
         }
+    });
+
+    watch(() => currentRoute.fullPath, () => {
+        closeSwitcher();
     });
 
     watch(sidebarExpanded, (expanded) => {
@@ -299,21 +315,34 @@
     }
 
     const navigationItems = computed(() => getSidebarItems().map(toSharedItem));
-    const footerItems = computed<SidebarItem[]>(() => [
-        ...getBottomSidebarItems().map(toSharedItem),
-        toSharedItem({
-            label: 'HELP_TITLE',
-            to: '/admin/help',
-            icon: 'material-symbols:help-outline-rounded',
-        }),
-        {
-            id: 'settings',
-            label: t('SIDEBAR_ITEM_SETTINGS'),
-            icon: 'material-symbols:settings-rounded',
-            active: isInSettingsSection.value,
-        },
-        { id: 'logout', label: t('SIDEBAR_ITEM_LOGOUT'), icon: 'material-symbols:logout-rounded' },
-    ]);
+    const footerItems = computed<SidebarItem[]>(() => {
+        if (isPortal.value) {
+            return [
+                toSharedItem({
+                    label: 'PORTAL_HELP',
+                    to: '/portal/hulp',
+                    icon: 'material-symbols:help-outline-rounded',
+                }),
+                { id: 'logout', label: t('SIDEBAR_ITEM_LOGOUT'), icon: 'material-symbols:logout-rounded' },
+            ];
+        }
+
+        return [
+            ...getBottomSidebarItems().map(toSharedItem),
+            toSharedItem({
+                label: 'HELP_TITLE',
+                to: '/admin/help',
+                icon: 'material-symbols:help-outline-rounded',
+            }),
+            {
+                id: 'settings',
+                label: t('SIDEBAR_ITEM_SETTINGS'),
+                icon: 'material-symbols:settings-rounded',
+                active: isInSettingsSection.value,
+            },
+            { id: 'logout', label: t('SIDEBAR_ITEM_LOGOUT'), icon: 'material-symbols:logout-rounded' },
+        ];
+    });
 
     function onSelect(item: SidebarItem, event: MouseEvent): void {
         if (event.defaultPrevented) return;
@@ -348,10 +377,150 @@
         return [...items, ...bottomSidebarItems];
     }
 
-    function getSidebarItems(): SidebarItemInterface[] {
-        const items: SidebarItemInterface[] = [];
+    const allowedModules = computed(() => modulesFor(authStore.user));
+    const activeWorkspaceId = computed<WorkspaceId | 'modules' | null>(() => {
+        if (currentRoute.path === '/modules') return allowedModules.value.length > 1 ? 'modules' : null;
+        return workspaceForPath(currentRoute.path);
+    });
+    const canSwitch = computed(() => allowedModules.value.length > 1);
+    const homePath = computed(() => (isPortal.value ? '/portal' : landingPath(authStore.user)));
+    const currentWorkspace = computed(() => {
+        if (activeWorkspaceId.value === 'modules') {
+            return { icon: 'material-symbols:apps', label: t('MODULE_ALL') };
+        }
+        const match = workspaces.find((module) => module.id === activeWorkspaceId.value);
+        if (!match) {
+            const only = workspaces.find((module) => module.id === allowedModules.value[0]);
+            if (canSwitch.value || !only) return canSwitch.value ? { icon: 'material-symbols:apps', label: t('MODULE_ALL') } : null;
+            return { icon: only.icon, label: only.id === 'smoelenboek' ? 'Smoelenboek' : 'Field Service' };
+        }
+        return { icon: match.icon, label: match.id === 'smoelenboek' ? 'Smoelenboek' : 'Field Service' };
+    });
+    const switchOptions = computed(() => [
+        ...(allowedModules.value.length > 1 ? [{ id: 'modules', label: t('MODULE_ALL'), icon: 'material-symbols:apps', to: '/modules', active: currentRoute.path === '/modules' }] : []),
+        ...workspaces.filter((module) => allowedModules.value.includes(module.id)).map((module) => ({
+            id: module.id,
+            label: module.id === 'smoelenboek' ? 'Smoelenboek' : 'Field Service',
+            icon: module.icon,
+            to: module.landing,
+            active: activeWorkspaceId.value === module.id,
+        })),
+    ]);
 
-        return [...baseSidebarItems, ...items]
+    function setMenuItemRef(el: Element | ComponentPublicInstance | null, index: number): void {
+        if (el instanceof HTMLButtonElement) menuItemRefs.value[index] = el;
+    }
+
+    function closeSwitcher(restoreFocus = false): void {
+        if (!switcherOpen.value) return;
+        switcherOpen.value = false;
+        menuItemRefs.value = [];
+        if (restoreFocus) switcherTrigger.value?.focus();
+    }
+
+    function placeMenu(): void {
+        const trigger = switcherTrigger.value;
+        if (!trigger) return;
+        const rect = trigger.getBoundingClientRect();
+        const menuWidth = sidebarExpanded.value ? Math.max(Math.round(rect.width), 208) : 220;
+        const gap = 8;
+        const menuHeight = switcherMenu.value?.offsetHeight ?? 148;
+        let top = Math.round(rect.bottom + gap);
+        let left = sidebarExpanded.value ? Math.round(rect.left) : Math.round(rect.right + gap);
+        if (top + menuHeight > window.innerHeight - 8) {
+            top = Math.max(8, Math.round(rect.top - menuHeight - gap));
+        }
+        if (left + menuWidth > window.innerWidth - 8) {
+            left = Math.max(8, window.innerWidth - menuWidth - 8);
+        }
+        menuStyle.value = {
+            top: `${top}px`,
+            left: `${left}px`,
+            width: `${menuWidth}px`,
+        };
+    }
+
+    async function openSwitcher(focusIndex = 0): Promise<void> {
+        switcherOpen.value = true;
+        await nextTick();
+        placeMenu();
+        await nextTick();
+        placeMenu();
+        menuItemRefs.value[focusIndex]?.focus();
+    }
+
+    function toggleSwitcher(): void {
+        if (switcherOpen.value) closeSwitcher();
+        else void openSwitcher(Math.max(0, switchOptions.value.findIndex((option) => option.active)));
+    }
+
+    function openWorkspace(path: string): void {
+        closeSwitcher();
+        void router.push(path);
+    }
+
+    function onTriggerKeydown(event: KeyboardEvent): void {
+        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            void openSwitcher(event.key === 'ArrowDown' ? 0 : Math.max(0, switchOptions.value.findIndex((option) => option.active)));
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            void openSwitcher(switchOptions.value.length - 1);
+        }
+    }
+
+    function onMenuKeydown(event: KeyboardEvent): void {
+        const items = menuItemRefs.value.filter(Boolean);
+        const current = items.findIndex((item) => item === document.activeElement);
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeSwitcher(true);
+            return;
+        }
+        if (event.key === 'Tab') {
+            closeSwitcher();
+            return;
+        }
+        if (!items.length) return;
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            items[(current + 1) % items.length]?.focus();
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            items[(current - 1 + items.length) % items.length]?.focus();
+        } else if (event.key === 'Home') {
+            event.preventDefault();
+            items[0]?.focus();
+        } else if (event.key === 'End') {
+            event.preventDefault();
+            items[items.length - 1]?.focus();
+        }
+    }
+
+    function onDocumentPointer(event: PointerEvent): void {
+        if (!switcherOpen.value) return;
+        const target = event.target as Node | null;
+        if (switcherTrigger.value?.contains(target) || switcherMenu.value?.contains(target)) return;
+        closeSwitcher();
+    }
+
+    function onSwitcherKeydown(event: KeyboardEvent): void {
+        if (event.key === 'Escape') closeSwitcher(true);
+    }
+
+    function getSidebarItems(): SidebarItemInterface[] {
+        if (isPortal.value) {
+            return [
+                { label: 'PORTAL_NAV_OVERVIEW', to: '/portal', icon: 'material-symbols:space-dashboard-outline-rounded', activeExact: true },
+                { label: 'PORTAL_NAV_REQUESTS', to: '/portal/meldingen', icon: 'material-symbols:assignment-outline-rounded' },
+                { label: 'PORTAL_NAV_LOCATIONS', to: '/portal/locaties', icon: 'material-symbols:location-on-outline-rounded' },
+            ];
+        }
+
+        const workspace = workspaces.find((module) => module.id === activeWorkspaceId.value);
+        const source = workspace ? workspace.items : [];
+
+        return source
             .filter((item) => item.to !== '/admin/knowledge' || knowledgeBaseVisible)
             .map((item) => {
                 if (item.role) {
@@ -445,6 +614,9 @@
         asideRef.value?.addEventListener('transitionend', onAsideTransitionEnd);
 
         window.addEventListener('resize', measurePanelLeft);
+        window.addEventListener('resize', placeMenu);
+        window.addEventListener('keydown', onSwitcherKeydown);
+        window.addEventListener('pointerdown', onDocumentPointer);
     });
 
     onBeforeUnmount(() => {
@@ -452,13 +624,183 @@
         ro = null;
         asideRef.value?.removeEventListener('transitionend', onAsideTransitionEnd);
         window.removeEventListener('resize', measurePanelLeft);
+        window.removeEventListener('resize', placeMenu);
+        window.removeEventListener('keydown', onSwitcherKeydown);
+        window.removeEventListener('pointerdown', onDocumentPointer);
     });
 
     watch(
         () => sidebarExpanded.value,
         async () => {
+            closeSwitcher();
             await nextTick();
             measurePanelLeft();
         },
     );
 </script>
+
+<style scoped>
+    .hanab-sidebar {
+        --color-sidebar-background: #b9251c;
+        --color-sidebar-background-gradient-from: #c43328;
+        --color-sidebar-background-gradient-to: #9a1d17;
+        --color-sidebar-hover-background: rgb(128 26 21 / 0.34);
+        --color-sidebar-active-gradient-from: rgb(128 26 21 / 0.62);
+        --color-sidebar-active-gradient-to: rgb(98 18 14 / 0.46);
+        --color-sidebar-item-highlight-dark: rgb(128 26 21 / 0.48);
+        --color-sidebar-border-highlight: rgb(255 255 255 / 0.16);
+        --color-sidebar-text-muted: rgb(255 255 255 / 0.74);
+        --sidebar-wave-image: url('/images/sidebar/hanab-sidebar-wave-smooth.svg?v=5');
+    }
+
+    .hanab-sidebar--portal {
+        --color-sidebar-background: #00416e;
+        --color-sidebar-background-gradient-from: #0a5284;
+        --color-sidebar-background-gradient-to: #002d4d;
+        --color-sidebar-hover-background: rgb(0 45 77 / 0.42);
+        --color-sidebar-active-gradient-from: rgb(0 45 77 / 0.72);
+        --color-sidebar-active-gradient-to: rgb(0 32 56 / 0.56);
+        --color-sidebar-item-highlight-dark: rgb(0 45 77 / 0.5);
+        --color-sidebar-border-highlight: rgb(255 255 255 / 0.16);
+        --color-sidebar-text-muted: rgb(255 255 255 / 0.74);
+        --sidebar-wave-image: url('/images/sidebar/hanab-sidebar-wave-smooth-portal.svg?v=1');
+    }
+
+    .hanab-sidebar--portal .hanab-switcher--static,
+    .hanab-sidebar--portal .hanab-switcher--static:hover {
+        background: rgb(0 45 77 / 0.55);
+    }
+
+    .hanab-sidebar :deep(aside) {
+        isolation: isolate;
+    }
+
+    .hanab-sidebar :deep(aside)::before {
+        content: '';
+        position: absolute;
+        inset: auto 0 16%;
+        z-index: 0;
+        height: clamp(20rem, 40vh, 32rem);
+        pointer-events: none;
+        background: var(--sidebar-wave-image) bottom center / 100% 100% no-repeat;
+    }
+
+    .hanab-sidebar :deep(aside > div) {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hanab-sidebar :deep(aside > div > nav) {
+        background: transparent;
+        background-image: none;
+        border-top: 0;
+        box-shadow: none;
+    }
+
+    .hanab-sidebar :deep(nav) {
+        gap: 0.2rem;
+    }
+
+    .hanab-switcher {
+        display: flex;
+        width: 100%;
+        min-height: 2.25rem;
+        align-items: center;
+        gap: 0.5rem;
+        border: 0;
+        border-radius: 0.7rem;
+        background: #801a15;
+        padding: 0.4rem 0.65rem;
+        color: #fff;
+        text-align: left;
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+        transition: background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .hanab-switcher:hover {
+        background: #92211b;
+    }
+
+    .hanab-switcher:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+
+    .hanab-switcher--open {
+        background: #741814;
+    }
+
+    .hanab-switcher--collapsed {
+        justify-content: center;
+        padding-inline: 0.35rem;
+    }
+
+    .hanab-switcher--static {
+        margin: 0;
+        cursor: default;
+        background: rgb(128 26 21 / 0.55);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .hanab-switcher--static:hover {
+        background: rgb(128 26 21 / 0.55);
+    }
+
+    .hanab-switcher__chevron {
+        transition: transform 0.16s ease;
+    }
+
+    .hanab-switcher__chevron--open {
+        transform: rotate(180deg);
+    }
+
+    .hanab-module-menu {
+        position: fixed;
+        z-index: 80;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        border: 1px solid rgb(15 23 42 / 0.08);
+        border-radius: 0.85rem;
+        background: #fff;
+        padding: 0.4rem;
+        box-shadow: 0 16px 36px rgb(15 23 42 / 0.16), 0 2px 6px rgb(15 23 42 / 0.08);
+    }
+
+    .hanab-module-menu__item {
+        display: flex;
+        width: 100%;
+        min-height: 2.35rem;
+        align-items: center;
+        gap: 0.6rem;
+        border: 0;
+        border-radius: 0.6rem;
+        background: transparent;
+        padding: 0.4rem 0.6rem;
+        color: #10233c;
+        text-align: left;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .hanab-module-menu__item:hover,
+    .hanab-module-menu__item:focus-visible {
+        background: #f4f7fb;
+        outline: none;
+    }
+
+    .hanab-module-menu__item--active {
+        background: #fdecea;
+        color: #8f1d17;
+    }
+
+    .hanab-module-menu__item--active:hover,
+    .hanab-module-menu__item--active:focus-visible {
+        background: #f8d9d6;
+    }
+
+    .hanab-module-menu__check {
+        color: #b9251c;
+    }
+</style>

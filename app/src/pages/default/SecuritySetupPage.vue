@@ -100,10 +100,11 @@
 <script lang="ts" setup>
     import { Collapsible, UiAuthButton, UiDocStep, UiOtpInput, UiQrCode, UiRecoveryCodeList, UiSecurityNotice, UiStepper } from '@freelance/vue-ui';
     import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-    import { RouterLink, useRouter } from 'vue-router';
+    import { RouterLink, useRoute, useRouter } from 'vue-router';
     import { useI18n } from 'vue-i18n';
     import AuthLayout from '@/components/auth/AuthLayout.vue';
     import { useAuthStore } from '@/stores/auth';
+    import { homeRouteName, safeRedirectPath } from '@/modules/auth/homeRoute.ts';
     import { useToastService } from '@/composables/useToastService';
     import http from '@/utils/http';
     import { prepareApiCsrf } from '@/utils/prepareApiCsrf';
@@ -112,6 +113,7 @@
 
     const { t } = useI18n();
     const router = useRouter();
+    const route = useRoute();
     const authStore = useAuthStore();
     const toast = useToastService();
     const token = computed(() => authStore.onboardingToken);
@@ -200,7 +202,8 @@
             clearSecrets();
             await authStore.fetchUser();
             toast.success(t('SECURITY_ACTIVATED'));
-            await router.push({ name: 'admin-employees-overview' });
+            const redirect = safeRedirectPath(route.query.redirect);
+            await router.push(redirect ?? { name: homeRouteName(authStore.user) });
         } catch {
             error.value = t('SECURITY_SETUP_FAILED');
         } finally {

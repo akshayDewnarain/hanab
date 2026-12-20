@@ -21,7 +21,7 @@
             @preference-change="onPreferenceChange"
         >
             <template #search>
-                <ExpertiseSearch presentation="field" shortcut />
+                <ExpertiseSearch v-if="canSearchDirectory" presentation="field" shortcut />
             </template>
             <template #notifications>
                 <NotificationBell
@@ -85,6 +85,7 @@
     import { isThemeAppearance, type ThemeAppearance } from '@/modules/support/theme/themeAppearance';
     import http from '@/utils/http';
     import { knowledgeBaseVisible } from '@/modules/knowledge/visibility';
+    import { modulesFor } from '@/modules/workspaces/registry.ts';
     import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
     import { useI18n } from 'vue-i18n';
     import { useRouter } from 'vue-router';
@@ -104,6 +105,7 @@
     ];
 
     const user = computed(() => authStore.user);
+    const canSearchDirectory = computed(() => modulesFor(authStore.user).includes('smoelenboek'));
 
     const currentLocale = computed(() => (locale.value === 'en' ? 'en' : 'nl'));
 

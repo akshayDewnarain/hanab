@@ -45,7 +45,7 @@ class ServiceSitesController extends BaseAPICrudController
 
     public function destroy(ServiceSite $serviceSite): JsonResponse
     {
-        if ($serviceSite->workOrders()->exists()) {
+        if ($serviceSite->workOrders()->exists() || $serviceSite->serviceRequests()->exists() || $serviceSite->plannedMaintenances()->exists()) {
             abort(409, __('field_service.site_in_use'));
         }
 

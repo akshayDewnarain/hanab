@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Domain\Auth\Models\Role;
 use Domain\Auth\Models\User;
+use Domain\Auth\Models\UserInvitation;
 use Domain\Auth\Services\PermissionService;
 use Domain\Employees\Models\Certificate;
 use Domain\Employees\Models\Employee;
@@ -14,9 +15,11 @@ use Domain\Employees\Models\EmployeeSkill;
 use Domain\Employees\Models\OrganizationLevel;
 use Domain\Employees\Models\Skill;
 use Domain\FieldService\Models\Customer;
+use Domain\FieldService\Models\PlannedMaintenance;
+use Domain\FieldService\Models\ServiceRequest;
 use Domain\FieldService\Models\ServiceSite;
 use Domain\FieldService\Models\WorkOrder;
-use Domain\Auth\Models\UserInvitation;
+use Domain\ListViews\Models\ListViewConfig;
 use Domain\Messages\Models\Message;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
@@ -44,6 +47,9 @@ class PermissionSeeder extends Seeder
             Customer::class,
             ServiceSite::class,
             WorkOrder::class,
+            ServiceRequest::class,
+            PlannedMaintenance::class,
+            ListViewConfig::class,
         ];
 
         $extra = [
@@ -70,8 +76,16 @@ class PermissionSeeder extends Seeder
             'assign work order employees',
             'manage work order tasks',
             'manage work order materials',
+            'manage work order findings',
             'complete work orders',
             'cancel work orders',
+            'resolve service requests',
+            'link service request work orders',
+            'link planned maintenance work orders',
+            'access customer portal',
+            'access smoelenboek',
+            'access field service',
+            'publish service request updates',
         ];
 
         foreach ($models as $modelClass) {

@@ -2,6 +2,8 @@ import '@/modules/types/support/navigation/RouteMeta.ts';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.ts';
 import { knowledgeBaseVisible } from '@/modules/knowledge/visibility';
+import { homeRouteName, landingPath, modulesFor, workspaceForPath } from '@/modules/workspaces/registry.ts';
+import { labelKeyForPath, rememberDestination } from '@/modules/workspaces/recent.ts';
 
 const routes: RouteRecordRaw[] = [
     {
@@ -58,6 +60,78 @@ const routes: RouteRecordRaw[] = [
                 meta: { requiresAuth: false, titleKey: 'TWO_FACTOR_TITLE' },
             },
         ]
+    },
+    {
+        path: '/access-denied',
+        name: 'access-denied',
+        component: () => import('@/pages/default/AccessDeniedPage.vue'),
+        meta: { requiresAuth: true, titleKey: 'MODULE_ACCESS_DENIED_TITLE' },
+    },
+    {
+        path: '/modules',
+        component: () => import('../layouts/AdminLayout.vue'),
+        meta: { requiresAuth: true, titleKey: 'MODULE_HUB_TITLE' },
+        children: [
+            {
+                path: '',
+                name: 'modules',
+                component: () => import('@/pages/admin/ModuleOverviewPage.vue'),
+                meta: { requiresAuth: true, titleKey: 'MODULE_HUB_TITLE' },
+            },
+        ],
+    },
+    {
+        path: '/portal',
+        component: () => import('@/layouts/PortalLayout.vue'),
+        meta: {
+            requiresAuth: true,
+            requiresPortal: true,
+            titleKey: 'PORTAL_TITLE',
+        },
+        children: [
+            {
+                path: '',
+                name: 'portal-home',
+                component: () => import('@/pages/portal/PortalHomePage.vue'),
+                meta: { requiresAuth: true, requiresPortal: true, titleKey: 'PORTAL_NAV_OVERVIEW' },
+            },
+            {
+                path: 'meldingen',
+                name: 'portal-requests',
+                component: () => import('@/pages/portal/PortalRequestListPage.vue'),
+                meta: { requiresAuth: true, requiresPortal: true, titleKey: 'PORTAL_NAV_REQUESTS' },
+            },
+            {
+                path: 'meldingen/nieuw',
+                name: 'portal-request-create',
+                component: () => import('@/pages/portal/PortalRequestCreatePage.vue'),
+                meta: { requiresAuth: true, requiresPortal: true, titleKey: 'PORTAL_CREATE_TITLE' },
+            },
+            {
+                path: 'meldingen/:id/ingediend',
+                name: 'portal-request-created',
+                component: () => import('@/pages/portal/PortalRequestCreatedPage.vue'),
+                meta: { requiresAuth: true, requiresPortal: true, titleKey: 'PORTAL_CREATED_TITLE' },
+            },
+            {
+                path: 'meldingen/:id',
+                name: 'portal-request-detail',
+                component: () => import('@/pages/portal/PortalRequestDetailPage.vue'),
+                meta: { requiresAuth: true, requiresPortal: true, titleKey: 'SERVICE_REQUEST' },
+            },
+            {
+                path: 'locaties',
+                name: 'portal-locations',
+                component: () => import('@/pages/portal/PortalLocationsPage.vue'),
+                meta: { requiresAuth: true, requiresPortal: true, titleKey: 'PORTAL_NAV_LOCATIONS' },
+            },
+            {
+                path: 'hulp',
+                name: 'portal-help',
+                component: () => import('@/pages/portal/PortalHelpPage.vue'),
+                meta: { requiresAuth: true, requiresPortal: true, titleKey: 'PORTAL_HELP' },
+            },
+        ],
     },
     {
         path: '/admin',
@@ -156,6 +230,15 @@ const routes: RouteRecordRaw[] = [
                 },
             },
             {
+                path: 'field-service/dashboard',
+                name: 'admin-field-service-dashboard',
+                component: () => import('@/pages/admin/FieldServiceDashboardPage.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_FS_DASHBOARD',
+                },
+            },
+            {
                 path: 'work-orders',
                 name: 'admin-work-orders-overview',
                 component: () => import('@/pages/admin/list-views/WorkOrderListView.vue'),
@@ -171,6 +254,42 @@ const routes: RouteRecordRaw[] = [
                 meta: {
                     requiresAuth: true,
                     titleKey: 'PAGE_TITLE_WORK_ORDER',
+                },
+            },
+            {
+                path: 'service-requests',
+                name: 'admin-service-requests-overview',
+                component: () => import('@/pages/admin/list-views/ServiceRequestListView.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_SERVICE_REQUESTS',
+                },
+            },
+            {
+                path: 'service-requests/:id',
+                name: 'admin-service-requests-detail',
+                component: () => import('@/pages/admin/detail-views/ServiceRequestDetailPage.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_SERVICE_REQUEST',
+                },
+            },
+            {
+                path: 'planned-maintenances',
+                name: 'admin-planned-maintenances-overview',
+                component: () => import('@/pages/admin/PlannedMaintenanceOverviewPage.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_PLANNED_MAINTENANCES',
+                },
+            },
+            {
+                path: 'planned-maintenances/:id',
+                name: 'admin-planned-maintenances-detail',
+                component: () => import('@/pages/admin/detail-views/PlannedMaintenanceDetailPage.vue'),
+                meta: {
+                    requiresAuth: true,
+                    titleKey: 'PAGE_TITLE_PLANNED_MAINTENANCE',
                 },
             },
             {
@@ -471,6 +590,12 @@ const routes: RouteRecordRaw[] = [
                 meta: { requiresAuth: true, titleKey: 'ACCESS_CONTROL' },
             },
             {
+                path: 'settings/list-views',
+                name: 'admin-settings-list-views',
+                component: () => import('@/pages/admin/settings/ListViewSettingsPage.vue'),
+                meta: { requiresAuth: true, titleKey: 'LIST_VIEW_SETTINGS' },
+            },
+            {
                 path: ':pathMatch(.*)*',
                 name: 'admin-fallback',
                 redirect: { name: 'admin-employees-overview' },
@@ -504,11 +629,33 @@ router.beforeEach(async (to) => {
         }
 
         if (!authStore.user) {
-            return { name: 'login' };
+            return { name: 'login', query: { redirect: to.fullPath } };
         }
 
         if (to.matched.some((route) => route.meta.requiresSuperAdmin) && !authStore.hasRole('super-admin')) {
             return { name: 'admin-employees-overview' };
+        }
+
+        if (to.matched.some((route) => route.meta.requiresPortal) && !authStore.user?.portal_access) {
+            return { name: homeRouteName(authStore.user) };
+        }
+
+        if (to.path.startsWith('/admin') && authStore.user?.portal_access && authStore.user.internal_access === false) {
+            return { name: 'portal-home' };
+        }
+
+        const modules = modulesFor(authStore.user);
+        const workspace = workspaceForPath(to.path);
+        if (workspace && !modules.includes(workspace)) {
+            const destination = landingPath(authStore.user);
+            if (destination !== to.path) return destination;
+        }
+        if ((to.name === 'modules' || to.path === '/modules') && modules.length < 2) {
+            const destination = landingPath(authStore.user);
+            if (destination !== '/modules') return destination;
+        }
+        if (to.name === 'access-denied' && landingPath(authStore.user) !== '/access-denied') {
+            return landingPath(authStore.user);
         }
 
         return true;
@@ -516,6 +663,15 @@ router.beforeEach(async (to) => {
         console.error('fetchUser failed in guard:', error);
         return { name: 'login' };
     }
+});
+
+router.afterEach((to) => {
+    const authStore = useAuthStore();
+    const labelKey = labelKeyForPath(to.path);
+    if (!labelKey || !authStore.user) return;
+    const workspace = workspaceForPath(to.path);
+    if (workspace && !modulesFor(authStore.user).includes(workspace)) return;
+    rememberDestination(authStore.user.id, { path: to.path, labelKey, at: Date.now() });
 });
 
 export default router;

@@ -94,4 +94,18 @@
     --color-header-wave: #243754;
     --color-header-wave-deep: #2d4568;
     --color-header-fade: #1a2740;
+
+    --color-list-view-global-bg: rgba(56, 132, 196, 0.22);
+    --color-list-view-global-fg: #9ec9ef;
+    --color-list-view-personal-bg: rgba(167, 139, 250, 0.2);
+    --color-list-view-personal-fg: #c4b5fd;
+    --color-list-view-system-bg: rgba(148, 163, 184, 0.16);
+    --color-list-view-system-fg: #93a0b5;
+    --color-list-view-active-bg: rgba(61, 214, 140, 0.16);
+    --color-list-view-active-fg: #3dd68c;
+    --color-list-view-default: #f5b942;
+    --color-list-view-modified-bg: rgba(245, 185, 66, 0.18);
+    --color-list-view-modified-fg: #f5b942;
+    --color-list-view-summary: #1a2436;
+    --color-list-view-section: #1a2436;
 }

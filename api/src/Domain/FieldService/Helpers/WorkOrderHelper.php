@@ -55,6 +55,11 @@ class WorkOrderHelper extends BaseHelper
             'tasks',
             'tasks.completedBy',
             'materials',
+            'findings',
+            'findings.creator',
+            'findings.visit',
+            'serviceRequests',
+            'plannedMaintenances',
         ];
     }
 }

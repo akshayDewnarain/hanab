@@ -42,7 +42,10 @@
                     <component :is="modal.component" v-if="modal.component" ref="modalComponentRef" :props="modal.props" />
                 </div>
 
-                <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-list-border bg-list-surface px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <footer
+                    v-if="modal.actions?.length"
+                    class="flex shrink-0 items-center justify-between gap-3 border-t border-list-border bg-list-surface px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                >
                     <div class="flex gap-2">
                         <button
                             v-for="action in dismissActions"

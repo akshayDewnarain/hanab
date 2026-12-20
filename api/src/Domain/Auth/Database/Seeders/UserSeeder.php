@@ -33,21 +33,23 @@ class UserSeeder extends Seeder
         $this->account(
             'admin@hanab.test',
             'admin',
-            Employee::query()
-                ->where('is_active', true)
-                ->whereHas('employeeRole', fn ($query) => $query->where('name', 'Directeur'))
-                ->orderBy('id')
-                ->first(),
+            Employee::query()->where('employee_number', 'ORG-1001')->first()
+                ?? Employee::query()
+                    ->where('is_active', true)
+                    ->whereHas('employeeRole', fn ($query) => $query->where('name', 'Directeur'))
+                    ->orderBy('id')
+                    ->first(),
         );
 
         $this->account(
             'medewerker@hanab.test',
             'employee',
-            Employee::query()
-                ->where('is_active', true)
-                ->whereHas('employeeRole', fn ($query) => $query->where('name', 'Monteur'))
-                ->orderBy('id')
-                ->first(),
+            Employee::query()->where('employee_number', 'ORG-1401')->first()
+                ?? Employee::query()
+                    ->where('is_active', true)
+                    ->whereHas('employeeRole', fn ($query) => $query->where('name', 'Monteur'))
+                    ->orderBy('id')
+                    ->first(),
         );
     }
 
@@ -76,6 +78,11 @@ class UserSeeder extends Seeder
             $user->password_set_at = now();
             $user->save();
         }
+
+        $user->forceFill([
+            'two_factor_confirmed_at' => $user->two_factor_confirmed_at ?? now(),
+            'onboarding_completed_at' => $user->onboarding_completed_at ?? now(),
+        ])->save();
 
         $user->assignRole($role);
     }

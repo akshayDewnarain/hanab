@@ -20,6 +20,20 @@ const messageKeys: Record<string, string> = {
     'Describe how the work was completed.': 'WORK_ORDER_RESOLUTION_REQUIRED',
     'Beschrijf kort hoe het werk is afgerond.': 'WORK_ORDER_RESOLUTION_REQUIRED',
     'The file field must not be greater than 10240 kilobytes.': 'WORK_ORDER_FILE_TOO_LARGE',
+    'This service request is already handled.': 'SERVICE_REQUEST_HANDLED',
+    'Deze servicemelding is al afgehandeld.': 'SERVICE_REQUEST_HANDLED',
+    'The work order does not match the customer or service site on this request.': 'SERVICE_REQUEST_CONTEXT',
+    'De werkopdracht hoort niet bij de klant of servicelocatie van deze melding.': 'SERVICE_REQUEST_CONTEXT',
+    'The customer and service site stay as they are after a work order is linked.': 'SERVICE_REQUEST_CONTEXT_LOCKED',
+    'De klant en servicelocatie blijven staan nadat een werkopdracht is gekoppeld.': 'SERVICE_REQUEST_CONTEXT_LOCKED',
+    'Describe how the request was resolved.': 'SERVICE_REQUEST_RESOLUTION_REQUIRED',
+    'Beschrijf hoe de melding is afgehandeld.': 'SERVICE_REQUEST_RESOLUTION_REQUIRED',
+    'The work order does not match the customer or service site on this planned maintenance.': 'PLANNED_MAINTENANCE_CONTEXT',
+    'De werkopdracht hoort niet bij de klant of servicelocatie van dit geplande onderhoud.': 'PLANNED_MAINTENANCE_CONTEXT',
+    'The customer and service site stay as they are after a work order is linked.': 'PLANNED_MAINTENANCE_CONTEXT_LOCKED',
+    'De klant en servicelocatie blijven staan nadat een werkopdracht is gekoppeld.': 'PLANNED_MAINTENANCE_CONTEXT_LOCKED',
+    'Write a message for the customer.': 'SERVICE_REQUEST_CUSTOMER_UPDATE_REQUIRED',
+    'Schrijf een bericht voor de klant.': 'SERVICE_REQUEST_CUSTOMER_UPDATE_REQUIRED',
 };
 
 export function fieldServiceErrorKey(field: string | undefined, message: string | undefined): string | null {
@@ -29,10 +43,12 @@ export function fieldServiceErrorKey(field: string | undefined, message: string 
     return null;
 }
 
-export function fieldServiceErrorContext(field: string | undefined): 'visit' | 'assignment' | 'file' | 'resolution' | 'page' {
-    if (field === 'planned_start' || field === 'planned_end' || field === 'actual_start' || field === 'actual_end') return 'visit';
+export function fieldServiceErrorContext(field: string | undefined): 'visit' | 'assignment' | 'file' | 'resolution' | 'site' | 'message' | 'page' {
+    if (field === 'planned_start' || field === 'planned_end' || field === 'actual_start' || field === 'actual_end' || field === 'service_visit_id') return 'visit';
+    if (field === 'message') return 'message';
     if (field === 'employee_id') return 'assignment';
     if (field === 'file') return 'file';
     if (field === 'resolution') return 'resolution';
+    if (field === 'service_site_id' || field === 'customer_id' || field === 'work_order_id') return 'site';
     return 'page';
 }

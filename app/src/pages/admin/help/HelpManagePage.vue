@@ -1,5 +1,6 @@
 <template>
-    <PageLayout :label="t('HELP_MANAGE')" class="overflow-y-auto pt-4">
+    <PageLayout :label="t('HELP_MANAGE')">
+        <div class="min-h-0 flex-1 overflow-y-auto pt-4">
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="m-0 text-2xl font-semibold">{{ t('HELP_MANAGE') }}</h1>
@@ -43,6 +44,7 @@
                     </tbody>
                 </table>
             </div>
+        </div>
         </div>
     </PageLayout>
 </template>

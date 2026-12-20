@@ -7,6 +7,7 @@ use Domain\Auth\Models\User;
 use Domain\Employees\Models\Employee;
 use Domain\Employees\Models\EmployeeLocation;
 use Domain\Employees\Models\EmployeeRole;
+use Domain\FieldService\Models\ServiceSite;
 use Domain\FieldService\Models\WorkOrder;
 use Domain\FieldService\Support\WorkOrderNumber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -192,7 +193,7 @@ class WorkOrderTest extends TestCase
             'resolution' => 'Pomp draait weer.',
         ])->assertSuccessful()->assertJsonPath('data.status', 'completed');
 
-        $siteModel = \Domain\FieldService\Models\ServiceSite::query()->findOrFail($site['id']);
+        $siteModel = ServiceSite::query()->findOrFail($site['id']);
         $siteModel->name = 'Gewijzigde locatie';
         $siteModel->save();
 
@@ -600,7 +601,8 @@ class WorkOrderTest extends TestCase
     private function actingAsWith(array $permissions): User
     {
         $user = User::factory()->create();
-        foreach ($permissions as $permission) {
+        $permissions[] = 'access field service';
+        foreach (array_unique($permissions) as $permission) {
             $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
         }
         app(PermissionRegistrar::class)->forgetCachedPermissions();

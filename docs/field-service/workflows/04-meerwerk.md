@@ -1,8 +1,8 @@
 # WF-04 — Meerwerk / aanvullende werkzaamheden
 
 **Specification status:** Proposed workflow; operational details not confirmed by Hanab.  
-**Version:** 0.1 | **Updated:** 2026-12-18  
-**Implementation status:** Mixed — see below.
+**Version:** 0.2 | **Updated:** 2026-12-18  
+**Implementation status:** Findings registration and internal visibility implemented. Approval, quotation and commercial handling remain proposed.
 
 ## Purpose and trigger
 A technician or customer identifies additional work beyond the original assignment.
@@ -25,10 +25,14 @@ Customer/contact or reporter as appropriate; service coordinator/desk; planner/c
 - Work Order terminal or already completed, so new work cannot be edited into it.
 
 ## Data and entities
-WorkOrder, tasks, materials, visits and activity (existing); approval, quote, contract/project grouping (future).
+WorkOrder, WorkOrderFinding, tasks, materials, visits and activity. Approval, quote, contract/project grouping remain future only.
 
 ## Current implementation
-Can capture findings with notes, tasks and files. Separate approval and quotation workflows are **not implemented**.
+Authorized internal users can register a finding on an open Work Order. A finding has a title, optional description, creator, timestamps, and an optional Service Visit that must belong to the same Work Order. Findings are listed on the Work Order **Bevindingen** tab and on the related visit. Creating a finding writes a `finding_added` event on the Work Order activity timeline.
+
+A finding is not a task, material, visit or Work Order. Recording a finding does not create those records, does not change visit or Work Order status, and does not approve additional work.
+
+Closed Work Orders reject new findings. Viewing findings requires `view work_orders`. Creating a finding requires `manage work order findings`.
 
 ## Open decisions / blockers
 D-03, D-05, D-08, D-11, D-14.
@@ -40,11 +44,16 @@ D-03, D-05, D-08, D-11, D-14.
 - Idempotency and history: avoid duplicate records, preserve existing Work Orders and activity as applicable.
 
 ## Implementation increment
-**Next increment:** Not approved. Choose the smallest one after the listed decisions are answered; do not implement an entire future subsystem to complete the demo.
+**This increment:** Register and review findings on the existing Work Order, including visit context and activity history. Not approval, quotation, contract coverage or automatic follow-up work.
+
+**Documentation note:** Version 0.1 said the next increment was not approved. This increment follows the implementation request for findings registration. That request is not a confirmed Hanab decision on meerwerk or approval.
 
 ## Implementation log
-- **Status:** Not started for proposed work; existing MVP functions documented above.
-- **Decision references:** See `../open-decisions.md`.
-- **PR/commit:** —
-- **Tests:** —
-- **Known limitations:** —
+- **Status:** Findings registration is available. Commercial approval and quotation processing remain proposed.
+- **Decision references:** D-03, D-05, D-08, D-11 and D-14 remain open. No coverage, price, quotation or approval state is stored.
+- **PR/commit:** Uncommitted local increment.
+- **Routes:** `/admin/work-orders/:id`, `GET|POST /api/v1/work-orders/{id}/findings`.
+- **Entities:** `WorkOrderFinding` (`work_order_findings`).
+- **Files:** `api/database/migrations/2026_12_18_190000_create_work_order_findings.php`, `api/src/Domain/FieldService/Models/WorkOrderFinding.php`, `api/src/Domain/FieldService/Actions/CreateWorkOrderFindingAction.php`, `api/src/Application/API/FieldService/Controllers/WorkOrderExecutionController.php`, `app/src/pages/admin/detail-views/WorkOrderDetailPage.vue`, `app/src/models/field-service/WorkOrderFinding.ts`.
+- **Tests:** `api/tests/Feature/FieldService/WorkOrderFindingTest.php`. Combined with `ServiceRequestTest`, `PlannedMaintenanceTest`, `EmergencyIntakeTest` and `WorkOrderTest`: 30 passed, 659 assertions. Field Service 1.6 re-ran the Field Service suite: 42 passed, 1046 assertions. Findings behavior was not changed.
+- **Known limitations:** Findings cannot be edited or deleted in this increment. No attachments on the finding itself; existing Work Order attachments remain available. No customer visibility. No automatic follow-up Work Order, visit or task.

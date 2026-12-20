@@ -179,7 +179,7 @@
 <script lang="ts" setup>
     import { Icon } from '@iconify/vue';
     import { Collapsible } from '@freelance/vue-ui';
-    import { onMounted, reactive, watch } from 'vue';
+    import { computed, onMounted, reactive, watch } from 'vue';
     import TableColumn from '@/modules/models/support/list-views/TableColumn.ts';
     import FilterDropdown from '@/components/filters/list-views/FilterDropdown.vue';
     import { useI18n } from 'vue-i18n';
@@ -209,6 +209,8 @@
             layout?: 'inline' | 'sidebar';
             /** When set, the sidebar shows these columns in order, with icons and collapse. */
             discovery?: { name: string; icon: string; label?: string }[];
+            /** Resolved quick-filter columns from the active ListView configuration. */
+            columns?: TableColumn[];
         }>(),
         {
             layout: 'inline',
@@ -222,11 +224,15 @@
 
     const modelInstance = new props.model();
     const discoveryIcons = new Map((props.discovery ?? []).map((section) => [section.name, section.icon]));
-    const quickFilters = props.discovery?.length
-        ? props.discovery
-              .map((section) => modelInstance.columns().find((column) => column.name === section.name))
-              .filter((column): column is TableColumn => Boolean(column))
-        : loadQuickFilterColumns(modelInstance);
+    const quickFilters = computed(() =>
+        props.columns !== undefined
+            ? props.columns
+            : props.discovery?.length
+              ? props.discovery
+                    .map((section) => modelInstance.columns().find((column) => column.name === section.name))
+                    .filter((column): column is TableColumn => Boolean(column))
+              : loadQuickFilterColumns(modelInstance),
+    );
     const openSections = reactive<Record<string, boolean>>({});
     const { getLocalStorageItem } = useLocalStorage();
 
@@ -356,7 +362,7 @@
     };
 
     function initializeFilters(saved: Record<string, unknown>) {
-        quickFilters.forEach((column: TableColumn) => {
+        quickFilters.value.forEach((column: TableColumn) => {
             const effectiveKey = getEffectiveKey(column);
             const value = resolveSavedFilterValue(column, saved);
 
@@ -449,7 +455,7 @@
 
     const adjustFilters = (newValues: Record<string, unknown>) => {
         if (Object.keys(newValues).length === 0) {
-            quickFilters.forEach((column: TableColumn) => {
+            quickFilters.value.forEach((column: TableColumn) => {
                 const effectiveKey = getEffectiveKey(column);
                 if (column.component?.type === TableColumnComponentEnum.BOOLEAN) {
                     _filters[effectiveKey] = undefined;
@@ -464,7 +470,7 @@
         }
 
         // First, clear all existing filters for quick filter columns
-        quickFilters.forEach((column: TableColumn) => {
+        quickFilters.value.forEach((column: TableColumn) => {
             const effectiveKey = getEffectiveKey(column);
             const newValue = resolveSavedFilterValue(column, newValues);
 
@@ -529,7 +535,7 @@
     }
 
     onMounted(() => {
-        quickFilters.forEach((column: TableColumn) => {
+        quickFilters.value.forEach((column: TableColumn) => {
             const effectiveKey = getEffectiveKey(column);
             if (
                 column.component?.type === TableColumnComponentEnum.ENUM ||
@@ -556,7 +562,7 @@
             if (!props.discovery) {
                 return;
             }
-            quickFilters.forEach((column) => {
+            quickFilters.value.forEach((column) => {
                 if (isActive(column)) {
                     openSections[column.name] = true;
                 }

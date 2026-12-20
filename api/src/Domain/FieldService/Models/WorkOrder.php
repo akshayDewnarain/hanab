@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Spatie\MediaLibrary\HasMedia;
@@ -103,6 +104,23 @@ class WorkOrder extends Model implements HasMedia
     public function materials(): HasMany
     {
         return $this->hasMany(WorkOrderMaterial::class)->orderBy('id');
+    }
+
+    public function findings(): HasMany
+    {
+        return $this->hasMany(WorkOrderFinding::class)->orderBy('id');
+    }
+
+    public function serviceRequests(): BelongsToMany
+    {
+        return $this->belongsToMany(ServiceRequest::class, 'service_request_work_order')
+            ->withTimestamps();
+    }
+
+    public function plannedMaintenances(): BelongsToMany
+    {
+        return $this->belongsToMany(PlannedMaintenance::class, 'planned_maintenance_work_order')
+            ->withTimestamps();
     }
 
     public function isClosed(): bool

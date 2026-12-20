@@ -94,6 +94,7 @@
     import { useModalComponent } from '@/composables/modals/useModalComponent';
     import { useToastService } from '@/composables/useToastService';
     import type { ModelConstructor } from '@/modules/types/support/models/ModelConstructor.ts';
+    import { parseStoredListViewConfig, resolveListViewColumns } from '@/modules/utils/listViewConfig';
 
     const props = defineProps<{
         props: Record<string, unknown>;
@@ -156,23 +157,8 @@
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
-
-                if (Array.isArray(parsed)) {
-                    columns.value = parsed.map((savedCol: unknown) => {
-                        const defaultCol = defaultCols.find(
-                            (col: TableColumnInterface) => col.name === (savedCol as TableColumnInterface).name,
-                        );
-                        return defaultCol ? Object.assign({ ...defaultCol }, savedCol) : savedCol;
-                    }) as TableColumnInterface[];
-
-                    const missingCols = defaultCols.filter(
-                        (dc: TableColumnInterface) =>
-                            !parsed.some((sc: unknown) => (sc as Record<string, unknown>).name === dc.name),
-                    );
-                    columns.value.push(...missingCols);
-                } else {
-                    columns.value = defaultCols;
-                }
+                const config = parseStoredListViewConfig(parsed, defaultCols);
+                columns.value = resolveListViewColumns(defaultCols, config);
             } catch {
                 toastService.error('TABLE_CONFIGURATION_LOAD_LOCAL_STORAGE_ERROR');
                 columns.value = defaultCols;

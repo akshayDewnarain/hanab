@@ -1,8 +1,8 @@
 <template>
     <PageLayout :label="t('DASHBOARD_TITLE')">
         <div class="relative flex min-h-0 flex-1 flex-col">
-            <div class="min-h-0 flex-1 overflow-y-auto">
-                <div class="flex min-h-full flex-col gap-3 px-1 pt-1 pb-3">
+            <div class="min-h-0 flex-1 overflow-y-auto pt-4">
+                <div class="flex min-h-full flex-col gap-3 px-1 pb-3">
                     <header class="relative isolate overflow-hidden rounded-2xl border border-list-border bg-[linear-gradient(110deg,var(--color-list-surface)_38%,var(--color-header-fade,#f6f9fe)_100%)] px-5 py-5 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.55)]">
                         <svg
                             class="pointer-events-none absolute inset-0 z-0 h-full w-full max-md:translate-x-[16%] max-md:opacity-75"

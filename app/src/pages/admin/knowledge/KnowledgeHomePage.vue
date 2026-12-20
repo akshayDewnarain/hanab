@@ -1,5 +1,6 @@
 <template>
-    <PageLayout :label="t('KNOWLEDGE_TITLE')" class="overflow-y-auto pt-4">
+    <PageLayout :label="t('KNOWLEDGE_TITLE')">
+        <div class="min-h-0 flex-1 overflow-y-auto pt-4">
         <div class="mx-auto flex w-full max-w-[84rem] flex-col gap-6">
             <header class="flex flex-wrap items-end justify-between gap-4">
                 <div>
@@ -65,6 +66,7 @@
                     <KnowledgeArticleCard v-for="article in recent" :key="article.id" :article="article" />
                 </div>
             </section>
+        </div>
         </div>
     </PageLayout>
 </template>

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Employees;
 
-use Domain\Auth\Models\User;
 use Domain\Employees\Models\Employee;
 use Domain\Employees\Models\EmployeeLocation;
 use Domain\Employees\Models\EmployeeRole;
@@ -72,7 +71,7 @@ class OrganogramTest extends TestCase
         $this->assertIsString($visible);
         $this->assertStringContainsString('1990', $visible);
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAsColleague();
         $hidden = $this->getJson('/api/v1/employees/'.$employee->id)->assertOk()->json('data');
         $this->assertArrayNotHasKey('date_of_birth', $hidden);
     }

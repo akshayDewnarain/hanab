@@ -43,6 +43,21 @@ class Customer extends Model
         return $this->hasMany(WorkOrder::class);
     }
 
+    public function serviceRequests(): HasMany
+    {
+        return $this->hasMany(ServiceRequest::class);
+    }
+
+    public function plannedMaintenances(): HasMany
+    {
+        return $this->hasMany(PlannedMaintenance::class);
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(CustomerMembership::class);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

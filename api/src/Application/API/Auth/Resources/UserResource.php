@@ -4,6 +4,7 @@ namespace Application\API\Auth\Resources;
 
 use Domain\Auth\Http\Resources\UserResource as DomainUserResource;
 use Domain\Auth\Models\User;
+use Domain\Auth\Support\WorkspaceModules;
 use Illuminate\Contracts\Support\Arrayable;
 use JsonSerializable;
 
@@ -41,6 +42,10 @@ class UserResource extends DomainUserResource
             'security_complete' => $this->resource->hasCompletedSecurity(),
             'two_factor_confirmed_at' => $this->resource->two_factor_confirmed_at?->toIso8601String(),
             'profile_picture_url' => $this->resource->getFirstMediaUrl('profile_pictures'),
+            'portal_access' => $this->resource->hasPortalAccess(),
+            'internal_access' => $this->resource->hasInternalWorkspace(),
+            'modules' => WorkspaceModules::forUser($this->resource),
+            'insights_access' => WorkspaceModules::hasInsights($this->resource),
         ];
     }
 }

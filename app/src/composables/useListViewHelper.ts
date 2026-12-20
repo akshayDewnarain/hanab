@@ -1,5 +1,6 @@
 import type { Component } from 'vue';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { useRoute, useRouter } from 'vue-router';
 import { kebabCase, snakeCase } from 'lodash-es';
@@ -23,6 +24,8 @@ import type { ModalResult } from '@/modules/types/support/modals/ModalResult.ts'
 import type { EntityModalDataResult } from '@/modules/types/support/inputs/EntityModalDataResult.ts';
 import { convertToString } from '@/composables/useGlobalHelpers';
 import { normalizeFiltersForColumns } from '@/modules/utils/tableColumnFilters';
+import { createDefaultListViewConfig, serializeListViewConfig } from '@/modules/utils/listViewConfig';
+import type { ListViewConfigData } from '@/modules/types/support/list-views/ListViewConfigData.ts';
 
 import DateComponent from '@/components/table-fields/DateComponent.vue';
 import CurrencyComponent from '@/components/table-fields/CurrencyComponent.vue';
@@ -30,7 +33,8 @@ import BooleanComponent from '@/components/table-fields/BooleanComponent.vue';
 import BadgeComponent from '@/components/table-fields/BadgeComponent.vue';
 import ImageComponent from '@/components/table-fields/ImageComponent.vue';
 import EnumComponent from '@/components/table-fields/EnumComponent.vue';
-import TableConfigurationModal from '@/components/modals/content-modals/TableConfigurationModal.vue';
+import ListViewConfigDrawer from '@/components/list-views/ListViewConfigDrawer.vue';
+import { useListViewConfig } from '@/composables/useListViewConfig';
 import EntityModal from '@/components/modals/content-modals/EntityModal.vue';
 import ConfirmationModal from '@/components/modals/content-modals/ConfirmationModal.vue';
 import TimeComponent from '@/components/table-fields/TimeComponent.vue';
@@ -43,13 +47,14 @@ import type { UseListViewHelperProps } from '@/modules/types/support/list-views/
 export function useListViewHelper(props: UseListViewHelperProps) {
     const { isLoading, setLoading, setContent } = useComponentState();
     const { getLocalStorageItem, setLocalStorageItem } = useLocalStorage();
+    const { t } = useI18n();
     const router = useRouter();
     const route = useRoute();
     const _modalService = useModalService();
     const _toastService = useToastService();
 
     const modelInstance = new props.model();
-    const STORAGE_KEY = `${modelInstance.getEntity()}_table_configuration`;
+    const listViewConfig = useListViewConfig(modelInstance.getEntity(), props.model);
 
     const localSelectedIds = ref<number[]>([]);
     const localSelectedIdsSet = computed(() => new Set(localSelectedIds.value));
@@ -62,7 +67,7 @@ export function useListViewHelper(props: UseListViewHelperProps) {
     const columns = ref<TableColumn[]>([]);
     const items = ref<unknown[]>([]);
     const allSelected = ref<boolean>(false);
-    const storedConfig = ref<TableColumn[] | null>(null);
+    const storedConfig = computed(() => listViewConfig.working.value);
     const meta = ref<Meta>({
         current_page: 1,
         per_page: 10,
@@ -75,10 +80,12 @@ export function useListViewHelper(props: UseListViewHelperProps) {
     let ro: ResizeObserver | null = null;
 
     // Computed properties
-    const visibleColumns = computed(() => {
-        const source: TableColumnInterface[] = storedConfig.value ?? columns.value;
-        return source.filter((column: TableColumnInterface) => column.visible);
-    });
+    const liveColumns = computed(() => (columns.value.length > 0 ? columns.value : modelInstance.columns()));
+
+    const resolvedColumns = computed(() => listViewConfig.resolvedColumns.value);
+    const quickFilterColumns = computed(() => listViewConfig.quickFilterColumns.value);
+
+    const visibleColumns = computed(() => resolvedColumns.value.filter((column: TableColumnInterface) => column.visible));
 
     const filterCount = computed(() => {
         if (!filters.value || typeof filters.value !== 'object') return 0;
@@ -455,68 +462,105 @@ export function useListViewHelper(props: UseListViewHelperProps) {
     };
 
     function refreshStoredConfig() {
-        const config = getLocalStorageItem(STORAGE_KEY);
-        storedConfig.value = Array.isArray(config) && config.length > 0 ? config : null;
+        listViewConfig.replaceWorking(listViewConfig.working.value);
+    }
+
+    function workingConfig(): ListViewConfigData {
+        return listViewConfig.working.value;
+    }
+
+    function updateColumnWidth(name: string, width: number | null, _persist = true): void {
+        if (!listViewConfig.canResize.value) return;
+        listViewConfig.updateColumnWidth(name, width);
+    }
+
+    function applyWorkingQuery(options: { preserveUrl?: boolean } = {}): void {
+        const config = listViewConfig.working.value;
+        const query = route.query;
+        const urlHasFilters = Object.keys(query).some((key) => key.startsWith('filter['));
+        if (!options.preserveUrl || !urlHasFilters) {
+            filters.value = { ...config.filters };
+        }
+        if (!options.preserveUrl || typeof query.sort !== 'string') {
+            sortQuery.value = config.sort ?? '';
+        }
+        if (!options.preserveUrl || typeof query.per_page !== 'string') {
+            meta.value.per_page = config.perPage;
+        }
+        if (!options.preserveUrl || typeof query.search !== 'string') {
+            if (config.search !== undefined) searchQuery.value = config.search;
+        }
+        meta.value.current_page = 1;
+    }
+
+    async function selectListViewConfig(id: number | null): Promise<void> {
+        if (listViewConfig.isDirty.value && !window.confirm(t('LIST_VIEW_DISCARD_CONFIRM'))) {
+            return;
+        }
+        await listViewConfig.select(id, { force: true });
+        applyWorkingQuery();
+        localSelectedIds.value = [];
+        quickFilterKey.value++;
+        await fetchData();
     }
 
     function saveTableConfig(config: TableColumn[]): void {
-        setLocalStorageItem(STORAGE_KEY, config);
+        const serialized = serializeListViewConfig({
+            columns: config,
+            quickFilterOrder: config.filter((column) => column.visible && column.quickFilter).map((column) => column.name),
+            filters: storedConfig.value?.filters ?? filters.value,
+            sort: storedConfig.value?.sort ?? (sortQuery.value || null),
+            perPage: meta.value.per_page,
+            search: storedConfig.value?.search,
+        });
+        listViewConfig.replaceWorking(serialized);
         _toastService.success('TABLE_CONFIGURATION_SAVED');
     }
 
     function resetTableConfig(): void {
-        setLocalStorageItem(STORAGE_KEY, null);
+        listViewConfig.resetToSystem();
         _toastService.success('TABLE_CONFIGURATION_RESET');
     }
 
-    function openTableConfiguration(): void {
+    function openListViewConfigDrawer(start: 'overview' | 'create' | 'edit' | 'duplicate' | 'view' = 'overview'): void {
         _modalService.open({
-            title: `${modelInstance.getEntity()}_table_configuration`.toUpperCase(),
+            title:
+                start === 'overview'
+                    ? 'LIST_VIEW_MANAGE_TITLE'
+                    : start === 'create'
+                      ? 'LIST_VIEW_CREATE_TITLE'
+                      : start === 'duplicate'
+                        ? 'LIST_VIEW_DUPLICATE_TITLE'
+                        : start === 'view'
+                          ? 'LIST_VIEW_VIEW_TITLE'
+                          : 'LIST_VIEW_EDIT_TITLE',
+            headerIcon: 'material-symbols:tune',
             type: ModalType.SLIDE_IN_RIGHT,
-            component: TableConfigurationModal,
+            component: ListViewConfigDrawer,
             props: {
                 entity: props.entity,
-                model: props.model,
+                model: markRaw(props.model),
+                start,
+                record: listViewConfig.saved.value ?? listViewConfig.systemRecord(),
+                config: markRaw(listViewConfig),
+                runtime: {
+                    filters: filters.value,
+                    sort: sortQuery.value || null,
+                    perPage: meta.value.per_page,
+                    search: searchQuery.value,
+                },
             },
-            actions: [
-                {
-                    type: ModalResultType.DISMISS,
-                    name: 'GENERAL_CANCEL',
-                    variant: ModalActionType.DISMISS,
-                    target: ModalActionTarget.CANCEL,
-                },
-                {
-                    type: ModalResultType.ACCEPT,
-                    name: 'GENERAL_RESET',
-                    variant: ModalActionType.PRIMARY_OUTLINE,
-                    target: ModalActionTarget.RESET,
-                    confirm: true,
-                },
-                {
-                    type: ModalResultType.ACCEPT,
-                    name: 'GENERAL_SAVE',
-                    variant: ModalActionType.PRIMARY,
-                    target: ModalActionTarget.SAVE,
-                },
-            ],
-            onAccept: (result: ModalResult | null) => {
-                if (!result || !result.target) return;
-                switch (result.target) {
-                    case ModalActionTarget.SAVE:
-                        saveTableConfig((result.data as { columns: TableColumn[] }).columns);
-                        refreshStoredConfig();
-                        quickFilterKey.value++;
-                        break;
-                    case ModalActionTarget.RESET:
-                        resetTableConfig();
-                        refreshStoredConfig();
-                        quickFilterKey.value++;
-                        break;
-                    default:
-                        break;
-                }
+            actions: [],
+            onDismiss: () => {
+                applyWorkingQuery();
+                quickFilterKey.value++;
+                void fetchData();
             },
         });
+    }
+
+    function openTableConfiguration(): void {
+        openListViewConfigDrawer(listViewConfig.isSystem.value ? 'overview' : 'edit');
     }
 
     // Pagination
@@ -589,6 +633,10 @@ export function useListViewHelper(props: UseListViewHelperProps) {
                         _toastService.error('CUSTOMER_IN_USE');
                     } else if (status === 409 && entity === 'service-sites') {
                         _toastService.error('SERVICE_SITE_IN_USE');
+                    } else if (status === 422 && entity === 'service-requests') {
+                        _toastService.error('SERVICE_REQUEST_DELETE_BLOCKED');
+                    } else if (status === 422 && entity === 'planned-maintenances') {
+                        _toastService.error('PLANNED_MAINTENANCE_DELETE_BLOCKED');
                     } else if (status === 403) {
                         _toastService.error('ACTION_NOT_ALLOWED');
                     } else {
@@ -609,7 +657,12 @@ export function useListViewHelper(props: UseListViewHelperProps) {
 
     const openModal = () => {
         const drawer = modelInstance.createDrawer();
-        const keepFailedCreateOpen = props.entity === 'work-orders';
+        const keepFailedCreateOpen = props.entity === 'work-orders' || props.entity === 'service-requests' || props.entity === 'planned-maintenances';
+        const saveFailedKey = props.entity === 'service-requests'
+            ? 'SERVICE_REQUEST_SAVE_FAILED'
+            : props.entity === 'planned-maintenances'
+                ? 'PLANNED_MAINTENANCE_SAVE_FAILED'
+                : 'WORK_ORDER_SAVE_FAILED';
         let created: AxiosResponse<unknown> | null = null;
         _modalService.open({
             title: snakeCase(modelInstance.getEntitySingular()).toUpperCase() + '_MODAL_CREATE',
@@ -645,7 +698,7 @@ export function useListViewHelper(props: UseListViewHelperProps) {
                           const applied = component.applyServerErrors?.(error) ?? false;
                           if (!applied) {
                               const status = (error as AxiosError).response?.status;
-                              _toastService.error(status === 403 ? 'ACTION_NOT_ALLOWED' : 'WORK_ORDER_SAVE_FAILED');
+                              _toastService.error(status === 403 ? 'ACTION_NOT_ALLOWED' : saveFailedKey);
                           }
                           return false;
                       }
@@ -667,6 +720,8 @@ export function useListViewHelper(props: UseListViewHelperProps) {
                         const saved = created;
                         created = null;
                         await fetchData();
+                        if (props.entity === 'service-requests') _toastService.success('SERVICE_REQUEST_CREATED');
+                        if (props.entity === 'planned-maintenances') _toastService.success('PLANNED_MAINTENANCE_CREATED');
                         await modelInstance.afterCreate(saved);
                     } else {
                         const createdRecord = await modelInstance.create(data.record);
@@ -679,23 +734,23 @@ export function useListViewHelper(props: UseListViewHelperProps) {
     };
 
     function onQuickFiltersMounted(value: boolean): void {
-        if (value) {
-            loadFilters();
-        }
+        if (!value) return;
+        const urlHasFilters = Object.keys(route.query).some((key) => key.startsWith('filter['));
+        if (props.useURLQueries && urlHasFilters) return;
+        if (!listViewConfig.isSystem.value) return;
+        loadFilters();
     }
 
     // Lifecycle
     onMounted(async () => {
         window.addEventListener('resize', updateBarHeight);
 
-        loadFilters();
+        const urlView = typeof route.query.view === 'string' ? route.query.view : null;
+        await listViewConfig.load(urlView);
+        applyWorkingQuery({ preserveUrl: props.useURLQueries });
 
         if (props.useURLQueries) {
             loadRouteParams();
-        }
-        const perPage = getLocalStorageItem(`${props.entity}_perPage`);
-        if (perPage && (!props.useURLQueries || !route.query.per_page)) {
-            meta.value.per_page = parseInt(perPage);
         }
 
         await fetchData();
@@ -723,7 +778,7 @@ export function useListViewHelper(props: UseListViewHelperProps) {
         { immediate: true },
     );
 
-    refreshStoredConfig();
+    listViewConfig.replaceWorking(createDefaultListViewConfig(modelInstance.columns()));
 
     return {
         // State
@@ -740,6 +795,9 @@ export function useListViewHelper(props: UseListViewHelperProps) {
         items,
         allSelected,
         storedConfig,
+        resolvedColumns,
+        quickFilterColumns,
+        listViewConfig,
         meta,
         barInnerRef,
         barHeight,
@@ -761,8 +819,11 @@ export function useListViewHelper(props: UseListViewHelperProps) {
         removeArrayFilter,
         refreshStoredConfig,
         saveTableConfig,
+        updateColumnWidth,
         resetTableConfig,
         openTableConfiguration,
+        openListViewConfigDrawer,
+        selectListViewConfig,
         handlePageChange,
         handlePerPageChange,
         toggleSelectAll,

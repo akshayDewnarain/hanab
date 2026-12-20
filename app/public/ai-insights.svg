@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" role="img" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f2ff"/><stop offset="0.57" stop-color="#d4e5fa"/><stop offset="1" stop-color="#bfd9f3"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#eff6ff"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a3b6d"/><stop offset="1" stop-color="#195b92"/></linearGradient>
+<linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6fc5c8"/><stop offset="1" stop-color="#278d9a"/></linearGradient>
+<linearGradient id="bluebar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8bcbe6"/><stop offset="1" stop-color="#287aaf"/></linearGradient>
+<linearGradient id="frost" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".86"/><stop offset="1" stop-color="#f9fcff" stop-opacity=".65"/></linearGradient>
+<filter id="shadow" x="-40%" y="-50%" width="180%" height="220%"><feDropShadow dx="0" dy="18" stdDeviation="17" flood-color="#1c5383" flood-opacity=".15"/></filter>
+<filter id="faintshadow" x="-40%" y="-50%" width="180%" height="220%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#376b98" flood-opacity=".12"/></filter>
+<clipPath id="clip"><rect width="1000" height="520" rx="27"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+<rect width="1000" height="520" rx="27" fill="url(#sky)"/>
+<ellipse cx="690" cy="110" rx="520" ry="210" fill="#f6fbff" opacity=".28"/>
+<path d="M-85 410 C 155 258, 348 305, 580 390 C 755 450, 870 326, 1100 254 L1100 530 L-85 530Z" fill="#b7d4f4" opacity=".45"/>
+<path d="M-50 495 C210 369,410 400,600 445 C790 494,925 359,1100 375 L1100 550 L-50 550Z" fill="#deedff" opacity=".58"/>
+
+<!-- back panel / analytics cards -->
+<g filter="url(#faintshadow)">
+<rect x="101" y="105" width="412" height="325" rx="25" fill="url(#frost)" stroke="#e0edfa" stroke-width="2"/>
+<rect x="470" y="128" width="411" height="302" rx="25" fill="url(#frost)" stroke="#e0edfa" stroke-width="2"/>
+</g>
+<!-- bar chart foreground -->
+<g filter="url(#shadow)">
+<rect x="157" y="67" width="424" height="375" rx="27" fill="url(#paper)"/>
+<rect x="196" y="116" width="125" height="15" rx="7.5" fill="#bdd4eb"/>
+<rect x="196" y="143" width="204" height="9" rx="4.5" fill="#e1edf9"/>
+<g stroke="#e3eef9" stroke-width="3"><path d="M200 351H542M200 294H542M200 237H542M200 180H542"/></g>
+<g fill="url(#bluebar)"><rect x="236" y="284" width="42" height="67" rx="8"/><rect x="299" y="249" width="42" height="102" rx="8"/><rect x="362" y="213" width="42" height="138" rx="8"/><rect x="425" y="172" width="42" height="179" rx="8"/><rect x="488" y="192" width="42" height="159" rx="8"/></g>
+<path d="M238 211L320 194L383 161L445 174L509 145" stroke="#63afbd" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#2a9fa9"><circle cx="238" cy="211" r="7"/><circle cx="320" cy="194" r="7"/><circle cx="383" cy="161" r="7"/><circle cx="445" cy="174" r="7"/><circle cx="509" cy="145" r="7"/></g>
+<rect x="218" y="380" width="112" height="12" rx="6" fill="#d8e8f8"/><rect x="348" y="380" width="79" height="12" rx="6" fill="#d8e8f8"/>
+</g>
+<!-- floating donut card -->
+<g filter="url(#shadow)">
+<rect x="563" y="108" width="287" height="308" rx="27" fill="url(#paper)"/>
+<rect x="601" y="146" width="136" height="12" rx="6" fill="#c4d9ed"/>
+<circle cx="707" cy="276" r="81" fill="none" stroke="#dfebf7" stroke-width="37"/>
+<circle cx="707" cy="276" r="81" fill="none" stroke="#12446e" stroke-width="37" stroke-dasharray="155 509" transform="rotate(-90 707 276)"/>
+<circle cx="707" cy="276" r="81" fill="none" stroke="#348b98" stroke-width="37" stroke-dasharray="116 509" stroke-dashoffset="-163" transform="rotate(-90 707 276)"/>
+<circle cx="707" cy="276" r="81" fill="none" stroke="#55a8d7" stroke-width="37" stroke-dasharray="111 509" stroke-dashoffset="-287" transform="rotate(-90 707 276)"/>
+<rect x="603" y="389" width="60" height="9" rx="4.5" fill="#bdd9ef"/><rect x="674" y="389" width="56" height="9" rx="4.5" fill="#bdd9ef"/><rect x="742" y="389" width="59" height="9" rx="4.5" fill="#bdd9ef"/>
+</g>
+</g></svg>

@@ -43,6 +43,10 @@ final class WorkOrderGuard
     {
         return $user->can('view customers')
             || $user->can('view work_orders')
-            || $user->can('create work_orders');
+            || $user->can('create work_orders')
+            || $user->can('view service_requests')
+            || $user->can('create service_requests')
+            || $user->can('view planned_maintenances')
+            || $user->can('create planned_maintenances');
     }
 }

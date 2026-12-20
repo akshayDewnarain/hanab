@@ -24,7 +24,11 @@ use Application\API\Employees\Controllers\EmployeeSkillsController;
 use Application\API\Employees\Controllers\OrganizationLevelsController;
 use Application\API\Employees\Controllers\OrganogramController;
 use Application\API\Employees\Controllers\SkillsController;
+use Application\API\FieldService\Controllers\CustomerPortalController;
 use Application\API\FieldService\Controllers\CustomersController;
+use Application\API\FieldService\Controllers\FieldServiceDashboardController;
+use Application\API\FieldService\Controllers\PlannedMaintenancesController;
+use Application\API\FieldService\Controllers\ServiceRequestsController;
 use Application\API\FieldService\Controllers\ServiceSitesController;
 use Application\API\FieldService\Controllers\WorkOrderExecutionController;
 use Application\API\FieldService\Controllers\WorkOrdersController;
@@ -39,6 +43,9 @@ use Application\API\KnowledgeBase\Controllers\KnowledgeArticleController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeAttachmentController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeCatalogController;
 use Application\API\KnowledgeBase\Controllers\KnowledgeCategoryController;
+use Application\API\ListViews\Controllers\ListViewConfigController;
+use Application\API\ListViews\Controllers\ListViewPreferenceController;
+use Application\API\ListViews\Controllers\ListViewSettingsController;
 use Application\API\Messages\Controllers\MessagesController;
 use Application\API\Support\Controllers\TransfersController;
 use Illuminate\Http\Request;
@@ -92,7 +99,7 @@ Route::prefix('v1')
     ->middleware(['auth:sanctum', 'security.complete'])
     ->name('v1.')
     ->group(function () {
-        Route::get('dashboard/people-overview', [PeopleOverviewController::class, 'show'])->name('dashboard.people-overview');
+        Route::get('dashboard/people-overview', [PeopleOverviewController::class, 'show'])->middleware('workspace:smoelenboek')->name('dashboard.people-overview');
         Route::middleware('super-admin')->group(function () {
             Route::get('insights/state', [InsightsController::class, 'show'])->name('insights.state');
             Route::delete('insights/state', [InsightsController::class, 'destroy'])->name('insights.state.destroy');
@@ -112,10 +119,22 @@ Route::prefix('v1')
             Route::get('insights/diagnostics/runs', [InsightDiagnosticsController::class, 'runs'])->name('insights.diagnostics.runs');
             Route::get('insights/diagnostics/runs/{run}', [InsightDiagnosticsController::class, 'show'])->name('insights.diagnostics.show');
         });
-        Route::get('dashboard/actions', [DashboardActionsController::class, 'index'])->name('dashboard.actions');
+        Route::get('dashboard/actions', [DashboardActionsController::class, 'index'])->middleware('workspace:smoelenboek')->name('dashboard.actions');
         Route::get('dashboard/activity', [DashboardActivityController::class, 'index'])->name('dashboard.activity');
 
-        Route::get('organogram', [OrganogramController::class, 'show'])->name('organogram');
+        Route::get('list-view-configs', [ListViewConfigController::class, 'index'])->name('list-view-configs.index');
+        Route::post('list-view-configs', [ListViewConfigController::class, 'store'])->name('list-view-configs.store');
+        Route::get('list-view-configs/{listViewConfig}', [ListViewConfigController::class, 'show'])->whereNumber('listViewConfig')->name('list-view-configs.show');
+        Route::patch('list-view-configs/{listViewConfig}', [ListViewConfigController::class, 'update'])->whereNumber('listViewConfig')->name('list-view-configs.update');
+        Route::delete('list-view-configs/{listViewConfig}', [ListViewConfigController::class, 'destroy'])->whereNumber('listViewConfig')->name('list-view-configs.destroy');
+        Route::post('list-view-configs/{listViewConfig}/duplicate', [ListViewConfigController::class, 'duplicate'])->whereNumber('listViewConfig')->name('list-view-configs.duplicate');
+        Route::put('list-view-configs/{listViewConfig}/default', [ListViewConfigController::class, 'setDefault'])->whereNumber('listViewConfig')->name('list-view-configs.default');
+        Route::get('list-view-preferences', [ListViewPreferenceController::class, 'show'])->name('list-view-preferences.show');
+        Route::put('list-view-preferences', [ListViewPreferenceController::class, 'update'])->name('list-view-preferences.update');
+        Route::get('list-view-settings', [ListViewSettingsController::class, 'show'])->name('list-view-settings.show');
+        Route::put('list-view-settings', [ListViewSettingsController::class, 'update'])->name('list-view-settings.update');
+
+        Route::get('organogram', [OrganogramController::class, 'show'])->middleware('workspace:smoelenboek')->name('organogram');
 
         Route::get('knowledge', [KnowledgeCatalogController::class, 'home'])->name('knowledge.home');
         Route::get('knowledge/search', [KnowledgeCatalogController::class, 'search'])->name('knowledge.search');
@@ -181,74 +200,103 @@ Route::prefix('v1')
         Route::post('transfers/{transferModel}/commit', [TransfersController::class, 'commit'])->name('transfers.commit');
 
         Route::get('expertise-search', [EmployeesController::class, 'expertiseSearch'])
+            ->middleware('workspace:smoelenboek')
             ->name('expertise-search');
 
-        Route::get('employees/locations', [EmployeesController::class, 'locations'])->name('employees.locations');
+        Route::get('employees/locations', [EmployeesController::class, 'locations'])->middleware('workspace:smoelenboek')->name('employees.locations');
 
-        Route::apiResource('customers', CustomersController::class);
-        Route::apiResource('service-sites', ServiceSitesController::class)
-            ->parameters(['service-sites' => 'serviceSite']);
-        Route::apiResource('work-orders', WorkOrdersController::class)
-            ->parameters(['work-orders' => 'workOrder']);
-        Route::post('work-orders/{workOrder}/status', [WorkOrdersController::class, 'status'])->name('work-orders.status');
-        Route::get('work-orders/{workOrder}/activity', [WorkOrderExecutionController::class, 'activity'])->name('work-orders.activity');
-        Route::post('work-orders/{workOrder}/visits', [WorkOrderExecutionController::class, 'storeVisit'])->name('work-orders.visits.store');
-        Route::put('work-orders/{workOrder}/visits/{visit}', [WorkOrderExecutionController::class, 'updateVisit'])->name('work-orders.visits.update');
-        Route::post('work-orders/{workOrder}/visits/{visit}/status', [WorkOrderExecutionController::class, 'visitStatus'])->name('work-orders.visits.status');
-        Route::post('work-orders/{workOrder}/visits/{visit}/assignments', [WorkOrderExecutionController::class, 'assign'])->name('work-orders.assignments.store');
-        Route::delete('work-orders/{workOrder}/assignments/{assignment}', [WorkOrderExecutionController::class, 'unassign'])->name('work-orders.assignments.destroy');
-        Route::post('work-orders/{workOrder}/assignments/{assignment}/accept', [WorkOrderExecutionController::class, 'accept'])->name('work-orders.assignments.accept');
-        Route::post('work-orders/{workOrder}/tasks', [WorkOrderExecutionController::class, 'storeTask'])->name('work-orders.tasks.store');
-        Route::put('work-orders/{workOrder}/tasks/{task}', [WorkOrderExecutionController::class, 'updateTask'])->name('work-orders.tasks.update');
-        Route::post('work-orders/{workOrder}/tasks/{task}/complete', [WorkOrderExecutionController::class, 'completeTask'])->name('work-orders.tasks.complete');
-        Route::delete('work-orders/{workOrder}/tasks/{task}', [WorkOrderExecutionController::class, 'destroyTask'])->name('work-orders.tasks.destroy');
-        Route::post('work-orders/{workOrder}/materials', [WorkOrderExecutionController::class, 'storeMaterial'])->name('work-orders.materials.store');
-        Route::put('work-orders/{workOrder}/materials/{material}', [WorkOrderExecutionController::class, 'updateMaterial'])->name('work-orders.materials.update');
-        Route::delete('work-orders/{workOrder}/materials/{material}', [WorkOrderExecutionController::class, 'destroyMaterial'])->name('work-orders.materials.destroy');
-        Route::post('work-orders/{workOrder}/attachments', [WorkOrderExecutionController::class, 'storeAttachment'])->name('work-orders.attachments.store');
-        Route::get('work-orders/{workOrder}/attachments/{media}', [WorkOrderExecutionController::class, 'downloadAttachment'])->name('work-orders.attachments.download');
-        Route::delete('work-orders/{workOrder}/attachments/{media}', [WorkOrderExecutionController::class, 'destroyAttachment'])->name('work-orders.attachments.destroy');
+        Route::get('portal/me', [CustomerPortalController::class, 'me'])->name('portal.me');
+        Route::get('portal/summary', [CustomerPortalController::class, 'summary'])->name('portal.summary');
+        Route::get('portal/service-sites', [CustomerPortalController::class, 'serviceSites'])->name('portal.service-sites');
+        Route::get('portal/service-requests', [CustomerPortalController::class, 'serviceRequests'])->name('portal.service-requests.index');
+        Route::post('portal/service-requests', [CustomerPortalController::class, 'storeServiceRequest'])->name('portal.service-requests.store');
+        Route::get('portal/service-requests/{serviceRequest}', [CustomerPortalController::class, 'showServiceRequest'])
+            ->whereNumber('serviceRequest')
+            ->name('portal.service-requests.show');
 
-        Route::apiResource('employees', EmployeesController::class)
-            ->parameters([
-                'employees' => 'employee',
-            ]);
-        Route::apiResourceImageActions('employees', 'employee', DeleteEmployeeImageActionController::class);
+        Route::middleware('workspace:field-service')->group(function () {
+            Route::get('field-service/dashboard', [FieldServiceDashboardController::class, 'show'])->name('field-service.dashboard');
+            Route::apiResource('customers', CustomersController::class);
+            Route::apiResource('service-sites', ServiceSitesController::class)
+                ->parameters(['service-sites' => 'serviceSite']);
+            Route::apiResource('work-orders', WorkOrdersController::class)
+                ->parameters(['work-orders' => 'workOrder']);
+            Route::apiResource('service-requests', ServiceRequestsController::class)
+                ->parameters(['service-requests' => 'serviceRequest']);
+            Route::post('service-requests/{serviceRequest}/customer-updates', [ServiceRequestsController::class, 'publishCustomerUpdate'])->name('service-requests.customer-updates.store');
+            Route::post('service-requests/{serviceRequest}/status', [ServiceRequestsController::class, 'status'])->name('service-requests.status');
+            Route::post('service-requests/{serviceRequest}/work-orders', [ServiceRequestsController::class, 'linkWorkOrder'])->name('service-requests.work-orders.link');
+            Route::get('service-requests/{serviceRequest}/activity', [ServiceRequestsController::class, 'activity'])->name('service-requests.activity');
+            Route::get('planned-maintenances/calendar', [PlannedMaintenancesController::class, 'calendar'])->name('planned-maintenances.calendar');
+            Route::apiResource('planned-maintenances', PlannedMaintenancesController::class)
+                ->parameters(['planned-maintenances' => 'plannedMaintenance']);
+            Route::post('planned-maintenances/{plannedMaintenance}/work-orders', [PlannedMaintenancesController::class, 'linkWorkOrder'])->name('planned-maintenances.work-orders.link');
+            Route::post('work-orders/{workOrder}/status', [WorkOrdersController::class, 'status'])->name('work-orders.status');
+            Route::get('work-orders/{workOrder}/activity', [WorkOrderExecutionController::class, 'activity'])->name('work-orders.activity');
+            Route::post('work-orders/{workOrder}/visits', [WorkOrderExecutionController::class, 'storeVisit'])->name('work-orders.visits.store');
+            Route::put('work-orders/{workOrder}/visits/{visit}', [WorkOrderExecutionController::class, 'updateVisit'])->name('work-orders.visits.update');
+            Route::post('work-orders/{workOrder}/visits/{visit}/status', [WorkOrderExecutionController::class, 'visitStatus'])->name('work-orders.visits.status');
+            Route::post('work-orders/{workOrder}/visits/{visit}/assignments', [WorkOrderExecutionController::class, 'assign'])->name('work-orders.assignments.store');
+            Route::delete('work-orders/{workOrder}/assignments/{assignment}', [WorkOrderExecutionController::class, 'unassign'])->name('work-orders.assignments.destroy');
+            Route::post('work-orders/{workOrder}/assignments/{assignment}/accept', [WorkOrderExecutionController::class, 'accept'])->name('work-orders.assignments.accept');
+            Route::post('work-orders/{workOrder}/tasks', [WorkOrderExecutionController::class, 'storeTask'])->name('work-orders.tasks.store');
+            Route::put('work-orders/{workOrder}/tasks/{task}', [WorkOrderExecutionController::class, 'updateTask'])->name('work-orders.tasks.update');
+            Route::post('work-orders/{workOrder}/tasks/{task}/complete', [WorkOrderExecutionController::class, 'completeTask'])->name('work-orders.tasks.complete');
+            Route::delete('work-orders/{workOrder}/tasks/{task}', [WorkOrderExecutionController::class, 'destroyTask'])->name('work-orders.tasks.destroy');
+            Route::get('work-orders/{workOrder}/findings', [WorkOrderExecutionController::class, 'findings'])->name('work-orders.findings.index');
+            Route::post('work-orders/{workOrder}/findings', [WorkOrderExecutionController::class, 'storeFinding'])->name('work-orders.findings.store');
+            Route::post('work-orders/{workOrder}/materials', [WorkOrderExecutionController::class, 'storeMaterial'])->name('work-orders.materials.store');
+            Route::put('work-orders/{workOrder}/materials/{material}', [WorkOrderExecutionController::class, 'updateMaterial'])->name('work-orders.materials.update');
+            Route::delete('work-orders/{workOrder}/materials/{material}', [WorkOrderExecutionController::class, 'destroyMaterial'])->name('work-orders.materials.destroy');
+            Route::post('work-orders/{workOrder}/attachments', [WorkOrderExecutionController::class, 'storeAttachment'])->name('work-orders.attachments.store');
+            Route::get('work-orders/{workOrder}/attachments/{media}', [WorkOrderExecutionController::class, 'downloadAttachment'])->name('work-orders.attachments.download');
+            Route::delete('work-orders/{workOrder}/attachments/{media}', [WorkOrderExecutionController::class, 'destroyAttachment'])->name('work-orders.attachments.destroy');
+        });
 
-        Route::apiResource('employee-roles', EmployeeRolesController::class)
-            ->parameters([
-                'employee-roles' => 'employee_role',
-            ]);
+        Route::get('employees', [EmployeesController::class, 'index'])->middleware('workspace:employee-lookup')->name('employees.index');
+        Route::middleware('workspace:smoelenboek')->group(function () {
+            Route::apiResource('employees', EmployeesController::class)
+                ->except(['index'])
+                ->parameters([
+                    'employees' => 'employee',
+                ]);
+            Route::apiResourceImageActions('employees', 'employee', DeleteEmployeeImageActionController::class);
 
-        Route::apiResource('organization-levels', OrganizationLevelsController::class)
-            ->parameters([
-                'organization-levels' => 'organization_level',
-            ]);
+            Route::apiResource('employee-roles', EmployeeRolesController::class)
+                ->parameters([
+                    'employee-roles' => 'employee_role',
+                ]);
 
-        Route::apiResource('employee-locations', EmployeeLocationsController::class)
-            ->parameters([
-                'employee-locations' => 'employee_location',
-            ]);
+            Route::apiResource('organization-levels', OrganizationLevelsController::class)
+                ->parameters([
+                    'organization-levels' => 'organization_level',
+                ]);
 
-        Route::apiResource('skills', SkillsController::class)
-            ->parameters([
-                'skills' => 'skill',
-            ]);
+            Route::apiResource('employee-locations', EmployeeLocationsController::class)
+                ->parameters([
+                    'employee-locations' => 'employee_location',
+                ]);
 
-        Route::apiResource('certificates', CertificatesController::class)
-            ->parameters([
-                'certificates' => 'certificate',
-            ]);
+            Route::apiResource('skills', SkillsController::class)
+                ->parameters([
+                    'skills' => 'skill',
+                ]);
 
-        Route::apiResource('employee-skills', EmployeeSkillsController::class)
-            ->parameters([
-                'employee-skills' => 'employee_skill',
-            ]);
+            Route::apiResource('certificates', CertificatesController::class)
+                ->parameters([
+                    'certificates' => 'certificate',
+                ]);
 
-        Route::apiResource('employee-certificates', EmployeeCertificatesController::class)
-            ->parameters([
-                'employee-certificates' => 'employee_certificate',
-            ]);
+            Route::apiResource('employee-skills', EmployeeSkillsController::class)
+                ->parameters([
+                    'employee-skills' => 'employee_skill',
+                ]);
+
+            Route::apiResource('employee-certificates', EmployeeCertificatesController::class)
+                ->parameters([
+                    'employee-certificates' => 'employee_certificate',
+                ]);
+        });
 
         Route::get('security/account', [AccountSecurityController::class, 'show'])->name('security.account');
         Route::get('security/session', [AccountSecurityController::class, 'currentSession'])->name('security.session');

@@ -1,5 +1,6 @@
 <template>
-    <PageLayout :label="t('HELP_EDIT')" class="overflow-y-auto pt-4">
+    <PageLayout :label="t('HELP_EDIT')">
+        <div class="min-h-0 flex-1 overflow-y-auto pt-4">
         <div class="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -128,6 +129,7 @@
                     </ul>
                 </section>
             </aside>
+        </div>
         </div>
     </PageLayout>
 </template>

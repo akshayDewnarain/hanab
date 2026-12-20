@@ -109,6 +109,10 @@ class WorkOrdersController extends BaseAPICrudController
             'visits.assignments.employee',
             'tasks.completedBy',
             'materials',
+            'findings.creator',
+            'findings.visit',
+            'serviceRequests',
+            'plannedMaintenances',
         ];
     }
 

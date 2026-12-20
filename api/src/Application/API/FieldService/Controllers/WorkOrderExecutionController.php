@@ -2,15 +2,19 @@
 
 namespace Application\API\FieldService\Controllers;
 
+use Application\API\FieldService\Requests\WorkOrderFindingRequest;
+use Application\API\FieldService\Resources\WorkOrderFindingResource;
 use Application\API\FieldService\Resources\WorkOrderResource;
 use Domain\Employees\Models\Employee;
 use Domain\FieldService\Actions\AssignEmployeeAction;
 use Domain\FieldService\Actions\CreateServiceVisitAction;
+use Domain\FieldService\Actions\CreateWorkOrderFindingAction;
 use Domain\FieldService\Actions\RemoveAssignmentAction;
 use Domain\FieldService\Actions\SaveWorkOrderMaterialAction;
 use Domain\FieldService\Actions\SaveWorkOrderTaskAction;
 use Domain\FieldService\Actions\TransitionServiceVisitAction;
 use Domain\FieldService\Actions\UpdateServiceVisitAction;
+use Domain\FieldService\DataTransferObjects\WorkOrderFindingData;
 use Domain\FieldService\Enums\AssignmentRole;
 use Domain\FieldService\Enums\VisitStatus;
 use Domain\FieldService\Models\ServiceVisit;
@@ -126,6 +130,25 @@ class WorkOrderExecutionController
                 'employee_id' => $assignment->employee_id,
             ]);
         }
+
+        return $this->order($workOrder);
+    }
+
+    public function findings(WorkOrder $workOrder): JsonResponse
+    {
+        WorkOrderGuard::permit('view work_orders');
+        $workOrder->load(['findings.creator', 'findings.visit']);
+
+        return WorkOrderFindingResource::collection($workOrder->findings)->response();
+    }
+
+    public function storeFinding(WorkOrderFindingRequest $request, WorkOrder $workOrder): JsonResponse
+    {
+        WorkOrderGuard::permit('manage work order findings');
+        CreateWorkOrderFindingAction::make()->execute(
+            $workOrder,
+            WorkOrderFindingData::from($request->validated()),
+        );
 
         return $this->order($workOrder);
     }
@@ -257,6 +280,10 @@ class WorkOrderExecutionController
             'visits.assignments.employee',
             'tasks.completedBy',
             'materials',
+            'findings.creator',
+            'findings.visit',
+            'serviceRequests',
+            'plannedMaintenances',
         ]);
 
         return WorkOrderResource::make($workOrder)->response();

@@ -7,10 +7,12 @@ use Domain\Auth\DataTransferObjects\UserData;
 use Domain\Auth\Enums\UserStatus;
 use Domain\Auth\Notifications\ResetPasswordNotification;
 use Domain\Employees\Models\Employee;
+use Domain\FieldService\Models\CustomerMembership;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -87,6 +89,27 @@ class User extends Authenticatable implements HasMedia
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function customerMembership(): HasOne
+    {
+        return $this->hasOne(CustomerMembership::class);
+    }
+
+    public function hasPortalAccess(): bool
+    {
+        return $this->customerMembership()->exists();
+    }
+
+    public function hasInternalWorkspace(): bool
+    {
+        if ($this->hasRole('super-admin') || $this->hasRole('admin') || $this->hasRole('employee') || $this->hasRole('Medewerker')) {
+            return true;
+        }
+
+        return $this->getAllPermissions()->contains(
+            fn ($permission): bool => $permission->name !== 'access customer portal',
+        );
     }
 
     public function invitations(): HasMany

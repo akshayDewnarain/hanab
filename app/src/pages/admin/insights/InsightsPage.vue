@@ -1,5 +1,5 @@
 <template>
-    <PageLayout class="!gap-3 !pb-0" :label="t('PAGE_TITLE_INSIGHTS')">
+    <PageLayout class="!gap-3 !pb-0" :bottom-fade="false" :label="t('PAGE_TITLE_INSIGHTS')">
         <header class="relative isolate mt-4 shrink-0 overflow-hidden rounded-2xl border border-list-border bg-[linear-gradient(110deg,var(--color-list-surface)_38%,var(--color-header-fade,#f6f9fe)_100%)] px-4 py-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.55)] sm:px-5">
             <svg class="pointer-events-none absolute inset-0 z-0 h-full w-full max-md:translate-x-[16%] max-md:opacity-75" viewBox="0 0 800 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path d="M345 150 C470 92 565 17 800 -14 L800 150 Z" class="fill-[var(--color-header-wave,#dceaf9)] opacity-50" />

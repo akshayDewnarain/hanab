@@ -42,11 +42,12 @@
 <script lang="ts" setup>
     import { UiAuthButton, UiOtpInput } from '@freelance/vue-ui';
     import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-    import { useRouter } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
     import { useI18n } from 'vue-i18n';
     import AuthLayout from '@/components/auth/AuthLayout.vue';
     import AuthTextField from '@/components/auth/AuthTextField.vue';
     import { useAuthStore } from '@/stores/auth';
+    import { homeRouteName, safeRedirectPath } from '@/modules/auth/homeRoute.ts';
     import http from '@/utils/http';
     import { prepareApiCsrf } from '@/utils/prepareApiCsrf';
 
@@ -54,6 +55,7 @@
 
     const { t } = useI18n();
     const router = useRouter();
+    const route = useRoute();
     const authStore = useAuthStore();
     const code = ref('');
     const recovery = ref(false);
@@ -102,13 +104,15 @@
             if (data.step === 'enroll' && data.onboarding_token) {
                 authStore.challengeToken = null;
                 authStore.onboardingToken = data.onboarding_token;
-                await router.push({ name: 'security-setup' });
+                const redirect = safeRedirectPath(route.query.redirect);
+                await router.push({ name: 'security-setup', query: redirect ? { redirect } : {} });
                 return;
             }
             localStorage.setItem('token', data.token);
             authStore.challengeToken = null;
             await authStore.fetchUser();
-            await router.push({ name: 'admin-employees-overview' });
+            const redirect = safeRedirectPath(route.query.redirect);
+            await router.push(redirect ?? { name: homeRouteName(authStore.user) });
         } catch {
             error.value = t('SECURITY_CODE_INVALID');
         } finally {

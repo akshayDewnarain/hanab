@@ -3,12 +3,14 @@
 namespace Application\API\FieldService\Resources;
 
 use Carbon\CarbonInterface;
+use Domain\Auth\Models\User;
 use Domain\Employees\Models\Employee;
 use Domain\FieldService\Enums\TaskStatus;
 use Domain\FieldService\Enums\VisitStatus;
 use Domain\FieldService\Models\ServiceVisit;
 use Domain\FieldService\Models\VisitAssignment;
 use Domain\FieldService\Models\WorkOrder;
+use Domain\FieldService\Models\WorkOrderFinding;
 use Domain\FieldService\Models\WorkOrderMaterial;
 use Domain\FieldService\Models\WorkOrderTask;
 use Domain\Support\Http\Resources\BaseResource;
@@ -52,6 +54,8 @@ class WorkOrderResource extends BaseResource
             'customer' => $order->relationLoaded('customer') && $order->customer ? [
                 'id' => $order->customer->id,
                 'name' => $order->customer->name,
+                'email' => $order->customer->email,
+                'phone' => $order->customer->phone,
             ] : null,
             'service_site' => $order->relationLoaded('serviceSite') && $order->serviceSite ? [
                 'id' => $order->serviceSite->id,
@@ -80,6 +84,9 @@ class WorkOrderResource extends BaseResource
             $payload['materials'] = $order->relationLoaded('materials')
                 ? $order->materials->map(fn (WorkOrderMaterial $material): array => $this->material($material))->values()->all()
                 : [];
+            $payload['findings'] = $order->relationLoaded('findings')
+                ? $order->findings->map(fn (WorkOrderFinding $finding): array => $this->finding($finding))->values()->all()
+                : [];
             $payload['attachments'] = $order->getMedia('attachments')->map(fn (Media $media): array => [
                 'id' => $media->id,
                 'name' => $media->name,
@@ -95,6 +102,20 @@ class WorkOrderResource extends BaseResource
                 'completed' => $tasks->filter(fn (WorkOrderTask $task): bool => $task->status === TaskStatus::Completed)->count(),
             ];
             $payload['material_totals'] = $this->materialTotals();
+            $payload['service_requests'] = $order->relationLoaded('serviceRequests')
+                ? $order->serviceRequests->map(fn ($request): array => [
+                    'id' => $request->id,
+                    'reference' => $request->reference,
+                    'title' => $request->title,
+                ])->values()->all()
+                : [];
+            $payload['planned_maintenances'] = $order->relationLoaded('plannedMaintenances')
+                ? $order->plannedMaintenances->map(fn ($maintenance): array => [
+                    'id' => $maintenance->id,
+                    'title' => $maintenance->title,
+                    'planned_date' => $maintenance->planned_date?->toDateString(),
+                ])->values()->all()
+                : [];
         }
 
         return $payload;
@@ -117,6 +138,43 @@ class WorkOrderResource extends BaseResource
             'assignments' => $visit->relationLoaded('assignments')
                 ? $visit->assignments->map(fn (VisitAssignment $assignment): array => $this->assignment($assignment))->values()->all()
                 : [],
+            'findings' => $this->resource->relationLoaded('findings')
+                ? $this->resource->findings
+                    ->filter(fn (WorkOrderFinding $finding): bool => $finding->service_visit_id === $visit->id)
+                    ->map(fn (WorkOrderFinding $finding): array => $this->finding($finding))
+                    ->values()
+                    ->all()
+                : [],
+            'finding_count' => $this->resource->relationLoaded('findings')
+                ? $this->resource->findings->filter(fn (WorkOrderFinding $finding): bool => $finding->service_visit_id === $visit->id)->count()
+                : 0,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function finding(WorkOrderFinding $finding): array
+    {
+        $creator = $finding->relationLoaded('creator') ? $finding->creator : null;
+        $visit = $finding->relationLoaded('visit') ? $finding->visit : null;
+
+        return [
+            'id' => $finding->id,
+            'work_order_id' => $finding->work_order_id,
+            'service_visit_id' => $finding->service_visit_id,
+            'title' => $finding->title,
+            'description' => $finding->description,
+            'created_by' => $finding->created_by,
+            'created_by_name' => $creator instanceof User ? $creator->name : null,
+            'created_at' => $this->iso($finding->created_at),
+            'updated_at' => $this->iso($finding->updated_at),
+            'visit' => $visit instanceof ServiceVisit ? [
+                'id' => $visit->id,
+                'planned_start' => $this->iso($visit->planned_start),
+                'planned_end' => $this->iso($visit->planned_end),
+                'status' => $visit->status?->value,
+            ] : null,
         ];
     }
 

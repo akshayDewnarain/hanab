@@ -1,7 +1,5 @@
 <template>
-    <div class="flex h-full w-full flex-col">
-        <ListView entity="work-orders" :enable-default-actions="canCreate" :model="WorkOrder" />
-    </div>
+    <ListView entity="work-orders" :enable-default-actions="canCreate" :model="WorkOrder" />
 </template>
 
 <script setup lang="ts">

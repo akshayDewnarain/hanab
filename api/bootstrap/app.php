@@ -2,6 +2,7 @@
 
 use Application\API\Auth\Middleware\EnsureSecurityComplete;
 use Application\API\Auth\Middleware\EnsureSuperAdmin;
+use Application\API\Auth\Middleware\EnsureWorkspace;
 use Application\API\Auth\Middleware\RememberedSessionLifetime;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'security.complete' => EnsureSecurityComplete::class,
             'super-admin' => EnsureSuperAdmin::class,
+            'workspace' => EnsureWorkspace::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

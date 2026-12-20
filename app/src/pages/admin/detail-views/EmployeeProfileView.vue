@@ -1,5 +1,7 @@
 <template>
-    <section class="h-full overflow-y-auto bg-list-canvas px-4 py-4 xl:px-6" :aria-label="t('EMPLOYEE_PROFILE')">
+    <section class="relative h-full overflow-hidden bg-list-canvas" :aria-label="t('EMPLOYEE_PROFILE')">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 z-30 h-4 bg-gradient-to-b from-list-canvas to-transparent"></div>
+        <div class="h-full overflow-y-auto px-4 pt-4 pb-4 xl:px-6">
         <div v-if="loading" class="flex min-h-64 items-center justify-center">
             <span
                 class="size-10 animate-spin rounded-full border-2 border-list-border border-t-primary motion-reduce:animate-none"
@@ -80,6 +82,8 @@
                 </div>
             </div>
         </div>
+        </div>
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-gradient-to-t from-list-canvas to-transparent"></div>
     </section>
 </template>
 

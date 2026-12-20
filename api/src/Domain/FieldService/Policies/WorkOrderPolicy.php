@@ -42,4 +42,9 @@ class WorkOrderPolicy extends BasePolicy
     {
         return $auth->can('manage work order materials');
     }
+
+    public function manageFindings(User $auth, WorkOrder $workOrder): bool
+    {
+        return $auth->can('manage work order findings');
+    }
 }

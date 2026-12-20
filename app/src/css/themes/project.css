@@ -96,6 +96,21 @@
     --color-header-wave-deep: #c6ddf5;
     --color-header-fade: #f6f9fe;
 
+    /* List view configuration semantics */
+    --color-list-view-global-bg: #e0edf9;
+    --color-list-view-global-fg: #23618f;
+    --color-list-view-personal-bg: #f0e9fa;
+    --color-list-view-personal-fg: #8055a6;
+    --color-list-view-system-bg: #edf0f3;
+    --color-list-view-system-fg: #64748b;
+    --color-list-view-active-bg: #def3e5;
+    --color-list-view-active-fg: #237344;
+    --color-list-view-default: #a77a17;
+    --color-list-view-modified-bg: #fff1d6;
+    --color-list-view-modified-fg: #a86614;
+    --color-list-view-summary: #f4f7fb;
+    --color-list-view-section: #f6f8fb;
+
     --font-family: 'Titillium Web', sans-serif;
     --line-height: 1.5;
     --font-weight: 400;

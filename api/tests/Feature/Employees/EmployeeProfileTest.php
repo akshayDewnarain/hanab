@@ -57,7 +57,7 @@ class EmployeeProfileTest extends TestCase
             'expires_at' => '2027-01-15',
         ]);
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAsColleague();
         $profile = $this->getJson('/api/v1/employees/'.$employee->id)->assertOk()->json('data');
 
         $this->assertSame('I help colleagues with planning.', $profile['introduction']);
@@ -124,7 +124,7 @@ class EmployeeProfileTest extends TestCase
             'is_active' => false,
         ]);
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAsColleague();
         $this->getJson('/api/v1/employees/'.$employee->id)->assertNotFound();
 
         $active = Employee::factory()->create([
@@ -170,7 +170,7 @@ class EmployeeProfileTest extends TestCase
             'is_active' => false,
         ]);
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAsColleague();
         $profile = $this->getJson('/api/v1/employees/'.$lead->id)->assertOk()->json('data');
 
         $this->assertCount(1, $profile['direct_reports']);
